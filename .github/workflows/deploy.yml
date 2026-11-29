@@ -1,9 +1,15 @@
 name: GitHub Pages'a yayınla
+run-name: Pages ${{ inputs.commit_sha || github.sha }}
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Kabul edilen veriyle yayınlanacak main commit SHA değeri'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -12,31 +18,71 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.checkpoint.outputs.publish }}
+      sha: ${{ steps.checkpoint.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.commit_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Kabul edilen veri commit'ini doğrula
+        id: checkpoint
+        run: |
+          sha=$(git rev-parse HEAD)
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$sha" != "$current" ]; then
+            echo "Main güncellendi. Eski commit yayınlanmayacak."
+            if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then exit 1; fi
+            exit 0
+          fi
+          if [ ! -f data/collection_checkpoint.json ] && [ "$GITHUB_EVENT_NAME" = 'push' ]; then
+            echo 'İlk kabul edilmiş veri koşusu bekleniyor.'
+            exit 0
+          fi
+          node scripts/collection-publication.mjs verify
+          printf 'publish=true\nsha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
       - run: npm install --no-audit --no-fund
+        if: steps.checkpoint.outputs.publish == 'true'
       - run: npm run build
+        if: steps.checkpoint.outputs.publish == 'true'
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - name: Derlenen verinin tarih ve koşu kimliğini doğrula
+        if: steps.checkpoint.outputs.publish == 'true'
+        run: node scripts/collection-publication.mjs verify dist/data
       - uses: actions/configure-pages@v5
+        if: steps.checkpoint.outputs.publish == 'true'
       - uses: actions/upload-pages-artifact@v4
+        if: steps.checkpoint.outputs.publish == 'true'
         with:
           path: dist
   deploy:
+    if: needs.build.outputs.publish == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Main commit'ini tekrar doğrula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$BUILD_SHA" != "$current" ]; then
+            echo '::error::Main derleme sırasında değişti. Eski commit yayınlanmayacak.'
+            exit 1
+          fi
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

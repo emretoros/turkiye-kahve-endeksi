@@ -29,6 +29,9 @@ const nonCoffeeRules = [
   ['Ekipman/aksesuar', /\b(server|dripper|chemex|aeropress|v60|phin filtre|filtre kagidi|filter paper|degirmen|ogutucu|grinder|makine|makinesi|ekipman|equipment|aksesuar|accessory|bardak|glass set|mug|fellow|tarti|scale|kettle|tamper|tamper mati|pitcher|ibrik|ibrigi|demleme seti|demleyici|olcu kasigi|kahve torbasi|seramik kupa|kahve kupasi|termos|difluid|refraktometre|analizor|pin\b)/],
   ['Çay ve içecek tozu', /\b(adacay|cay|tea|matcha|salep|sahlep|frappe|smoothie|milkshake|hindiba|chicory)/],
   ['Şurup', /\b(surup|surub|syrup)/],
+  ['Fırın/pastane', /\b(eksi maya|sourdough|baget|baguette|ekmek|bakery|croissant|kruvasan|baklava|sandvic)\b/],
+  ['Diğer gıda', /\b(helva\w*|recel\w*|(?:fistik|findik) (?:ezmesi|kremasi)|peanut butter|tahin|pekmez)\b/],
+  ['Ekipman/aksesuar', /\b(fincan\w*|lokumluk|kahve kavanozu|saklama kavanozu|coffee jar|cam kavanoz)\b/],
   ['Çikolata/şekerleme', /\b(cikolata bari?|bean to bar|madlen|draje|lokum|sekerleme|bonte|roche|cookie|kurabiye|granola)\b/],
   ['Gıda dışı ürün', /\b(kolonya|sabun|t-shirt|tisort|canta)/],
   ['Eğitim/hizmet', /\b(egitim|course|sertifikasyon|workshop|q grader|sensory skills|kahve hasadi turu|kahve turu|bookeasy|barista egitimi|promosyon kahve)/],
@@ -60,6 +63,27 @@ export function exclusionReason(text) {
 
   for (const [reason, pattern] of nonCoffeeRules) {
     if (pattern.test(haystack)) return reason;
+  }
+  return null;
+}
+
+// A shared retailer domain identifies the seller, not the product's brand.
+// Older Pacamara records predate brand verification and need this on rebuild.
+export function catalogExclusion(product, roaster, productUrl) {
+  const brand = roaster.catalogBrand || (roaster.name === 'Pacamara Coffee' ? 'Pacamara' : null);
+  if (brand && normalize(product.catalogBrand) !== normalize(brand)) return 'Marka doğrulanamadı';
+  const category = normalize(product.category);
+  const name = normalize(product.name);
+  let pathname = '';
+  try { pathname = decodeURIComponent(new URL(productUrl).pathname).replace(/[-_/]/g, ' '); } catch { /* no catalog path */ }
+  const excluded = exclusionReason(`${product.name} ${pathname}`) || exclusionReason(category);
+  if (excluded) return excluded;
+  // Specialty coffees can have only a farm or lot name. On mixed food
+  // retailers require positive evidence in the product/category, not the host.
+  if (brand || /^(petra|tahmis|selamlique)\b/.test(normalize(roaster.name))) {
+    const evidence = `${category} ${name}`;
+    if (!/\b(kahve\w*|coffee\w*|espresso|blend|harman\w*|arabica|robusta|kapsul\w*|filtre|cekirdek\w*)\b/.test(evidence)
+        && guessOrigin(evidence) === 'Menşe belirtilmemiş') return 'Kahve kategorisi doğrulanamadı';
   }
   return null;
 }
@@ -152,9 +176,12 @@ export function coffeeVariantChoiceKey(label) {
     // kalmasını engeller.
     .map((part) => part
       .replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|kilo|g|gr|gram)\b/g, '')
-      .replace(/^(?:gramaj|miktar|weight|agirlik)\s*$/, '')
+      .replace(/^(?:gramaj|miktar|weight|agirlik|size)\s*$/, '')
       .trim())
-    .filter((part) => part && !WEIGHT_SEGMENT.test(part) && !GRIND_SEGMENT.test(part))
+    // Named preparation options are not a second coffee. Retain roast profile,
+    // origin and flavor selections (which may be different retail products).
+    .filter((part) => part && !/^(?:grinding|grind size|grind|ogutme derecesi|ogutum sekli)\s+/.test(part)
+      && !WEIGHT_SEGMENT.test(part) && !GRIND_SEGMENT.test(part))
     .join(' | ');
 }
 

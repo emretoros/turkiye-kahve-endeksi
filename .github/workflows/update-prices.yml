@@ -1,120 +1,165 @@
 name: Fiyat verisini güncelle
 
-# Fiyat geçmişi biriktirme döneminde her gün bir kez koşar. Tek günlük koşu,
-# mağazalara aşırı istek göndermeden fiyat değişimlerini izlemek için yeterlidir.
 on:
   schedule:
-    - cron: '17 5,6,7 * * *' # 08:17 ana koşu; 09:17 ve 10:17 TR yedek tetiklemeleri
-  # Toplayıcı/ayrıştırma kodu iyileştirildiğinde sıradaki günlük koşuyu bekleme:
-  # main'e gelen ilgili kod değişikliği tam veri koşusunu otomatik başlatır.
-  # Botun yalnızca data/ dosyalarına yaptığı push bu filtreye uymadığı için
-  # yeniden tetiklenme döngüsü oluşmaz.
+    - cron: '17 5,6,7 * * *' # 08:17, 09:17 ve 10:17 Türkiye saati
   push:
     branches: [main]
     paths:
+      - '.github/workflows/update-prices.yml'
+      - 'scripts/collect-identity.mjs'
+      - 'scripts/collection-publication.mjs'
+      - 'scripts/prepare-data.mjs'
+      - 'scripts/lib/collection-health.mjs'
       - 'scripts/lib/collectors.mjs'
       - 'scripts/lib/kahhve.mjs'
       - 'scripts/lib/jsonld.mjs'
       - 'scripts/lib/identity.mjs'
+      - 'scripts/lib/ingest.mjs'
       - 'scripts/lib/store.mjs'
       - 'scripts/lib/catalog.mjs'
+      - 'scripts/lib/scoped-catalog.mjs'
       - 'scripts/lib/price-rules.mjs'
+      - 'scripts/lib/roster.mjs'
+      - 'source/broad_products.json'
       - 'data/manual_roasters.json'
-  workflow_dispatch: {} # "Run workflow" butonuyla elle de tetiklenebilir
+  workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write # deploy.yml'i elle tetikleyebilmek için (bkz. "Yayını tetikle" adımı)
+  actions: write
 
 concurrency:
   group: update-prices
-  cancel-in-progress: false # bir koşu sürerken ikincisi kuyruğa girsin, iptal olmasın
+  cancel-in-progress: false
 
 jobs:
   collect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE_URL: ${{ format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
     steps:
       - uses: actions/checkout@v6
-
-      # GitHub schedule olaylarını bazen geciktirebildiği veya düşürebildiği için
-      # aynı sabah üç tetikleme vardır. İlk başarılı koşudan sonraki yedekler
-      # Actions API üzerinden bugünün başarısını görür ve veri toplamadan çıkar.
-      # İlk deneme başarısız olursa sonraki yedek gerçek bir yeniden deneme olur.
-      - name: Günlük yedek koşuyu kontrol et
-        id: daily_guard
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          TODAY="$(date -u +%Y-%m-%d)"
-          HAS_SUCCESS="$(
-            gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update-prices.yml/runs?status=success&per_page=20" \
-              --jq "[.workflow_runs[] | select(.created_at | startswith(\"${TODAY}\"))] | length"
-          )"
-
-          if [ "$HAS_SUCCESS" -gt 0 ]; then
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-            echo "Bugünün başarılı veri koşusu zaten mevcut; yedek tetikleme atlandı." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          fi
+        with:
+          ref: main
+          fetch-depth: 60
 
       - uses: actions/setup-node@v4
-        if: steps.daily_guard.outputs.should_run == 'true'
         with:
           node-version: 22
 
-      # Bu script'in npm bağımlılığı yok (yalnızca Node yerleşikleri), install gerekmiyor.
-      - name: Kimlik + fiyat toplama koşusu
-        id: collect
-        if: steps.daily_guard.outputs.should_run == 'true'
-        run: node scripts/collect-identity.mjs
-        continue-on-error: true # önce commit'i atalım, başarısızlığı ondan SONRA bildirelim
-
-      - name: Koşu özetini iş özetine yaz
-        if: always() && steps.daily_guard.outputs.should_run == 'true'
+      - name: Günlük toplama ve yayını planla
+        id: plan
         run: |
-          if [ -f data/run_report_latest.json ]; then
-            echo '```json' >> "$GITHUB_STEP_SUMMARY"
-            node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('data/run_report_latest.json','utf8')).summary, null, 2))" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          run_date=$(node scripts/collection-publication.mjs date)
+          printf 'RUN_DATE_ISO=%s\n' "$run_date" >> "$GITHUB_ENV"
+          printf 'AUDIT_DIR=%s/collection-audit\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          node scripts/collection-publication.mjs plan "$run_date" "$SITE_URL"
 
-      - name: Değişiklikleri commit'le
-        id: commit
-        if: steps.daily_guard.outputs.should_run == 'true'
+      - name: Kimlik ve fiyat verisini topla
+        if: steps.plan.outputs.plan == 'collect'
+        run: |
+          mkdir -p "$AUDIT_DIR"
+          node scripts/collect-identity.mjs 2>&1 | tee "$AUDIT_DIR/collection.log"
+        shell: bash
+
+      - name: Toplama kapsamını doğrula
+        if: steps.plan.outputs.plan == 'collect'
+        run: |
+          if git diff --quiet -- data/run_report_latest.json; then
+            echo "::error::Toplama yeni bir koşu raporu üretmedi."
+            exit 1
+          fi
+          node scripts/collection-publication.mjs validate "$RUN_DATE_ISO" "$AUDIT_DIR/coverage.json"
+
+      - name: Yayın verisini önceden doğrula
+        if: steps.plan.outputs.plan == 'collect'
+        run: |
+          node scripts/prepare-data.mjs
+          node scripts/collection-publication.mjs preflight public/data "$AUDIT_DIR/publishable-coverage.json"
+
+      - name: Koşu belgelerini sakla
+        if: ${{ !cancelled() && steps.plan.outputs.plan == 'collect' }}
+        run: |
+          mkdir -p "$AUDIT_DIR"
+          if ! git diff --quiet -- data/run_report_latest.json; then
+            cp data/run_report_latest.json "$AUDIT_DIR/"
+          fi
+          for file in coverage.json publishable-coverage.json; do
+            if [ -f "$AUDIT_DIR/$file" ]; then
+              {
+                echo '```json'
+                cat "$AUDIT_DIR/$file"
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Koşu belgelerini yükle
+        if: ${{ !cancelled() && steps.plan.outputs.plan == 'collect' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: collection-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.AUDIT_DIR }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Kabul edilen veriyi commit et
+        if: steps.plan.outputs.plan == 'collect'
         run: |
           git config user.name "kahve-endeksi-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "Değişiklik yok, commit atlanıyor."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "veri: günlük fiyat toplama koşusu ($(date -u +%Y-%m-%d))"
-            git push
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
-          fi
+          git add data/collection_checkpoint.json data/roasters.json data/products.json data/variants.json \
+            data/price_observations.ndjson data/roaster_health.json data/run_report_latest.json data/scrape_runs.json
+          git commit -m "veri: günlük fiyat toplama koşusu ($RUN_DATE_ISO)"
+          git push origin HEAD:main
 
-      # ÖNEMLİ: Bu iş kendi varsayılan GITHUB_TOKEN'ıyla push ettiği için GitHub
-      # bu push'u "GitHub Pages'a yayınla" (deploy.yml) iş akışını otomatik
-      # tetiklemek için KULLANMAZ (sonsuz döngüyü önlemek için GITHUB_TOKEN'lı
-      # push'lar başka push-tetiklemeli iş akışlarını başlatmaz — bilinen bir
-      # GitHub Actions kısıtı). Bu yüzden yayını burada AÇIKÇA tetikliyoruz;
-      # aksi halde veri güncellenir ama site günlerce eski veriyi göstermeye
-      # devam eder.
-      - name: Yayını tetikle
-        if: steps.commit.outputs.pushed == 'true'
+      # GITHUB_TOKEN ile atılan commit, push tetiklemeli Pages işini başlatmaz.
+      - name: Kabul edilen commit'i yayınla ve doğrula
+        if: steps.plan.outputs.plan == 'collect' || steps.plan.outputs.plan == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main
-
-      - name: Toplama başarısızsa iş'i başarısız işaretle
-        if: steps.daily_guard.outputs.should_run == 'true' && steps.collect.outcome == 'failure'
         run: |
-          echo "collect-identity.mjs sıfırdan farklı çıkış koduyla bitti — sağlık kontrolü tetiklenmiş olabilir."
+          sha=$(git rev-parse HEAD)
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$sha" != "$current" ]; then
+            echo "::error::Main değişti. Bu commit için yayın başlatılmadı."
+            exit 1
+          fi
+
+          started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run deploy.yml --ref main -f commit_sha="$sha"
+          run_id=""
+          for attempt in {1..12}; do
+            run_id=$(gh run list --workflow deploy.yml --branch main --event workflow_dispatch \
+              --json databaseId,createdAt,displayTitle \
+              --jq "map(select(.displayTitle == \"Pages $sha\" and .createdAt >= \"$started_at\")) | first | .databaseId // empty")
+            if [ -n "$run_id" ]; then break; fi
+            sleep 5
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::Kabul edilen commit için Pages koşusu bulunamadı."
+            exit 1
+          fi
+          for attempt in {1..40}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" \
+              --jq 'if .status == "completed" then .conclusion else .status end')
+            case "$result" in
+              success) break ;;
+              queued|in_progress|requested|waiting|pending) sleep 10 ;;
+              *) echo "::error::Pages koşusu $result sonucu verdi."; exit 1 ;;
+            esac
+          done
+          if [ "$result" != 'success' ]; then
+            echo '::error::Pages koşusu bekleme süresinde tamamlanmadı.'
+            exit 1
+          fi
+
+          for attempt in {1..6}; do
+            if node scripts/collection-publication.mjs verify-live "$SITE_URL"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::Kabul edilen koşu canlı Pages verisinde doğrulanamadı."
           exit 1

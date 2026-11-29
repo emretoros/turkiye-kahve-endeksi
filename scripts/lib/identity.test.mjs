@@ -7,7 +7,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseGrams, optionSignature, variantKey, productKey, gramsFromWeightAttribute } from './identity.mjs';
+import { parseGrams, packageWeight, optionSignature, variantKey, productKey, gramsFromWeightAttribute } from './identity.mjs';
+
+test('ambalaj gramajı noktalı birimleri ve belirsiz seçenekleri ayırır', () => {
+  assert.deepEqual(packageWeight('250 gr. x 4'), { grams: 1000, gramsVerified: true });
+  assert.deepEqual(packageWeight('Daily Coffee Set (3 x 100/250 gr)'), { grams: null, gramsVerified: true });
+});
 
 test('gramaj: normal ambalajlar', () => {
   assert.equal(parseGrams('250 gr'), 250);

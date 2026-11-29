@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  chooseRepresentativeVariant, coffeeVariantChoiceKey, exclusionReason,
+  catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey, exclusionReason,
   guessOrigin, guessProductType, isWeightOnlyLabel
 } from './catalog.mjs';
 
@@ -63,6 +63,17 @@ test('aynı kahvede çekirdek varyantı tercih edilir', () => {
     { id: 1, label: 'Metal Filtre' }
   ]);
   assert.equal(selected.id, 2);
+});
+
+test('mixed shops require coffee evidence and a shared brand requires confirmed provenance', () => {
+  const filter = (name, brand, category) => catalogExclusion({ name, category }, { name: brand }, 'https://coffee.example/urun');
+  assert.ok(filter('Ekşi Maya Baget — Bütün', 'Petra'));
+  assert.ok(filter('Antep Fıstığı Fıstık Ezmesi 200 Gram', 'Tahmis'));
+  assert.ok(filter('Guatemala Tek Köken', 'Pacamara Coffee'));
+  assert.equal(filter('Acme', 'Petra', 'Filtre Kahveler'), null);
+  assert.equal(catalogExclusion({ name: 'Guatemala', catalogBrand: 'Pacamara' }, { name: 'Pacamara Coffee' }, ''), null);
+  assert.equal(coffeeVariantChoiceKey('roasting: Orta Kavrum, weight: 200GR, grinding: Türk Kahvesi'),
+    coffeeVariantChoiceKey('roasting: Orta Kavrum, weight: 200GR, grinding: Filtre'));
 });
 
 test('stok grubunda tükenmiş çekirdek yerine alınabilir öğütüm seçilir', () => {

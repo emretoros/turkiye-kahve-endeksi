@@ -71,5 +71,6 @@ test('fiyat standart ondalık biçimde ayrıştırılır (Türkçe binlik değil
 
 test('bilinmeyen stok durumu null döner (false varsayılmaz)', () => {
   assert.equal(availabilityToBool(undefined), null);
-  assert.equal(availabilityToBool('PreOrder'), true);
+  assert.equal(availabilityToBool('PreOrder'), null);
+  assert.equal(availabilityToBool('BackOrder'), null);
 });
