@@ -7,10 +7,11 @@ const source = await readFile(new URL('../../public/app.js', import.meta.url), '
 const row = (id, business, prices, extra = {}) => ({
   id, variantId: id, business, product: `Coffee ${id}`, origin: 'Kenya', grams: 250,
   price: prices.at(-1), previousPrice: prices.at(-2) ?? null,
+  priceVerifiedAt: '2026-10-03', priceStale: false,
   url: `https://example.com/${id}`, catalogStatus: 'Ürün kaydı', prices, ...extra
 });
 
-async function application(products, extraHistory = {}, seed = 123) {
+async function application(products, extraHistory = {}, seed = 123, now = '2026-10-03T12:00:00Z') {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -25,7 +26,11 @@ async function application(products, extraHistory = {}, seed = 123) {
   ]));
   const data = {
     '/data/products.json': products,
-    '/data/metadata.json': { checkedAt: '2026-10-03', businesses: 3, namedProducts: products.length, origins: 1 },
+    '/data/metadata.json': {
+      checkedAt: '2026-10-03', businesses: 3, namedProducts: products.length, origins: 1,
+      priceComparisonFrom: '2026-10-02', priceComparisonCheckedAt: '2026-10-03',
+      priceComparedRows: products.length, priceComparedBusinesses: 3,
+    },
     '/data/price_history.json': { ...history, ...extraHistory },
     '/origin-guides.json': {},
   };
@@ -36,6 +41,7 @@ async function application(products, extraHistory = {}, seed = 123) {
   };
   const context = vm.createContext({
     Math: randomMath,
+    Date: class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } },
     document: { body: { dataset: { base: '/' } }, getElementById: element, addEventListener() {} },
     fetch: async url => ({ json: async () => data[url] }),
   });
@@ -75,6 +81,24 @@ test('increase and decrease filters default to total change count ahead of busin
   assert.deepEqual(app.ids(), [2, 1]);
   app.change('price-change', 'down');
   assert.deepEqual(app.ids(), [4, 3]);
+});
+
+test('tarama sırasında doğrulanmamış fiyat ve uydurma günler günlük fiyat görünümüne girmez', async () => {
+  const app = await application([
+    row(1, 'A', [100, 125]),
+    row(2, 'B', [100, 130], { priceVerifiedAt: '2026-10-02', priceStale: true }),
+  ]);
+  assert.match(app.element('product-rows').innerHTML, /Son doğrulanan fiyat · 02.10.2026/);
+  app.change('price-change', 'up');
+  assert.deepEqual(app.ids(), [1]);
+  assert.equal(app.evaluate("observedHistory([['2026-10-01', 100], ['2026-10-03', 125]]).length"), 2);
+});
+
+test('İstanbul gece yarısından sonra eski yayın bugünün kıyasına dönüşmez', async () => {
+  const app = await application([row(1, 'A', [100, 125])], {}, 123, '2026-10-03T21:00:00Z');
+  app.change('price-change', 'up');
+  assert.deepEqual(app.ids(), []);
+  assert.equal(app.element('price-update-summary').textContent, 'Bugünün taraması henüz yayımlanmadı.');
 });
 
 test('interleaves businesses within each count tier, including across a page boundary', async () => {

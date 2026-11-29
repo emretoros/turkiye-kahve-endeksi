@@ -33,6 +33,7 @@ export function buildBusinessList(rows, manualEntries = []) {
       if (host) {
         const entry = byBusiness.get(row.business);
         entry.hostCounts.set(host, (entry.hostCounts.get(host) || 0) + 1);
+        (entry.sourceUrls ??= new Set()).add(row.url);
       }
     }
   }
@@ -52,22 +53,40 @@ export function buildBusinessList(rows, manualEntries = []) {
     if (manual.website) {
       const host = hostOf(manual.website);
       if (host) entry.hostCounts.set(host, (entry.hostCounts.get(host) || 0) + MANUAL_HOST_WEIGHT);
+      if (host) entry.website = manual.website;
     }
     if (manual.instagram && !entry.instagram) entry.instagram = manual.instagram;
     if (manual.city && !entry.city) entry.city = manual.city;
     if (manual.businessStatus && !entry.businessStatus) entry.businessStatus = manual.businessStatus;
     if (manual.catalogUrl) entry.catalogUrl = manual.catalogUrl;
+    if (manual.catalogBrand) entry.catalogBrand = manual.catalogBrand;
   }
 
   return [...byBusiness.values()].map((entry) => {
     const topHost = [...entry.hostCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    let website = entry.website || (topHost ? `https://${topHost}` : null);
+    const host = hostOf(website);
+    const trackingOnly = host === 'instagram.com' || host === 'shopier.com';
+    if (trackingOnly && !entry.website) {
+      const source = [...(entry.sourceUrls || [])].find(url => hostOf(url) === host);
+      if (source) {
+        const u = new URL(source);
+        // Shopier's /seller/item URLs identify a store. A numeric-only URL
+        // identifies one item and is retained solely as a tracking link.
+        const seller = u.pathname.split('/')[1];
+        if (host === 'shopier.com' && seller && !/^\d+$/.test(seller)) u.pathname = '/' + seller;
+        website = u.href;
+      }
+    }
     return {
       business: entry.business,
       city: entry.city,
       businessStatus: entry.businessStatus,
       instagram: entry.instagram,
       ...(entry.catalogUrl ? {catalogUrl: entry.catalogUrl} : {}),
-      website: topHost ? `https://${topHost}` : null
+      ...(entry.catalogBrand ? {catalogBrand: entry.catalogBrand, knownProductUrls: [...(entry.sourceUrls || [])]} : {}),
+      ...(trackingOnly ? {trackingOnly: true} : {}),
+      website
     };
   });
 }

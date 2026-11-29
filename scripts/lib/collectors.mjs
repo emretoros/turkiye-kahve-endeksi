@@ -8,8 +8,8 @@
  *   3. Stokta olmayan varyantlar ATILMIYOR, `inStock:false` olarak kaydediliyor.
  *      Stok çıkışı fiyat geçmişinin bir parçasıdır; satırı silmek geçmişi bozar.
  */
-import { hostOf, pathOf, parseGrams, optionSignature, gramsFromWeightAttribute } from './identity.mjs';
-import { extractJsonLdNodes, productNodesFrom, offersOf, toNumber, availabilityToBool, NON_PRODUCT_PATH, NON_PAGE_EXT } from './jsonld.mjs';
+import { hostOf, pathOf, normalize, firstPackageWeight, packageWeight, optionSignature, gramsFromWeightAttribute } from './identity.mjs';
+import { extractJsonLdNodes, productNodesFrom, productLocaleAlternates, offersOf, toNumber, availabilityToBool, NON_PRODUCT_PATH, NON_PAGE_EXT } from './jsonld.mjs';
 import { collectKahhveBrand } from './kahhve.mjs';
 
 const USER_AGENT = process.env.SCRAPER_UA
@@ -21,12 +21,26 @@ const clean = (value) => String(value || '')
   .replace(/\s+/g, ' ')
   .trim();
 
-async function request(url, { type = 'json', timeout = 15000 } = {}) {
-  const response = await fetch(url, {
+const stockBoolean = (value) => typeof value === 'boolean' ? value : null;
+const stockQuantity = (value) => value != null && value !== '' && Number.isFinite(Number(value))
+  ? Number(value) > 0 : null;
+
+async function request(url, { type = 'json', timeout = 15000, retry = false } = {}) {
+  const options = {
     headers: { 'user-agent': USER_AGENT, accept: type === 'json' ? 'application/json' : 'text/html' },
     redirect: 'follow',
     signal: AbortSignal.timeout(timeout)
-  });
+  };
+  let response = await fetch(url, options);
+  if (retry && [408, 429, 500, 502, 503, 504].includes(response.status)) {
+    const retryAfter = response.headers?.get('retry-after');
+    const delay = retryAfter == null ? 250 : Number(retryAfter) * 1000;
+    if (Number.isFinite(delay) && delay >= 0 && delay <= 1000) {
+      if (response.body) await response.body.cancel().catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      response = await fetch(url, options);
+    }
+  }
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   if (type !== 'json') return response.text();
 
@@ -44,22 +58,59 @@ async function request(url, { type = 'json', timeout = 15000 } = {}) {
   }
 }
 
+function collectDiagnostics() {
+  return {
+    attemptedPages: 0, failedPages: 0, truncated: false, errors: [],
+    supersededJsonLdPaths: [], supersededJsonLdProductIds: []
+  };
+}
+
+function notePageFailure(diagnostics, url, error, detail) {
+  diagnostics.failedPages += 1;
+  if (diagnostics.errors.length < 5) {
+    diagnostics.errors.push({ url, error: String(error?.message || error).slice(0, 200), ...detail });
+  }
+}
+
+async function enumeratedPage(diagnostics, url, load) {
+  diagnostics.attemptedPages += 1;
+  try {
+    return await load(url);
+  } catch (error) {
+    notePageFailure(diagnostics, url, error);
+    return null;
+  }
+}
+
 const num = (value) => {
   const parsed = Number(String(value ?? '').replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
-const packageGrams = (text) => {
-  const unitGrams = parseGrams(text);
-  const value = String(text || '');
-  const plusBundle = value.match(/\b(\d+)\s*\+\s*(\d+)\b/);
-  const countBundle = value.match(/\b(\d+)\s*(?:adet|x|×)\s*\d+(?:[.,]\d+)?\s*(?:kg|kilo|g|gr|gram)\b/i);
-  const multiplier = plusBundle
-    ? Number(plusBundle[1]) + Number(plusBundle[2])
-    : countBundle ? Number(countBundle[1]) : 1;
-  const total = unitGrams ? multiplier * unitGrams : unitGrams;
-  return total && total <= 6000 ? total : unitGrams;
-};
+function variantUrl(productUrl, param, id) {
+  if (id == null) return productUrl;
+  const url = new URL(productUrl);
+  url.searchParams.set(param, String(id));
+  return url.href;
+}
+
+const COFFEE_TYPE = /^(?:coffee|kahve|(?:filtre|cekirdek|ogutulmus|turk|nitelikli|kavrulmus) kahve|kahve cekirdegi|roasted coffee|coffee beans?)$/;
+const NON_COFFEE_TYPE = /\b(?:fincan\w*|kupa\w*|kavanoz\w*|tepsi\w*|lokumluk\w*|bardak\w*|ekipman|aksesuar|equipment|accessory|baklava|termos|machine|makine(?:si)?)\b/;
+
+function shopifyPackWeight(product, variant, variantTitle) {
+  const context = normalize(clean(product.title) + ' ' + clean(product.product_type));
+  if (NON_COFFEE_TYPE.test(context)) return { grams: null, gramsVerified: true };
+  const measured = firstPackageWeight(variantTitle, clean(product.title));
+  if (measured.gramsVerified) return measured;
+  const shippingWeight = Number(variant?.grams);
+  // Shipping weight is an estimate for clearly categorized coffee. It cannot
+  // replace an already known net weight.
+  if (COFFEE_TYPE.test(normalize(product.product_type)) && shippingWeight >= 50 && shippingWeight <= 6000) {
+    return { grams: Math.round(shippingWeight), gramsVerified: false };
+  }
+  if (shippingWeight > 0) return { grams: null, gramsVerified: true };
+  return measured;
+}
 
 const sitemapLocs = (xml) => [...String(xml || '').matchAll(/<loc>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/loc>/gi)]
   .map((match) => match[1].replace(/&amp;/g, '&').trim())
@@ -72,15 +123,7 @@ const EQUIPMENT_PAGE = /ekipman|equipment|bardak|kupa|mug|dripper|tarti|scale|ke
 
 /** Ürün olma ihtimali yüksek URL'leri sitemap sırasından önce değerlendirir. */
 export function rankCatalogUrls(urls) {
-  const unique = [...new Set(urls)];
-  const hasTurkishLocale = unique.some((url) => {
-    try { return /^\/tr(?:\/|$)/i.test(new URL(url).pathname); } catch { return false; }
-  });
-  return unique
-    .filter((url) => {
-      if (!hasTurkishLocale) return true;
-      try { return !/^\/en(?:\/|$)/i.test(new URL(url).pathname); } catch { return false; }
-    })
+  return [...new Set(urls)]
     .filter((url) => !NON_PRODUCT_PATH.test(url) && !NON_PAGE_EXT.test(url))
     .map((url, index) => {
       try {
@@ -97,7 +140,7 @@ export function rankCatalogUrls(urls) {
     .map(({ url }) => url);
 }
 
-async function discoverCatalogUrls(origin, { maxSitemaps = 12 } = {}) {
+async function discoverCatalogUrls(origin, { maxSitemaps = 12, diagnostics = collectDiagnostics() } = {}) {
   const discovered = [];
   for (const sitemapPath of ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml']) {
     try {
@@ -110,12 +153,13 @@ async function discoverCatalogUrls(origin, { maxSitemaps = 12 } = {}) {
       }
 
       const likely = locs.filter((url) => PRODUCT_SITEMAP.test(url));
-      const children = (likely.length ? likely : locs).slice(0, maxSitemaps);
+      const candidates = likely.length ? likely : locs;
+      const children = candidates.slice(0, maxSitemaps);
+      diagnostics.truncated ||= candidates.length > maxSitemaps;
       const urls = [];
       for (const child of children) {
-        try {
-          urls.push(...sitemapLocs(await request(child, { type: 'html' })));
-        } catch { /* bozuk/engelli alt sitemap atlandı */ }
+        const childXml = await enumeratedPage(diagnostics, child, (url) => request(url, { type: 'html', retry: true }));
+        if (childXml) urls.push(...sitemapLocs(childXml));
       }
       if (urls.length) {
         discovered.push(...urls);
@@ -176,7 +220,7 @@ export function productFromHtmlMeta(html, pageUrl) {
     platformProductId: metaContent(html, 'product:retailer_item_id') || null,
     platformVariantId: null, urlPath: pathOf(pageUrl), url: pageUrl,
     productName: name, variantTitle: '',
-    grams: packageGrams(`${name} ${description} ${weightOptions}`),
+    ...firstPackageWeight(name, embeddedWeight, description, attributeWeights),
     optionSignature: optionSignature(`${name} ${weightOptions}`),
     price, listPrice: null,
     inStock: availabilityToBool(metaContent(html, 'product:availability')),
@@ -229,7 +273,7 @@ export function ticimaxRecordsFromModel(model, pageUrl) {
       const attributes = attributesByVariant.get(variant.id) || [];
       const weight = attributes.find((item) => /gramaj|miktar|weight|a[gğ]ırlık/i.test(item.ekSecenekTipiTanim || ''));
       const grind = attributes.find((item) => /öğüt|ogut|grind/i.test(item.ekSecenekTipiTanim || ''));
-      const grams = packageGrams(`${weight?.tanim || ''} ${variant.stokKodu || ''} ${model.productName}`);
+      const packageInfo = firstPackageWeight(weight?.tanim, model.productName, variant.stokKodu);
       const price = num(variant.urunSepetFiyatiStr || variant.urunFiyatiOrjinalStr)
         || (num(variant.urunSepetFiyati) && Math.round(num(variant.urunSepetFiyati) * (1 + Number(variant.kdvOrani || 0) / 100) * 100) / 100);
       const listPrice = num(variant.satisFiyatiStr);
@@ -240,9 +284,9 @@ export function ticimaxRecordsFromModel(model, pageUrl) {
         urlPath: pathOf(pageUrl), url: pageUrl,
         productName: clean(model.productName),
         variantTitle: clean([weight?.tanim, grindLabel].filter(Boolean).join(' — ')),
-        grams, optionSignature: optionSignature(grindLabel),
+        ...packageInfo, optionSignature: optionSignature(grindLabel),
         price, listPrice: listPrice && price && listPrice > price ? listPrice : null,
-        inStock: Number(variant.stokAdedi) > 0,
+        inStock: stockQuantity(variant.stokAdedi),
         currency: variant.paraBirimiKodu || variant.paraBirimi || 'TRY',
         productType: model.productType || null,
         descriptionText: clean(model.productShortDescription).slice(0, 400),
@@ -262,19 +306,19 @@ export function ticimaxRecordsFromModel(model, pageUrl) {
   return [...byOffer.values()].map(({ representativeScore, ...record }) => record);
 }
 
-export async function collectTicimax(origin, { maxPages = 250, concurrency = 6 } = {}) {
+export async function collectTicimax(origin, { maxPages = 250, concurrency = 6, diagnostics = collectDiagnostics() } = {}) {
   const homepage = await request(origin, { type: 'html' });
   if (!/ticimax/i.test(homepage)) throw new Error('Ticimax imzası bulunamadı');
-  const urls = (await discoverCatalogUrls(origin)).slice(0, maxPages);
+  const candidates = await discoverCatalogUrls(origin, { diagnostics });
+  const urls = candidates.slice(0, maxPages);
+  diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
   let cursor = 0;
   await Promise.all(Array.from({ length: concurrency }, async () => {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
-      try {
-        const model = extractTicimaxModel(await request(pageUrl, { type: 'html' }));
-        records.push(...ticimaxRecordsFromModel(model, pageUrl));
-      } catch { /* tek ürün sayfası kataloğu bozmamalı */ }
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      if (html) records.push(...ticimaxRecordsFromModel(extractTicimaxModel(html), pageUrl));
     }
   }));
   return records;
@@ -282,13 +326,19 @@ export async function collectTicimax(origin, { maxPages = 250, concurrency = 6 }
 
 /* ------------------------------------------------------------------ Shopify */
 
-export async function collectShopify(origin, { maxPages = 20 } = {}) {
+export async function collectShopify(origin, { maxPages = 20, diagnostics = collectDiagnostics() } = {}) {
   const host = hostOf(origin);
   const records = [];
   for (let page = 1; page <= maxPages; page += 1) {
-    const payload = await request(`${origin}/products.json?limit=250&page=${page}`);
-    const products = payload?.products || [];
-    if (!products.length) break;
+    const url = `${origin}/products.json?limit=250&page=${page}`;
+    const load = async (url) => {
+      const payload = await request(url, { retry: page > 1 });
+      if (!Array.isArray(payload?.products)) throw new Error('Shopify ürün listesi geçersiz');
+      return payload.products;
+    };
+    const products = page === 1 ? await load(url) : await enumeratedPage(diagnostics, url, load);
+    if (page === 1) diagnostics.attemptedPages += 1;
+    if (!products?.length) break;
 
     for (const product of products) {
       const urlPath = `/products/${product.handle}`;
@@ -298,29 +348,20 @@ export async function collectShopify(origin, { maxPages = 20 } = {}) {
 
       for (const variant of variants) {
         const variantTitle = variant?.title && variant.title !== 'Default Title' ? variant.title : '';
-        // Shopify `grams` alanını gram cinsinden standartlaştırır. Bazı
-        // mağazalarda paket ağırlığı ürün/varyant adında hiç yazmaz (gerçek
-        // vaka: Zümrüt Karaca — varyant adı yalnızca "Çekirdek", ağırlık 250
-        // ise sadece variant.grams alanında). Başlıktaki açık gramaj öncelikli
-        // kalır; böylece hatalı kargo ağırlığı, ör. adı "1 kg" olan ürünü
-        // yanlışlıkla 250 g yapamaz.
-        const titleGrams = parseGrams(`${variantTitle} ${product.title}`);
-        const shopifyGrams = Number(variant?.grams);
         records.push({
           platform: 'shopify',
           host,
           platformProductId: String(product.id),
           platformVariantId: variant ? String(variant.id) : null,
           urlPath,
-          url,
+          url: variantUrl(url, 'variant', variant?.id),
           productName: clean(product.title),
           variantTitle: clean(variantTitle),
-          grams: titleGrams ?? (Number.isFinite(shopifyGrams) && shopifyGrams >= 50 && shopifyGrams <= 6000
-            ? Math.round(shopifyGrams) : null),
+          ...shopifyPackWeight(product, variant, variantTitle),
           optionSignature: optionSignature(`${variantTitle} ${context}`),
-          price: variant ? num(variant.price) : null,
-          listPrice: variant ? num(variant.compare_at_price) : null,
-          inStock: variant ? variant.available !== false : null,
+          price: variant ? toNumber(variant.price) : null,
+          listPrice: variant ? toNumber(variant.compare_at_price) : null,
+          inStock: stockBoolean(variant?.available),
           currency: 'TRY',
           productType: product.product_type || null,
           descriptionText: clean(product.body_html).slice(0, 400)
@@ -328,6 +369,7 @@ export async function collectShopify(origin, { maxPages = 20 } = {}) {
       }
     }
     if (products.length < 250) break;
+    if (page === maxPages) diagnostics.truncated = true;
   }
   return records;
 }
@@ -336,16 +378,25 @@ export async function collectShopify(origin, { maxPages = 20 } = {}) {
 
 const wooPrice = (prices, value) => {
   const minor = Number(prices?.currency_minor_unit ?? 2);
-  return value === undefined || value === null || value === '' ? null : Number(value) / (10 ** minor);
+  if (!Number.isInteger(minor) || minor < 0 || minor > 4 || !/^\d+$/.test(String(value ?? ''))) return null;
+  const amount = Number(value) / (10 ** minor);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 };
 
-export async function collectWoo(origin, { maxPages = 20, variationConcurrency = 5 } = {}) {
+export async function collectWoo(origin, { maxPages = 20, variationConcurrency = 5, diagnostics = collectDiagnostics() } = {}) {
   const host = hostOf(origin);
   const records = [];
 
   for (let page = 1; page <= maxPages; page += 1) {
-    const payload = await request(`${origin}/wp-json/wc/store/v1/products?per_page=100&page=${page}`);
-    if (!Array.isArray(payload) || !payload.length) break;
+    const listingUrl = `${origin}/wp-json/wc/store/v1/products?per_page=100&page=${page}`;
+    const load = async (url) => {
+      const payload = await request(url, { retry: page > 1 });
+      if (!Array.isArray(payload)) throw new Error('WooCommerce ürün listesi geçersiz');
+      return payload;
+    };
+    const payload = page === 1 ? await load(listingUrl) : await enumeratedPage(diagnostics, listingUrl, load);
+    if (page === 1) diagnostics.attemptedPages += 1;
+    if (!payload?.length) break;
 
     // Değişken (variable) ürünlerde gramaj/öğütme gibi seçenekler WooCommerce
     // "attribute" sisteminde tutulur, ürün ADINDA DEĞİL — ana listedeki kayıt
@@ -371,11 +422,11 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
         url: product.permalink,
         productName: clean(product.name),
         variantTitle: '',
-        grams: parseGrams(product.name),
+        ...packageWeight(product.name),
         optionSignature: optionSignature(context),
         price: wooPrice(product.prices, product.prices?.price),
         listPrice: wooPrice(product.prices, product.prices?.regular_price),
-        inStock: product.is_in_stock !== false,
+        inStock: stockBoolean(product.is_in_stock),
         currency: product.prices?.currency_code || 'TRY',
         productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
         descriptionText: clean(product.short_description || product.description).slice(0, 400)
@@ -392,15 +443,26 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
       while (cursor < variationTasks.length) {
         const { product, variationId, rawAttributes } = variationTasks[cursor];
         cursor += 1;
-        try {
-          const v = await request(`${origin}/wp-json/wc/store/v1/products/${variationId}`);
+        const variationUrl = `${origin}/wp-json/wc/store/v1/products/${variationId}`;
+        const v = await enumeratedPage(diagnostics, variationUrl, async (url) => {
+          const variation = await request(url, { retry: true });
+          if (String(variation?.id) !== String(variationId)) throw new Error('WooCommerce varyant kimliği beklenenle eşleşmiyor');
+          return variation;
+        });
+        if (v) {
           const label = v.variation || ''; // ör. "Miktar: 250 Gr" — WooCommerce'in hazır insan-okunur özeti
           const context = `${label} ${product.name} ${(product.categories || []).map((c) => c.name).join(' ')}`;
           // Bazı mağazalar gramajı birimsiz saklıyor (ör. "Gramaj: 1000") —
           // parseGrams birim arayan bir regex kullandığı için bunu kaçırır;
           // bu durumda ham özniteliğe (ör. [{name:'Gramaj', value:'1000'}])
           // düşüyoruz (bkz. gramsFromWeightAttribute).
-          const grams = parseGrams(`${label} ${product.name}`) ?? gramsFromWeightAttribute(rawAttributes);
+          const labelWeight = packageWeight(label);
+          const attributeWeight = gramsFromWeightAttribute(rawAttributes);
+          const packageInfo = labelWeight.gramsVerified
+            ? labelWeight
+            : attributeWeight
+              ? { grams: attributeWeight, gramsVerified: true }
+              : packageWeight(product.name);
           records.push({
             platform: 'woocommerce',
             host,
@@ -410,20 +472,21 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
             url: v.permalink || product.permalink,
             productName: clean(product.name),
             variantTitle: clean(label),
-            grams,
+            ...packageInfo,
             optionSignature: optionSignature(context),
             price: wooPrice(v.prices, v.prices?.price),
             listPrice: wooPrice(v.prices, v.prices?.regular_price),
-            inStock: v.is_in_stock !== false,
+            inStock: stockBoolean(v.is_in_stock),
             currency: v.prices?.currency_code || 'TRY',
             productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
             descriptionText: clean(product.short_description || product.description).slice(0, 400)
           });
-        } catch { /* varyasyon çekilemedi (kaldırılmış/erişilemez olabilir) — atla */ }
+        }
       }
     }));
 
     if (payload.length < 100) break;
+    if (page === maxPages) diagnostics.truncated = true;
   }
   return records;
 }
@@ -472,8 +535,8 @@ function findProduct(node, depth = 0) {
   return null;
 }
 
-export async function collectIkasProduct(pageUrl) {
-  const html = await request(pageUrl, { type: 'html' });
+export async function collectIkasProduct(pageUrl, { retry = false } = {}) {
+  const html = await request(pageUrl, { type: 'html', retry });
   const product = findProduct(nextData(html)?.props);
   if (!product) return [];
 
@@ -481,22 +544,23 @@ export async function collectIkasProduct(pageUrl) {
   const urlPath = pathOf(pageUrl);
   return (product.variants || []).map((variant) => {
     const values = (variant.variantValues || []).map((value) => value.name).join(' ');
-    const stockCount = Number(variant.stock ?? (variant.stocks || [])
-      .reduce((sum, item) => sum + Number(item.stockCount || 0), 0));
+    const acrossStores = Array.isArray(variant.stocks) && variant.stocks.length
+      && variant.stocks.every((item) => stockQuantity(item.stockCount) !== null)
+      ? variant.stocks.reduce((sum, item) => sum + Number(item.stockCount), 0) : null;
     return {
       platform: 'ikas',
       host,
       platformProductId: String(product.id),
       platformVariantId: String(variant.id),
       urlPath,
-      url: `${pageUrl}?vid=${variant.id}`,
+      url: variantUrl(pageUrl, 'vid', variant.id),
       productName: clean(product.name),
       variantTitle: clean(values),
-      grams: parseGrams(`${values} ${product.name}`),
+      ...firstPackageWeight(values, product.name),
       optionSignature: optionSignature(`${values} ${product.name}`),
       price: num(variant.prices?.[0]?.sellPrice ?? variant.price),
       listPrice: num(variant.prices?.[0]?.buyPrice ?? null),
-      inStock: variant.isActive !== false && (stockCount > 0 || variant.sellIfOutOfStock === true),
+      inStock: variant.isActive === false ? false : stockQuantity(variant.stock ?? acrossStores),
       currency: 'TRY',
       productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
       descriptionText: clean(product.description).slice(0, 400)
@@ -504,11 +568,11 @@ export async function collectIkasProduct(pageUrl) {
   });
 }
 
-export async function collectIkas(origin, { maxProducts = 400 } = {}) {
+export async function collectIkas(origin, { maxProducts = 400, diagnostics = collectDiagnostics() } = {}) {
   const xml = await request(`${origin}/products.xml`, { type: 'html' });
-  const urls = [...xml.matchAll(/<loc>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/loc>/gi)]
-    .map((match) => match[1].replace(/&amp;/g, '&'))
-    .slice(0, maxProducts);
+  const candidates = sitemapLocs(xml);
+  const urls = candidates.slice(0, maxProducts);
+  diagnostics.truncated ||= candidates.length > maxProducts;
 
   const records = [];
   let cursor = 0;
@@ -516,7 +580,12 @@ export async function collectIkas(origin, { maxProducts = 400 } = {}) {
     while (cursor < urls.length) {
       const index = cursor;
       cursor += 1;
-      try { records.push(...await collectIkasProduct(urls[index])); } catch { /* sayfa atlandı */ }
+      const found = await enumeratedPage(diagnostics, urls[index], async (url) => {
+        const variants = await collectIkasProduct(url, { retry: true });
+        if (!variants.length) throw new Error('Ürün sayfasında ikas varyantları bulunamadı');
+        return variants;
+      });
+      if (found) records.push(...found);
     }
   }));
   return records;
@@ -534,78 +603,171 @@ export async function collectIkas(origin, { maxProducts = 400 } = {}) {
  * güveniliyor; JSON-LD yoksa o sayfadan hiç fiyat üretilmiyor — "yanlış
  * fiyat"tan "fiyat yok" her zaman daha iyidir.
  */
-export async function collectJsonLdSite(origin, { maxPages = 150, concurrency = 5 } = {}) {
+export async function collectJsonLdSite(origin, {
+  maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics(), knownJsonLdProductIds = []
+} = {}) {
   const host = hostOf(origin);
-  const urls = (await discoverCatalogUrls(origin)).slice(0, maxPages);
-
-  const records = [];
+  const discovered = (await discoverCatalogUrls(origin, { diagnostics })).filter((url) => hostOf(url) === host);
+  const paths = new Set(discovered.map(pathOf));
+  const localeAlternates = new Set(discovered.filter((url) => {
+    const localized = pathOf(url).match(/^\/(?:en|id|de|fr|ar|ru)(\/.+)$/);
+    return localized && (paths.has(localized[1]) || paths.has('/tr' + localized[1]));
+  }));
+  const candidates = [...discovered.filter((url) => !localeAlternates.has(url)), ...localeAlternates];
+  const urls = candidates.slice(0, maxPages);
+  diagnostics.truncated ||= candidates.length > maxPages;
+  const pages = [];
   let cursor = 0;
   await Promise.all(Array.from({ length: concurrency }, async () => {
     while (cursor < urls.length) {
       const index = cursor;
       cursor += 1;
       const pageUrl = urls[index];
-      try {
-        const html = await request(pageUrl, { type: 'html' });
-        const products = productNodesFrom(extractJsonLdNodes(html));
-
-        // Bir ürün sayfasında BİRDEN FAZLA JSON-LD Product bloğu bulunabilir:
-        // asıl ürün + "benzer ürünler / birlikte alınır" widget'ı. İkincisini
-        // de işlemek gerçek bir hataya yol açtı — savenecoffee.shop'ta bir
-        // sayfadaki widget öğesi ana ürünle AYNI jenerik SKU'yu ("SKU-KAHVE-
-        // MAKINESI") paylaşıyordu, ikisi tek kimliğe çöküp fiyat gözlemi
-        // 19000 ↔ 2739 arasında zıplayan sahte bir seri üretti. Sayfadaki
-        // İLK Product bloğunu asıl ürün kabul edip gerisini atlıyoruz — aynı
-        // ikas düzeltmesindeki mantık. Widget'taki ürün gerçekse zaten
-        // kendi sayfasında, sitemap taramasıyla ayrıca ziyaret edilecek.
-        const product = products[0];
-        const name = product ? clean(product.name) : '';
-        if (product && name) {
-          const offers = offersOf(product);
-          const platformProductId = product.sku || product.productID || product.mpn || null;
-          const description = clean(product.description);
-
-          offers.forEach((offer, offerIndex) => {
-            const price = toNumber(offer.price);
-            if (price === null) return; // fiyatsız Offer'ı kaydetmenin anlamı yok
-            records.push({
-              platform: 'jsonld',
-              host,
-              platformProductId: platformProductId ? String(platformProductId) : null,
-              platformVariantId: offer.sku ? String(offer.sku) : (offers.length > 1 ? `off-${offerIndex}` : null),
-              urlPath: pathOf(pageUrl),
-              url: pageUrl,
-              productName: name,
-              variantTitle: '',
-              grams: packageGrams(`${name} ${description}`),
-              optionSignature: optionSignature(name),
-              price,
-              listPrice: null,
-              inStock: availabilityToBool(offer.availability),
-              currency: offer.priceCurrency || 'TRY',
-              productType: null,
-              descriptionText: description.slice(0, 400)
-            });
-          });
-        }
-      } catch { /* sayfa atlandı — çekilemedi ya da JSON-LD yok */ }
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      if (!html) continue;
+      // The first Product is the main item. Later blocks may describe widgets.
+      const [product] = productNodesFrom(extractJsonLdNodes(html));
+      if (product && clean(product.name)) pages[index] = {
+        url: pageUrl, path: pathOf(pageUrl), product, alternateUrls: productLocaleAlternates(html, pageUrl)
+      };
     }
   }));
 
+  const observedPaths = new Set(pages.filter(Boolean).map((page) => page.path));
+  const confirmedAlternates = new Set();
+  for (const page of pages.filter(Boolean)) {
+    const preferred = page.alternateUrls.get('tr') || page.alternateUrls.get('tr-tr') || page.alternateUrls.get('x-default');
+    const preferredPath = pathOf(preferred);
+    if (!observedPaths.has(preferredPath)) continue;
+    if (page.path !== preferredPath) confirmedAlternates.add(page.path);
+    for (const alternate of page.alternateUrls.values()) {
+      const aliasPath = pathOf(alternate);
+      if (aliasPath !== preferredPath) confirmedAlternates.add(aliasPath);
+    }
+  }
+  const primaryPages = pages.filter((page) => page && !confirmedAlternates.has(page.path));
+  const productIds = new Map();
+  for (const page of primaryPages) {
+    const id = jsonLdProductId(page.product);
+    if (!id) continue;
+    if (!productIds.has(id)) productIds.set(id, new Set());
+    productIds.get(id).add(page.path);
+  }
+
+  const records = [];
+  const supersededPaths = new Set();
+  const knownCollisions = new Set(knownJsonLdProductIds);
+  const resolvedPathsByProductId = new Map();
+  for (const page of primaryPages) {
+    const productId = jsonLdProductId(page.product);
+    const reusedProductId = knownCollisions.has(productId) || productIds.get(productId)?.size > 1;
+    const offers = offersOf(page.product);
+    const name = clean(page.product.name);
+    const description = clean(page.product.description);
+    const skus = offers.map((offer) => clean(offer.sku));
+    const byOffer = new Map();
+    const conflicts = new Set();
+    const samples = [];
+    let missingPrices = 0;
+    for (const [index, offer] of offers.entries()) {
+      const price = toNumber(offer.price);
+      const offerName = clean(offer.name);
+      const label = offerName.startsWith(name) ? offerName.slice(name.length).trim() : offerName;
+      const packageInfo = firstPackageWeight(label, name, description);
+      const sku = skus[index];
+      const uniqueSku = sku && skus.indexOf(sku) === skus.lastIndexOf(sku);
+      const platformVariantId = uniqueSku ? sku : offers.length > 1 && packageInfo.grams
+        ? 'net-' + packageInfo.grams : null;
+      const offerIdentity = platformVariantId || '';
+      if (samples.length < 5) samples.push({
+        key: offerIdentity.slice(0, 60) || null,
+        price: typeof offer.price === 'number' || typeof offer.price === 'string'
+          ? String(offer.price).slice(0, 30) : null,
+        grams: packageInfo.grams, sku: sku.slice(0, 60) || null
+      });
+      if (price === null) {
+        missingPrices += 1;
+        continue;
+      }
+      if (offers.length > 1 && !platformVariantId) {
+        conflicts.add('missing-offer-identity');
+        continue;
+      }
+      const record = {
+        platform: 'jsonld', host,
+        platformProductId: reusedProductId ? null : productId,
+        platformVariantId,
+        offerIdentity: offers.length > 1 && uniqueSku ? sku : '',
+        urlPath: page.path,
+        url: jsonLdOfferUrl(offer.url, page.url),
+        productName: name, variantTitle: offers.length > 1 ? label : '',
+        ...packageInfo, optionSignature: optionSignature(label) || optionSignature(name),
+        price, listPrice: null,
+        inStock: availabilityToBool(offer.availability),
+        currency: offer.priceCurrency || page.product.offers?.priceCurrency || 'TRY',
+        productType: typeof page.product.category === 'string' ? page.product.category : null,
+        descriptionText: description.slice(0, 400)
+      };
+      const prior = byOffer.get(offerIdentity);
+      if (prior && (prior.price !== record.price || prior.currency !== record.currency || prior.inStock !== record.inStock)) {
+        conflicts.add(offerIdentity);
+      }
+      byOffer.set(offerIdentity, record);
+    }
+    if (conflicts.size || missingPrices) {
+      notePageFailure(diagnostics, page.url, 'JSON-LD tekliflerinde geçerli fiyat veya ayırt edici varyant eksik',
+        { offerSamples: samples, conflicts: [...conflicts].slice(0, 5), missingPrices });
+    }
+    const pageRecords = [...byOffer].filter(([key]) => !conflicts.has(key)).map(([, record]) => record);
+    records.push(...pageRecords);
+    if (!pageRecords.length || conflicts.size || missingPrices) continue;
+    if (offers.length > 1 || reusedProductId) supersededPaths.add(page.path);
+    const preferred = page.alternateUrls.get('tr') || page.alternateUrls.get('tr-tr') || page.alternateUrls.get('x-default');
+    for (const [locale, alias] of page.alternateUrls) {
+      const aliasPath = pathOf(alias);
+      if (pathOf(preferred) === page.path && !/^tr(?:-|$)/.test(locale) && locale !== 'x-default'
+        && aliasPath !== page.path && aliasPath !== '/') {
+        supersededPaths.add(aliasPath);
+      }
+    }
+    if (reusedProductId) {
+      if (!resolvedPathsByProductId.has(productId)) resolvedPathsByProductId.set(productId, new Set());
+      resolvedPathsByProductId.get(productId).add(page.path);
+    }
+  }
+  diagnostics.supersededJsonLdPaths = [...supersededPaths];
+  diagnostics.supersededJsonLdProductIds = [...resolvedPathsByProductId]
+    .filter(([id, paths]) => paths.size > 1 && paths.size === productIds.get(id)?.size)
+    .map(([id]) => id);
   return records;
 }
 
-export async function collectHtmlMetaSite(origin, { maxPages = 150, concurrency = 5 } = {}) {
-  const urls = (await discoverCatalogUrls(origin)).slice(0, maxPages);
+function jsonLdProductId(product) {
+  const id = product.sku || product.productID || product.mpn;
+  return typeof id === 'number' || typeof id === 'string' ? String(id).trim() || null : null;
+}
+
+function jsonLdOfferUrl(offerUrl, pageUrl) {
+  if (typeof offerUrl !== 'string' || !offerUrl) return pageUrl;
+  try {
+    const url = new URL(offerUrl, pageUrl);
+    if (hostOf(url) === hostOf(pageUrl) && pathOf(url) === pathOf(pageUrl)) return url.href;
+  } catch { /* Keep the confirmed product link. */ }
+  return pageUrl;
+}
+
+export async function collectHtmlMetaSite(origin, { maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics() } = {}) {
+  const candidates = await discoverCatalogUrls(origin, { diagnostics });
+  const urls = candidates.slice(0, maxPages);
+  diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
   let cursor = 0;
   await Promise.all(Array.from({ length: concurrency }, async () => {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
-      try {
-        const record = productFromHtmlMeta(await request(pageUrl, { type: 'html' }), pageUrl);
-        if (record) records.push(record);
-      } catch { /* tek sayfa hatası tüm kataloğu bozmamalı */ }
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      const record = html ? productFromHtmlMeta(html, pageUrl) : null;
+      if (record) records.push(record);
     }
   }));
   return records;
@@ -642,13 +804,12 @@ export function wixRecordsFromProducts(products, origin) {
   const host = hostOf(origin);
   const records = [];
   for (const product of products) {
-    if (product.isInStock === false) continue;
     const name = clean(product.name);
     if (!name) continue;
     const weightOption = product.options.find((option) =>
       /ağırlık|agirlik|gramaj|paket|size|weight/i.test(`${option.title || ''} ${option.key || ''}`));
     const weightBySelection = new Map((weightOption?.selections || [])
-      .map((selection) => [String(selection.id), packageGrams(selection.value || selection.description || selection.key || '')])
+      .map((selection) => [String(selection.id), firstPackageWeight(selection.value, selection.description, selection.key).grams])
       .filter(([, grams]) => grams));
     const urlPart = clean(product.urlPart || product.slug || '');
     const url = urlPart ? new URL(`/product-page/${urlPart}`, origin).href : origin;
@@ -666,7 +827,7 @@ export function wixRecordsFromProducts(products, origin) {
     // yalnızca bir kayıt tutup mümkünse çekirdek seçeneğini tercih ediyoruz.
     const grouped = new Map();
     for (const item of product.productItems) {
-      if (item.isVisible === false || item.inventory?.status === 'out_of_stock') continue;
+      if (item.isVisible === false) continue;
       const selections = (item.optionsSelections || []).map(String);
       const weightId = selections.find((id) => weightBySelection.has(id));
       const grams = weightBySelection.get(weightId);
@@ -676,18 +837,20 @@ export function wixRecordsFromProducts(products, origin) {
         .filter((selection) => selections.includes(String(selection.id)))
         .map((selection) => clean(selection.value || selection.description || selection.key)));
       const variantTitle = optionValues.join(' / ');
-      const score = /çekirdek|cekirdek|whole bean/i.test(variantTitle) ? 2 : 1;
+      const inStock = item.inventory?.status === 'in_stock' ? true
+        : item.inventory?.status === 'out_of_stock' ? false : null;
+      const score = (inStock === true ? 4 : inStock === null ? 2 : 0) + Number(/çekirdek|cekirdek|whole bean/i.test(variantTitle));
       const key = `${grams}|${price}`;
       if (!grouped.has(key) || grouped.get(key).score < score) {
         grouped.set(key, { score, record: {
           ...base,
           platformVariantId: String(item.id),
           variantTitle,
-          grams,
+          grams, gramsVerified: true,
           optionSignature: optionSignature(variantTitle),
           price,
           listPrice: num(item.comparePrice) > price ? num(item.comparePrice) : null,
-          inStock: item.inventory?.status !== 'out_of_stock'
+          inStock
         } });
       }
     }
@@ -703,17 +866,17 @@ export function wixRecordsFromProducts(products, origin) {
       const [selectionId, grams] = firstWeight;
       const price = num(product.price);
       if (grams && price) records.push({
-        ...base, platformVariantId: `base-${selectionId}`, variantTitle: '', grams,
+        ...base, platformVariantId: `base-${selectionId}`, variantTitle: '', grams, gramsVerified: true,
         optionSignature: optionSignature(name), price,
         listPrice: num(product.comparePrice) > price ? num(product.comparePrice) : null,
-        inStock: product.isInStock !== false
+        inStock: stockBoolean(product.isInStock)
       });
     }
   }
   return records;
 }
 
-export async function collectWix(origin) {
+export async function collectWix(origin, { diagnostics = collectDiagnostics() } = {}) {
   const homepage = await request(origin, { type: 'html' });
   const candidates = new Set([origin]);
   for (const match of homepage.matchAll(/href=["']([^"'#]+)["']/gi)) {
@@ -731,17 +894,20 @@ export async function collectWix(origin) {
     return score(pathB) - score(pathA);
   });
   const byId = new Map();
-  for (const url of ranked.slice(0, 30)) {
-    try {
-      const found = extractWixProducts(url === origin ? homepage : await request(url, { type: 'html' }));
-      for (const product of found) {
-        byId.set(String(product.id), product);
-      }
-      // Kategori sayfasında birden fazla ürün bulunduysa bu sayfanın warmup
-      // modeli mevcut kataloğun tamamını taşır; eski sitemap sayfalarını
-      // dolaşmak hem yavaş hem de gereksizdir.
-      if (found.length > 1) break;
-    } catch { /* tek katalog sayfası hatası diğerlerini engellemez */ }
+  const candidatesToRead = ranked.slice(0, 30);
+  diagnostics.truncated ||= ranked.length > candidatesToRead.length;
+  for (const [index, url] of candidatesToRead.entries()) {
+    const html = url === origin ? homepage : await enumeratedPage(diagnostics, url, (url) => request(url, { type: 'html', retry: true }));
+    if (!html) continue;
+    const found = extractWixProducts(html);
+    for (const product of found) {
+      byId.set(String(product.id), product);
+    }
+    // A category warmup payload may omit other categories and pagination.
+    if (found.length > 1) {
+      diagnostics.truncated ||= index < candidatesToRead.length - 1;
+      break;
+    }
   }
   return wixRecordsFromProducts([...byId.values()], origin);
 }
@@ -773,14 +939,14 @@ export function enjekteRecordsFromHtml(html, pageUrl) {
       .map((match) => ({ id: match[1], label: clean(match[2]) }));
     for (const option of options) {
       const price = priceByVariant.get(option.id);
-      const grams = packageGrams(option.label);
+      const { grams } = packageWeight(option.label);
       if (!price || !grams) continue;
       records.push({
         platform: 'enjekte', host,
         platformProductId: productId, platformVariantId: option.id,
         urlPath: pathOf(url), url, productName: name, variantTitle: option.label,
-        grams, optionSignature: optionSignature(option.label), price, listPrice: null,
-        inStock: true, currency: 'TRY', productType: null, descriptionText: ''
+        grams, gramsVerified: true, optionSignature: optionSignature(option.label), price, listPrice: null,
+        inStock: null, currency: 'TRY', productType: null, descriptionText: ''
       });
     }
   }
@@ -800,32 +966,42 @@ export async function collectEnjekte(origin) {
 /* ------------------------------------------------------------- otomatik seçim */
 
 /** Siteyi yoklar, hangi platformda olduğunu tespit eder ve uygun toplayıcıyı çalıştırır. */
-export async function collectSite(origin) {
+export async function collectSite(origin, { knownJsonLdProductIds = [] } = {}) {
   if (hostOf(origin) === 'kahhve.com') {
+    const diagnostics = collectDiagnostics();
     try {
-      return {platform: 'kahhve', records: await collectKahhveBrand(origin), error: null, errors: []};
+      return {platform: 'kahhve', records: await collectKahhveBrand(origin), error: null, errors: [], partial: false, diagnostics};
     } catch (error) {
-      return {platform: 'kahhve', records: [], error: error.message, errors: [error.message]};
+      return {platform: 'kahhve', records: [], error: error.message, errors: [error.message], partial: false, diagnostics};
     }
   }
   const attempts = [
-    ['shopify', () => collectShopify(origin)],
-    ['woocommerce', () => collectWoo(origin)],
-    ['ikas', () => collectIkas(origin)],
-    ['ticimax', () => collectTicimax(origin)],
-    ['wix', () => collectWix(origin)],
-    ['enjekte', () => collectEnjekte(origin)],
-    ['jsonld', () => collectJsonLdSite(origin)],
-    ['html-meta', () => collectHtmlMetaSite(origin)]
+    ['shopify', collectShopify],
+    ['woocommerce', collectWoo],
+    ['ikas', collectIkas],
+    ['ticimax', collectTicimax],
+    ['wix', collectWix],
+    ['enjekte', collectEnjekte],
+    ['jsonld', collectJsonLdSite],
+    ['html-meta', collectHtmlMetaSite]
   ];
   const errors = [];
+  let failedDiagnostics = collectDiagnostics();
   for (const [platform, run] of attempts) {
+    const diagnostics = collectDiagnostics();
     try {
-      const records = await run();
-      if (records.length) return { platform, records, error: null, errors };
+      const records = await run(origin, { diagnostics, knownJsonLdProductIds });
+      const partial = diagnostics.failedPages > 0 || diagnostics.truncated;
+      if (records.length) return { platform, records, error: null, errors, partial, diagnostics };
+      if (diagnostics.failedPages > failedDiagnostics.failedPages || diagnostics.truncated) {
+        failedDiagnostics = diagnostics;
+      }
     } catch (error) {
       errors.push(`${platform}: ${error.message}`);
     }
   }
-  return { platform: null, records: [], error: errors.join(' | ') || 'desteklenen platform bulunamadı', errors };
+  return {
+    platform: null, records: [], error: errors.join(' | ') || 'desteklenen platform bulunamadı', errors,
+    partial: failedDiagnostics.failedPages > 0 || failedDiagnostics.truncated, diagnostics: failedDiagnostics
+  };
 }

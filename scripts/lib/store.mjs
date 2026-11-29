@@ -21,14 +21,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { variantKey, productKey } from './identity.mjs';
 
-export function openStore(dataDir) {
+export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date() } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
+  const runDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(date));
 
   const jsonPath = (name) => path.join(dataDir, `${name}.json`);
   const load = (name, fallback) => {
     const file = jsonPath(name);
     if (!fs.existsSync(file)) return fallback;
-    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   };
 
   const roasters = load('roasters', []);
@@ -41,6 +42,7 @@ export function openStore(dataDir) {
   const roasterBySlug = new Map(roasters.map((r) => [r.slug, r]));
   const productByKey = new Map(products.map((p) => [p.identityKey, p]));
   const variantByKey = new Map(variants.map((v) => [v.identityKey, v]));
+  const reweighed = new WeakSet();
 
   let nextRoasterId = 1 + Math.max(0, ...roasters.map((r) => r.id));
   let nextProductId = 1 + Math.max(0, ...products.map((p) => p.id));
@@ -66,8 +68,9 @@ export function openStore(dataDir) {
       roasterBySlug.set(slug, roaster);
     } else {
       roaster.lastSeen = today();
-      if (website && !roaster.website) roaster.website = website;
-      if (platform && !roaster.platform) roaster.platform = platform;
+      if (website) roaster.website = website;
+      if (instagram) roaster.instagram = instagram;
+      if (platform) roaster.platform = platform;
     }
     return roaster;
   }
@@ -89,6 +92,8 @@ export function openStore(dataDir) {
       product.status = 'active';
       if (record.productName) product.name = record.productName; // ad değişse de kimlik sabit kalır
     }
+    if (record.productType) product.category = record.productType;
+    if (record.catalogBrand) product.catalogBrand = record.catalogBrand;
     return product;
   }
 
@@ -102,55 +107,91 @@ export function openStore(dataDir) {
         grams: record.grams ?? null,
         optionSignature: record.optionSignature || '', label: record.variantTitle || '',
         firstSeen: today(), lastSeen: today(), isActive: true,
-        lastPrice: null, lastListPrice: null, lastInStock: null
+        lastPrice: null, lastListPrice: null, lastInStock: null,
+        lastPriceVerifiedAt: null, lastStockVerifiedAt: null, previousDailyPrice: null
       };
       variants.push(variant);
       variantByKey.set(key, variant);
     } else {
+      // Old snapshots advanced lastSeen whenever they replaced price and stock.
+      if (!Object.hasOwn(variant, 'lastPriceVerifiedAt')) {
+        variant.lastPriceVerifiedAt = variant.lastPrice > 0 ? variant.lastSeen : null;
+      }
+      if (!Object.hasOwn(variant, 'lastStockVerifiedAt')) {
+        variant.lastStockVerifiedAt = typeof variant.lastInStock === 'boolean' ? variant.lastSeen : null;
+      }
+      if (variant.lastPriceVerifiedAt && variant.lastPriceVerifiedAt < runDate && record.price > 0) {
+        variant.previousDailyPrice = { date: variant.lastPriceVerifiedAt, price: variant.lastPrice, grams: variant.grams };
+      }
       variant.lastSeen = today();
       variant.isActive = true;
-      // Ayrıştırıcı sonradan iyileştirildiğinde önceden boş kalmış sabit
-      // kimlikli varyant alanlarını zenginleştir. Kimlik ve fiyat geçmişi
-      // korunur; yalnızca eksik metadata, yeni taramadaki doğrulanmış değerle
-      // doldurulur (gerçek vaka: Zümrüt Karaca Shopify variant.grams).
-      if (variant.grams == null && Number.isFinite(record.grams) && record.grams > 0) {
-        variant.grams = record.grams;
+      // A fresh, explicit package measurement can correct a legacy weight.
+      if (record.gramsVerified || (variant.grams == null && record.grams > 0)) {
+        // Never attach a retained price for an old package to a newly observed size.
+        if (variant.grams !== record.grams) {
+          variant.priceHistorySince = runDate;
+          reweighed.add(variant);
+        }
+        if (variant.grams !== record.grams && !(record.price > 0)) {
+          variant.lastPrice = null;
+          variant.lastPriceVerifiedAt = null;
+          variant.lastListPrice = null;
+        }
+        variant.grams = record.grams ?? null;
       }
       // Platformlar varyantı seçili açan bağlantılar döndürebilir (ör. ikas
       // `?vid=...`, Shopify `?variant=...`). Ürün ana sayfasına düşüp yanlış
       // fiyatı göstermemek için en son doğrulanan varyant URL'sini koru.
       if (record.url) variant.url = record.url;
-      if (!variant.optionSignature && record.optionSignature) variant.optionSignature = record.optionSignature;
-      if (!variant.label && record.variantTitle) variant.label = record.variantTitle;
+      if (record.optionSignature) variant.optionSignature = record.optionSignature;
+      if (record.variantTitle) variant.label = record.variantTitle;
     }
     return variant;
   }
 
   /** Fiyat/stok bir öncekinden farklıysa true döner ve observation yazılmalıdır. */
-  function hasChanged(variant, record) {
-    if (variant.lastPrice === null && variant.lastInStock === null) return true; // ilk gözlem
-    return variant.lastPrice !== (record.price ?? null)
-      || variant.lastInStock !== (record.inStock ?? null)
-      || variant.lastListPrice !== (record.listPrice ?? null);
-  }
-
   const observationLines = [];
   function recordObservation(variant, record, runId, sourceMethod) {
-    const changed = hasChanged(variant, record);
+    const priced = Number.isFinite(record.price) && record.price > 0;
+    const stocked = typeof record.inStock === 'boolean';
+    const newPackage = priced && reweighed.delete(variant);
+    const changed = newPackage || (priced && (variant.lastPrice !== record.price || variant.lastListPrice !== (record.listPrice ?? null)))
+      || (stocked && variant.lastInStock !== record.inStock);
     if (changed) {
       observationLines.push(JSON.stringify({
         variantId: variant.id, runId, observedAt: today(),
-        price: record.price ?? null, listPrice: record.listPrice ?? null,
-        inStock: record.inStock ?? null, sourceMethod, quarantined: false
+        price: priced ? record.price : null, listPrice: priced ? record.listPrice ?? null : null,
+        inStock: stocked ? record.inStock : null, sourceMethod, grams: variant.grams, quarantined: false
       }));
-      variant.lastPrice = record.price ?? null;
+    }
+    if (priced) {
+      variant.lastPrice = record.price;
       variant.lastListPrice = record.listPrice ?? null;
-      variant.lastInStock = record.inStock ?? null;
+      variant.lastPriceVerifiedAt = runDate;
+    }
+    if (stocked) {
+      variant.lastInStock = record.inStock;
+      variant.lastStockVerifiedAt = runDate;
     }
     return changed;
   }
 
-  function today() { return new Date(process.env.RUN_DATE_ISO || Date.now()).toISOString().slice(0, 10); }
+  function today() { return runDate; }
+
+  function existingVariant(record) {
+    return variantByKey.get(variantKey(record).key);
+  }
+
+  function retireSupersededOffers(roaster, diagnostics, seenIds) {
+    const paths = new Set(diagnostics?.supersededJsonLdPaths);
+    const keys = new Set(diagnostics?.supersededJsonLdProductIds);
+    if (!paths.size && !keys.size) return;
+    const superseded = new Set(products.filter(p => p.roasterId === roaster.id && p.platform === 'jsonld'
+      && (paths.has(p.urlPath) || keys.has(p.platformProductId))).map(p => p.id));
+    for (const v of variants) {
+      if (superseded.has(v.productId) && !seenIds.has(v.id)) v.isActive = false;
+    }
+  }
 
   function save() {
     fs.writeFileSync(jsonPath('roasters'), JSON.stringify(roasters, null, 2));
@@ -166,7 +207,7 @@ export function openStore(dataDir) {
 
   return {
     roasters, products, variants, scrapeRuns, roasterHealth,
-    upsertRoaster, upsertProduct, upsertVariant, recordObservation, save,
+    upsertRoaster, upsertProduct, upsertVariant, existingVariant, retireSupersededOffers, recordObservation, save,
     stats: () => ({ roasters: roasters.length, products: products.length, variants: variants.length })
   };
 }

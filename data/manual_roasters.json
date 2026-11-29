@@ -1,5 +1,11 @@
 [
   {
+    "business": "Pacamara Coffee",
+    "website": "https://online.erishelva.com.tr",
+    "catalogUrl": "https://online.erishelva.com.tr/marka/pacamara",
+    "catalogBrand": "Pacamara"
+  },
+  {
     "business": "People of Coffee",
     "website": "https://shop.peopleofcoffee.com.tr",
     "note": "Mağaza ayrı bir alt alan adında (shop.), ana sitedeki broad_products.json kaydı yanlış host içeriyordu — 2026-08-20 doğrulandı."

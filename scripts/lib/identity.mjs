@@ -38,7 +38,8 @@ export function variantKey(record) {
   }
   const path = record.urlPath || pathOf(record.url);
   if (path) {
-    const suffix = [record.grams ?? '', record.optionSignature ?? ''].join('/');
+    const suffix = [record.grams ?? '', record.optionSignature ?? '',
+      ...(record.offerIdentity ? [record.offerIdentity] : [])].join('/');
     return { key: `p2:${host}${path}#${suffix}`, tier: 2 };
   }
   return { key: `p3:${host}:${normalize(record.productName)}#${record.grams ?? ''}`, tier: 3 };
@@ -56,6 +57,65 @@ export function productKey(record) {
 }
 
 const GRAM_UNITS = /(?:^|[^a-zçğıöşü0-9])(\d+(?:[.,]\d+)?)\s*(kg|kilo|g|gr|gram)(?![a-zçğıöşü])/gi;
+const MASS = '([0-9]+(?:[.,][0-9]+)?)\\s*(kg|kilo|gram|gr|g)\\b\\.?';
+const TIMES = '[x×*]';
+const COUNT = '(\\d{1,3})';
+const validPackage = (grams) => grams >= 50 && grams <= 6000 ? grams : null;
+const toGrams = (amount, unit) => {
+  const normalized = /^(?:g|gr|gram)$/i.test(unit) && /^\d{1,3}\.\d{3}$/.test(amount)
+    ? amount.replace('.', '') : amount.replace(',', '.');
+  return Math.round(Number(normalized) * (/^(?:kg|kilo)$/i.test(unit) ? 1000 : 1));
+};
+
+/** One explicit net package weight, or a reason to withhold it. */
+export function packageWeight(value) {
+  const text = normalize(value);
+  const bundles = [];
+  const bare = [];
+  const unparsed = text.replace(new RegExp(
+    '\\(\\s*' + MASS + '\\s*' + TIMES + '\\s*' + COUNT + '\\s*(?:adet|paket|kutu)?\\s*\\)\\s*' + TIMES + '\\s*' + COUNT + '\\b', 'g'
+  ), (_, amount, unit, count, outer) => {
+    bundles.push(toGrams(amount, unit) * Number(count) * Number(outer));
+    return ' ';
+  }).replace(new RegExp('\\b' + COUNT + '\\s*(?:' + TIMES + '|adet\\b)\\s*' + MASS, 'g'),
+    (_, count, amount, unit) => {
+      bundles.push(Number(count) * toGrams(amount, unit));
+      return ' ';
+    }).replace(new RegExp('\\b' + MASS + '\\s*' + TIMES + '\\s*' + COUNT + '\\b', 'g'),
+    (_, amount, unit, count) => {
+      bundles.push(toGrams(amount, unit) * Number(count));
+      return ' ';
+    });
+  // Parent names can list multiple selectable weights with only one unit.
+  const multipleChoices = /\b\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\s*(?:kg|kilo|gram|gr|g)\b/i.test(unparsed);
+  const addOn = unparsed.match(/\b(\d{1,2})\s*\+\s*(\d{1,2})\b.*\b(?:paket|sepeti|seti)\b/);
+  let sawMass = false;
+  for (const match of unparsed.matchAll(GRAM_UNITS)) {
+    sawMass = true;
+    const grams = toGrams(match[1], match[2]);
+    if (grams >= 50) bare.push(grams);
+  }
+  const weights = bundles.length
+    ? [...bundles, ...bare.filter((grams) => !bundles.includes(grams))]
+    : bare.map((grams) => addOn ? grams * (Number(addOn[1]) + Number(addOn[2])) : grams);
+  const distinct = [...new Set(weights)];
+  if (multipleChoices || distinct.length > 1) return { grams: null, gramsVerified: true };
+  if (distinct.length === 1) return { grams: validPackage(distinct[0]), gramsVerified: true };
+  // A package count or office set without a net weight does not justify
+  // treating a shipping weight as the amount of coffee.
+  if (sawMass || /\b(?:ofis seti|\d+\s*(?:adet|kutu|paket))\b/.test(text)) {
+    return { grams: null, gramsVerified: true };
+  }
+  return { grams: null, gramsVerified: false };
+}
+
+export function firstPackageWeight(...texts) {
+  for (const text of texts) {
+    const weight = packageWeight(text);
+    if (weight.gramsVerified) return weight;
+  }
+  return { grams: null, gramsVerified: false };
+}
 
 /**
  * Ambalaj gramajını çıkarır.
@@ -92,13 +152,16 @@ const WEIGHT_ATTRIBUTE_NAME = /gramaj|miktar|weight|a[gğ]irlik/i;
  * değeri zaten birim içeriyorsa parseGrams'a bırakır, birimsiz düz bir sayıysa
  * (ve makul bir ambalaj aralığındaysa) doğrudan gram olarak kabul eder.
  */
-export function gramsFromWeightAttribute(attributes, { min = 50, max = 2000 } = {}) {
+export function gramsFromWeightAttribute(attributes, { min = 50, max = 6000 } = {}) {
   if (!Array.isArray(attributes)) return null;
   for (const attr of attributes) {
     if (!attr || !WEIGHT_ATTRIBUTE_NAME.test(attr.name || '')) continue;
     const value = String(attr.value ?? '');
-    const viaUnit = parseGrams(value, { min, max });
-    if (viaUnit) return viaUnit;
+    const { grams, gramsVerified } = packageWeight(value);
+    if (gramsVerified) {
+      if (grams != null && grams >= min && grams <= max) return grams;
+      continue;
+    }
     const bare = Number(value.replace(',', '.').trim());
     if (Number.isFinite(bare) && bare >= min && bare <= max) return Math.round(bare);
   }

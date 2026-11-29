@@ -16,8 +16,8 @@ pnpm dev
 pnpm build
 ```
 
-`source/` klasöründeki kaynaklar güncellendiğinde `pnpm build`, web sitesinin kullandığı veri dosyalarını yeniden üretir.
+`pnpm build`, `data/` altındaki ürün, varyant ve gözlem kayıtlarından siteyi yeniden üretir. Fiyat ve stok kendi son doğrulama tarihlerini taşır. Günlük fiyat değişimi için aynı paketin iki ardışık İstanbul gününde doğrulanmış fiyatı gerekir.
 
 ## GitHub Pages
 
-Depo GitHub'a gönderildikten sonra **Settings → Pages → Source** alanında **GitHub Actions** seçilir. `main` dalına yapılan gönderimler siteyi otomatik yayımlar.
+**Settings → Pages → Source** alanında **GitHub Actions** seçilir. Günlük toplama, işletme ve platform kapsamını geçmiş koşularla karşılaştırır. Siteye çıkacak güncel fiyatların sayısını da kontrol ettikten sonra onay kaydını ve veriyi birlikte `main` dalına yazar. Pages, derlenen veriyi bu kayıtla doğrular. Kontrol başarısız olursa son yayın korunur. Ayrıntılar ilgili Actions koşusunun `collection-audit` dosyalarındadır.

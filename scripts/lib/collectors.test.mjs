@@ -1,9 +1,117 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  collectShopify, collectWoo, extractTicimaxModel, extractWixProducts, productFromHtmlMeta,
+  collectJsonLdSite, collectShopify, collectSite, collectWoo, extractTicimaxModel, extractWixProducts, productFromHtmlMeta,
   rankCatalogUrls, ticimaxRecordsFromModel, wixRecordsFromProducts, enjekteRecordsFromHtml
 } from './collectors.mjs';
+import { variantKey } from './identity.mjs';
+
+test('Shopify multiplies explicit tasting packs, excludes shipping weight for accessories and retains the selected variant', async (t) => {
+  const originalFetch = global.fetch;
+  global.fetch = fakeFetch({ '/products.json?limit=250&page=1': { products: [
+    { id: 1, title: 'Kahve Tadım Seti | 4 × 100 g Nitelikli Kahve', handle: 'tadim',
+      product_type: 'Kahve', variants: [{ id: 101, title: 'Pour Over', grams: 500, price: '1150.00' }] },
+    { id: 2, title: 'Türk Kahvesi Fincanları', handle: 'fincan',
+      product_type: 'Ekipman', variants: [{ id: 201, grams: 1900, price: '18150.00' }] },
+    { id: 3, title: 'Hazır Türk Kahvesi - Ofis Seti 10 ADET* 1 KUTU', handle: 'ofis',
+      product_type: 'Kahve', variants: [{ id: 301, title: '1', grams: 2000, price: '170.99' }] },
+    { id: 4, title: 'Öğütülmüş Filtre Kahve', handle: 'drip',
+      product_type: 'Kahve', variants: [{ id: 401, title: '(8gr * 12 adet) X 12', grams: 6000, price: '1500.00' }] }
+  ] } });
+  t.after(() => { global.fetch = originalFetch; });
+
+  const records = await collectShopify('https://example.com');
+  assert.deepEqual(records.map(({ grams, gramsVerified }) => [grams, gramsVerified]), [[400, true], [null, true], [null, true], [1152, true]]);
+  assert.equal(records[0].url, 'https://example.com/products/tadim?variant=101');
+});
+
+test('Ticimax does not multiply an explicit total variant weight by the count in the parent title', () => {
+  const records = ticimaxRecordsFromModel({
+    productId: 1, productName: 'All Day Blend Filtre Kahve 4 x 250 g',
+    productVariantData: [{ urunID: 2, ekSecenekTipiTanim: 'Miktar', tanim: '1000 G' }],
+    products: [{ id: 2, stokAdedi: 1, urunSepetFiyatiStr: '₺1.625,99' }]
+  }, 'https://example.com/urunlerimiz/all-day');
+  assert.equal(records[0].grams, 1000);
+  assert.equal(records[0].gramsVerified, true);
+});
+
+test('JSON-LD uses per-offer weight, prefers the main language URL and isolates generic SKU reuse', async (t) => {
+  const host = 'https://example.com';
+  const daily = `${host}/kahveler/dailycoffeeset`;
+  const english = `${host}/en/kahveler/dailycoffeeset`;
+  const indonesian = `${host}/id/kahveler/dailycoffeeset`;
+  const productHtml = (product) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', ...product })}</script>`;
+  const fixtures = new Map([
+    [`${host}/sitemap.xml`, `<urlset>${[daily, english, indonesian, `${host}/urun/a`, `${host}/urun/b`].map((u) => `<url><loc>${u}</loc></url>`).join('')}</urlset>`],
+    [daily, `${productHtml({ name: 'Daily Coffee Set (3 x 100/250 gr)', offers: [
+      { name: 'Daily Coffee Set (3 x 100/250 gr) 3 × 100 g', price: 500 },
+      { name: 'Daily Coffee Set (3 x 100/250 gr) 3 × 250 g', price: 1000 }
+    ] })}<link rel="alternate" hreflang="en" href="${english}"><link rel="alternate" hreflang="id" href="${indonesian}">`],
+    [`${host}/urun/a`, productHtml({ name: 'Etiyopya 250 g', sku: 'GENERIC', offers: { price: 400 } })],
+    [`${host}/urun/b`, productHtml({ name: 'Ruanda 250 g', sku: 'GENERIC', offers: { price: 600 } })]
+  ]);
+  const localized = fixtures.get(daily) + '<link rel="alternate" hreflang="tr" href="' + daily + '">';
+  for (const url of [daily, english, indonesian]) fixtures.set(url, localized);
+  const originalFetch = global.fetch;
+  global.fetch = fakeTextFetch(fixtures);
+  t.after(() => { global.fetch = originalFetch; });
+
+  const result = await collectSite(host);
+  const { records } = result;
+  assert.deepEqual(records.filter((record) => record.url === daily).map(({ grams, price }) => [grams, price]), [[300, 500], [750, 1000]]);
+  assert.equal(records.length, 4);
+  assert.equal(new Set(records.map((record) => variantKey(record).key)).size, 4);
+  assert.deepEqual(result.diagnostics.supersededJsonLdProductIds, ['GENERIC']);
+  assert.ok(result.diagnostics.supersededJsonLdPaths.includes('/en/kahveler/dailycoffeeset'));
+
+  fixtures.set(host + '/sitemap.xml', '<urlset><url><loc>https://example.com/urun/a</loc></url></urlset>');
+  const narrowed = await collectJsonLdSite(host, { knownJsonLdProductIds: ['GENERIC'] });
+  assert.equal(variantKey(narrowed[0]).key, variantKey(records.find((record) => record.urlPath === '/urun/a')).key);
+});
+
+test('JSON-LD keeps an independent offer but withholds conflicting and missing-price offers from migration', async (t) => {
+  const host = 'https://example.com';
+  const productUrl = host + '/urun/sample';
+  const product = {
+    '@type': 'Product', name: 'Tadım Seti',
+    offers: [{ name: '3 × 100 g', price: 500 }, { name: '3 × 100 g', price: 700 },
+      { name: '3 × 250 g', price: 1000 }, { name: '3 × 500 g', price: 'sorunuz' }]
+  };
+  const originalFetch = global.fetch;
+  global.fetch = fakeTextFetch(new Map([
+    [host + '/sitemap.xml', '<urlset><url><loc>' + productUrl + '</loc></url></urlset>'],
+    [productUrl, '<script type="application/ld+json">' + JSON.stringify(product) + '</script>']
+  ]));
+  t.after(() => { global.fetch = originalFetch; });
+
+  const result = await collectSite(host);
+  assert.deepEqual(result.records.map(({ grams, price }) => [grams, price]), [[750, 1000]]);
+  assert.equal(result.partial, true);
+  assert.deepEqual(result.diagnostics.supersededJsonLdPaths, []);
+  assert.deepEqual(result.diagnostics.errors[0].conflicts, ['net-300']);
+  assert.equal(result.diagnostics.errors[0].missingPrices, 1);
+  assert.deepEqual(result.diagnostics.errors[0].offerSamples.slice(0, 2).map((offer) => offer.price), ['500', '700']);
+});
+
+test('collection keeps successful WooCommerce variants and records a failed enumerated variant', async (t) => {
+  const originalFetch = global.fetch;
+  global.fetch = fakeFetch({
+    '/products?per_page=100&page=1': [{ ...PARENT_LIST[0], variations: [{ id: 111 }, { id: 14807 }] }],
+    '/products/14807': VARIATION_14807
+  });
+  t.after(() => { global.fetch = originalFetch; });
+
+  const result = await collectSite('https://example.com');
+  assert.equal(result.platform, 'woocommerce');
+  assert.equal(result.records.length, 1);
+  assert.equal(result.partial, true);
+  assert.equal(result.diagnostics.failedPages, 1);
+  assert.equal(new URL(result.diagnostics.errors[0].url).pathname, '/wp-json/wc/store/v1/products/111');
+});
+
+const fakeTextFetch = (routes) => async (url) => routes.has(String(url))
+  ? { ok: true, status: 200, text: async () => routes.get(String(url)) }
+  : { ok: false, status: 404, statusText: 'Not Found', text: async () => 'not found' };
 
 test('sitemap URL sıralaması ürün sayfalarını ilk sıraya taşır', () => {
   const urls = [

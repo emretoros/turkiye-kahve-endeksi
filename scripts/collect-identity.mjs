@@ -24,7 +24,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { collectSite } from './lib/collectors.mjs';
-import { applyPriceRules } from './lib/price-rules.mjs';
+import { ingestOffers } from './lib/ingest.mjs';
+import { collectBrandCatalog } from './lib/scoped-catalog.mjs';
+import { istanbulDate } from './lib/collection-health.mjs';
 import { openStore } from './lib/store.mjs';
 import { buildBusinessList } from './lib/roster.mjs';
 
@@ -35,7 +37,9 @@ const args = Object.fromEntries(process.argv.slice(2)
 
 const concurrency = Number(args.concurrency || 6);
 const onlyN = args.only ? Number(args.only) : Infinity;
-const runId = `run-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+const startedAt = new Date();
+const runDate = process.env.RUN_DATE_ISO || istanbulDate(startedAt);
+const runId = `run-${startedAt.toISOString().replace(/[:.]/g, '-')}`;
 
 /**
  * Sıfır satır dönen bir işletmenin NEDEN veri vermediğini kabaca sınıflar.
@@ -62,8 +66,8 @@ try {
 
 const businesses = buildBusinessList(rows, manualEntries).slice(0, onlyN);
 
-const withWebsite = businesses.filter((b) => b.website);
-const withoutWebsite = businesses.filter((b) => !b.website);
+const withWebsite = businesses.filter((b) => b.website && !b.trackingOnly);
+const withoutWebsite = businesses.filter((b) => !b.website || b.trackingOnly);
 
 console.log(JSON.stringify({
   runId, toplamIsletme: businesses.length, taranacak: withWebsite.length,
@@ -72,7 +76,7 @@ console.log(JSON.stringify({
 
 /* -------------------------------------------------------------- toplama */
 
-const store = openStore(dataDir);
+const store = openStore(dataDir, { date: runDate });
 const results = [];
 let cursor = 0;
 
@@ -80,10 +84,10 @@ let cursor = 0;
 for (const business of withoutWebsite) {
   const roaster = store.upsertRoaster({
     business: business.business, city: business.city, businessStatus: business.businessStatus,
-    website: null, instagram: business.instagram, platform: null
+    website: business.website, instagram: business.instagram, platform: null
   });
-  roaster.dataStatus = 'no_website';
-  roaster.dataStatusNote = 'Kayıtlı web sitesi yok — sadece Instagram/takip kaydı';
+  roaster.dataStatus = business.trackingOnly ? 'tracking_only' : 'no_website';
+  roaster.dataStatusNote = business.trackingOnly ? 'Mağaza veya profil takip bağlantısı. Doğrulanmış bir ürün akışı bulunmuyor.' : 'Kayıtlı web sitesi yok.';
 }
 
 async function worker() {
@@ -92,51 +96,36 @@ async function worker() {
     cursor += 1;
     const business = withWebsite[index];
     const started = Date.now();
+    const roaster = store.upsertRoaster({
+      business: business.business, city: business.city, businessStatus: business.businessStatus,
+      website: business.website, instagram: business.instagram
+    });
+    if (business.catalogBrand) roaster.catalogBrand = business.catalogBrand;
+    let collected;
     try {
-      const { platform, records, error } = await collectSite((business.catalogUrl || business.website).replace(/\/+$/, ''));
-      const roaster = store.upsertRoaster({
-        business: business.business, city: business.city, businessStatus: business.businessStatus,
-        website: business.website, instagram: business.instagram, platform
-      });
-
-      // Karantina kurallarını gözlem satırlarına da uygula.
-      const priceLike = records.map((r) => ({
-        business: business.business, product: r.productName, grams: r.grams,
-        price: r.price, previousPrice: null, sourceMethod: platform || 'bilinmiyor'
-      }));
-      const { rows: audited } = applyPriceRules(priceLike);
-
-      let changedCount = 0;
-      records.forEach((record, i) => {
-        const product = store.upsertProduct(roaster, record);
-        const variant = store.upsertVariant(product, record);
-        const clean = audited[i]?.quarantined ? { ...record, price: null } : record;
-        if (store.recordObservation(variant, clean, runId, platform || 'bilinmiyor')) changedCount += 1;
-      });
-
-      roaster.dataStatus = classifyOutcome(records.length, error);
-      roaster.dataStatusNote = records.length > 0 ? null : (error || null);
-
-      results.push({
-        business: business.business, website: business.website, platform,
-        rows: records.length, changed: changedCount, quarantined: audited.filter((r) => r.quarantined).length,
-        seconds: Math.round((Date.now() - started) / 1000), error
-      });
+      collected = business.catalogBrand
+        ? await collectBrandCatalog(business)
+        : await collectSite((business.catalogUrl || business.website).replace(/\/+$/, ''), {
+          knownJsonLdProductIds: roaster.jsonLdDisambiguatedProductIds || []
+        });
     } catch (error) {
-      // collectSite kendi içinde hataları yakalıyor; buraya düşmek beklenmez
-      // ama düşerse işletmeyi yine de kayıtlı tutuyoruz (sessizce kaybolmasın).
-      const roaster = store.upsertRoaster({
-        business: business.business, city: business.city, businessStatus: business.businessStatus,
-        website: business.website, instagram: business.instagram, platform: null
-      });
-      roaster.dataStatus = classifyOutcome(0, error.message);
-      roaster.dataStatusNote = error.message;
-      results.push({
-        business: business.business, website: business.website, platform: null,
-        rows: 0, changed: 0, quarantined: 0, seconds: Math.round((Date.now() - started) / 1000),
-        error: error.message
-      });
+      collected = { platform: null, records: [], error: error.message };
     }
+    const { platform, records, error, partial = false, diagnostics } = collected;
+    if (platform) roaster.platform = platform;
+    if (diagnostics?.supersededJsonLdProductIds?.length) {
+      roaster.jsonLdDisambiguatedProductIds = [...new Set([
+        ...(roaster.jsonLdDisambiguatedProductIds || []), ...diagnostics.supersededJsonLdProductIds
+      ])];
+    }
+    const audit = ingestOffers(store, roaster, records, runId, platform, diagnostics);
+    roaster.dataStatus = partial && records.length ? 'partial' : classifyOutcome(audit.acceptedRows, error);
+    roaster.dataStatusNote = partial ? 'Taramada bazı ürün veya katalog sayfaları doğrulanamadı.' : error || null;
+    results.push({
+      business: business.business, website: business.website, platform,
+      rows: records.length, ...audit, partial, diagnostics,
+      seconds: Math.round((Date.now() - started) / 1000), error
+    });
     if (results.length % 10 === 0) {
       console.log(`… ${results.length}/${withWebsite.length} işletme tarandı`);
     }
@@ -155,13 +144,13 @@ const healthRows = results.map((result) => {
   const slug = result.business; // basit karşılaştırma; store içindeki gerçek slug'a gerek yok
   const previous = lastByRoaster.get(slug);
   const deltaPct = previous && previous.rows > 0 ? Math.round(100 * (result.rows - previous.rows) / previous.rows) : null;
-  const flagged = result.error !== null || (deltaPct !== null && deltaPct <= -50) || (previous && result.rows === 0);
-  return { runId, roasterSlug: slug, rows: result.rows, deltaPct, flagged, error: result.error };
+  const flagged = Boolean(result.error || result.partial || (deltaPct !== null && deltaPct <= -50) || (previous?.rows > 0 && !result.acceptedRows));
+  return { runId, roasterSlug: slug, rows: result.rows, acceptedRows: result.acceptedRows, partial: result.partial, deltaPct, flagged, error: result.error };
 });
 store.roasterHealth.push(...healthRows);
 
 store.scrapeRuns.push({
-  runId, startedAt: new Date(Date.now() - results.reduce((s, r) => s + r.seconds * 1000, 0) / concurrency).toISOString(),
+  runId, runDate, startedAt: startedAt.toISOString(),
   finishedAt: new Date().toISOString(), businesses: withWebsite.length,
   totalRows: results.reduce((s, r) => s + r.rows, 0), totalChanged: results.reduce((s, r) => s + r.changed, 0),
   errors: results.filter((r) => r.error).length
@@ -176,6 +165,7 @@ const summary = {
   runId,
   taranan: withWebsite.length,
   toplamSatir: results.reduce((s, r) => s + r.rows, 0),
+  dogrulananFiyat: results.reduce((s, r) => s + r.acceptedRows, 0),
   toplamDegisim: results.reduce((s, r) => s + r.changed, 0),
   toplamKarantina: results.reduce((s, r) => s + r.quarantined, 0),
   hatali: results.filter((r) => r.error).length,

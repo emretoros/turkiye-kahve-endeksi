@@ -8,24 +8,20 @@
  *   - Ürün/varyant kimliği zaten collect-identity.mjs'te sabitlendi, burada
  *     TEKRAR dedupe/eşleştirme YAPILMIYOR (eski identityGroups mantığı
  *     kaldırıldı — artık gereksiz, hatta zararlı olurdu).
- *   - "Bir önceki fiyat" price_observations.ndjson geçmişinden hesaplanır
- *     (varyantın son iki gözlemi).
- *   - Web sitesi taranamayan/veri vermeyen işletmeler ("no_website",
- *     "no_structured_data", "blocked", "unreachable") SESSİZCE atılmıyor;
- *     eski davranışla aynı şekilde "Katalog takip kaydı" satırı olarak
- *     dürüstçe gösteriliyor.
+ *   - Günlük fiyat karşılaştırması ardışık iki günün doğrulanmış
+ *     fiyatlarını aynı gramajdaki varyant için karşılaştırır.
+ *   - Tarama başarısız olduğunda yakın tarihli katalog korunur ve
+ *     satırlarda fiyat ile stok doğrulama tarihleri ayrı tutulur.
  *   - Kahve dışı ürünler (ekipman, çay, çikolata vb.) ve menşe/ürün tipi
  *     tahmini scripts/lib/catalog.mjs'e taşındı.
  *
- * Çıktı şeması (public/data/products.json alanları) BİLEREK eskiyle aynı
- * tutuldu, üstüne yalnızca `variantId` eklendi — app.js bu alanla fiyat
- * geçmişini `public/data/price_history.json`'dan eşleştiriyor (bkz. altta).
- * Kavurucu/menşe detay sayfaları hâlâ ayrı bir adımda gelecek.
+ * app.js fiyat geçmişini public/data/price_history.json'dan variantId ile
+ * eşleştirir. Yayınlanan fiyat ve stok, kendi doğrulama tarihlerini taşır.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
-  chooseRepresentativeVariant, coffeeVariantChoiceKey, exclusionReason,
+  catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey,
   guessOrigin, guessProductType, isWeightOnlyLabel
 } from './lib/catalog.mjs';
 
@@ -46,6 +42,7 @@ const roasters = await readJson('roasters', []);
 const products = await readJson('products', []);
 const variants = await readJson('variants', []);
 const scrapeRuns = await readJson('scrape_runs', []);
+const checkpoint = await readJson('collection_checkpoint', null);
 
 if (!roasters.length) {
   console.error('data/roasters.json boş ya da bulunamadı — önce scripts/collect-identity.mjs çalıştırılmalı.');
@@ -54,9 +51,7 @@ if (!roasters.length) {
 
 /* --------------------------------------------------------- gözlem geçmişi */
 
-// Yalnızca "bir önceki fiyat" göstergesi için: varyant başına gözlem
-// dizisini kronolojik sırayla tutuyoruz (dosyaya ekleme sırası = zaman
-// sırası, store.mjs sadece değişimde satır eklediği için).
+// Varyant başına değişim kaydı. Günlük fiyat kıyası bu seyrek geçmişten türetilmez.
 let observationsRaw = '';
 try {
   observationsRaw = await fs.readFile(path.join(dataDir, 'price_observations.ndjson'), 'utf8');
@@ -71,18 +66,21 @@ for (const line of observationsRaw.split('\n')) {
   historyByVariant.get(obs.variantId).push(obs);
 }
 
-function previousPriceFor(variantId) {
-  const history = historyByVariant.get(variantId);
-  if (!history || history.length < 2) return null; // ilk gözlem — karşılaştıracak bir şey yok
-  const prev = history[history.length - 2].price;
-  return Number.isFinite(prev) && prev > 0 ? prev : null;
-}
-
 /* ------------------------------------------------------------------ tarih */
 
-const runDate = scrapeRuns.length
-  ? scrapeRuns[scrapeRuns.length - 1].finishedAt.slice(0, 10)
-  : new Date().toISOString().slice(0, 10);
+const dayFormat = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const publishedCheckpoint = isDay(checkpoint?.date) && typeof checkpoint.runId === 'string'
+  ? checkpoint : null;
+const latestRun = scrapeRuns.at(-1);
+const runDate = publishedCheckpoint?.date
+  || (isDay(latestRun?.runDate) ? latestRun.runDate : dayFormat.format(new Date(latestRun?.finishedAt || Date.now())));
+const publishedRunId = publishedCheckpoint?.runId || latestRun?.runId || null;
+const previousDay = new Date(`${runDate}T00:00:00Z`);
+previousDay.setUTCDate(previousDay.getUTCDate() - 1);
+const previousDate = previousDay.toISOString().slice(0, 10);
 
 // Bir varyant en son koşudan çok önce görüldüyse (site değişmiş/ürün
 // kaldırılmış olabilir) listede eski fiyatla "canlıymış gibi" görünmesin.
@@ -90,10 +88,64 @@ const runDate = scrapeRuns.length
 const STALE_DAYS = 21;
 const staleCutoff = new Date(`${runDate}T00:00:00Z`);
 staleCutoff.setUTCDate(staleCutoff.getUTCDate() - STALE_DAYS);
-const isFresh = (dateStr) => !!dateStr && new Date(`${dateStr}T00:00:00Z`) >= staleCutoff;
+const oldestDate = staleCutoff.toISOString().slice(0, 10);
+const isRecent = (value) => isDay(value) && oldestDate <= value && value <= runDate;
+const positivePrice = (value) => Number.isFinite(value) && value > 0;
+
+const trustedHistoryByVariant = new Map();
+function trustedPriceHistory(variant) {
+  if (trustedHistoryByVariant.has(variant.id)) return trustedHistoryByVariant.get(variant.id);
+  const historySince = variant.priceHistorySince;
+  const observations = (historyByVariant.get(variant.id) || []).filter((obs) =>
+    !obs.quarantined && positivePrice(obs.price) && isDay(obs.observedAt) && obs.observedAt <= runDate);
+  // A second price in one run can be an identity collision. Separate runs
+  // may legitimately observe a price change on the same calendar day.
+  const firstPriceByRun = new Map();
+  const conflictedRuns = new Set();
+  for (const { runId, price } of observations) {
+    if (!runId) continue;
+    if (!firstPriceByRun.has(runId)) firstPriceByRun.set(runId, price);
+    else if (firstPriceByRun.get(runId) !== price) conflictedRuns.add(runId);
+  }
+  const conflictedDays = new Set(observations
+    .filter((obs) => conflictedRuns.has(obs.runId)).map((obs) => obs.observedAt));
+  const prices = new Map(observations
+    .filter((obs) => !conflictedRuns.has(obs.runId)
+      && (historySince
+        ? obs.observedAt >= historySince && obs.grams === variant.grams
+        : obs.grams == null || obs.grams === variant.grams))
+    .map((obs) => [obs.observedAt, obs.price]));
+  const trusted = { prices, conflictedDays };
+  trustedHistoryByVariant.set(variant.id, trusted);
+  return trusted;
+}
+
+function verificationDate(variant, field, verifiedValue) {
+  if (!verifiedValue) return null;
+  const value = Object.hasOwn(variant, field) ? variant[field] : variant.lastSeen;
+  return isDay(value) && value <= runDate ? value : null;
+}
+
+function priceVerificationDate(variant) {
+  const date = verificationDate(variant, 'lastPriceVerifiedAt', positivePrice(variant.lastPrice));
+  return date && (!variant.priceHistorySince || date >= variant.priceHistorySince)
+    && !trustedPriceHistory(variant).conflictedDays.has(date) ? date : null;
+}
+
+function stockVerificationDate(variant) {
+  return verificationDate(variant, 'lastStockVerifiedAt', typeof variant.lastInStock === 'boolean');
+}
 
 function publishedVariantUrl(productUrl, product, variant) {
-  if (typeof variant?.url === 'string' && variant.url.trim()) return variant.url;
+  const sourceUrl = variant.url || productUrl;
+  if (product.platform === 'shopify' && sourceUrl && /^\d+$/.test(variant.platformVariantId || '')) {
+    try {
+      const url = new URL(sourceUrl);
+      url.searchParams.set('variant', variant.platformVariantId);
+      return url.toString();
+    } catch { /* bozuk kaynak adresinde ürün URL'sine dön */ }
+  }
+  if (typeof variant.url === 'string' && variant.url.trim()) return variant.url;
 
   // Eski data/variants.json kayıtlarında URL alanı yok. İkas varyant kimliği
   // mevcutsa ilk yeni taramayı beklemeden seçili varyant bağlantısını üret.
@@ -123,6 +175,7 @@ for (const variant of variants) {
 
 const SOURCE_LABEL = {
   kahhve: 'KahhveCom marka kataloğu — perakende satış',
+  'ideasoft-brand': 'IdeaSoft marka kataloğu',
   shopify: 'Shopify ürün akışı', woocommerce: 'WooCommerce Store API',
   ikas: 'ikas canlı ürün varyantı', ticimax: 'Ticimax ürün modeli', wix: 'Wix canlı ürün modeli',
   enjekte: 'Enjekte mağaza ürün kartı',
@@ -133,7 +186,7 @@ const SOURCE_LABEL = {
 // tık daha az güvenilir sayılıyor (widget/related-ürün karışması riski
 // koddan giderildi ama yapısal API kadar sağlam değil).
 const CONFIDENCE_BY_PLATFORM = {
-  kahhve: 'Yüksek',
+  kahhve: 'Yüksek', 'ideasoft-brand': 'Orta',
   shopify: 'Yüksek', woocommerce: 'Yüksek', ikas: 'Yüksek', ticimax: 'Yüksek', wix: 'Yüksek',
   enjekte: 'Yüksek',
   jsonld: 'Orta', 'html-meta': 'Orta'
@@ -141,6 +194,7 @@ const CONFIDENCE_BY_PLATFORM = {
 
 const DATA_STATUS_NOTE = {
   no_website: 'Kayıtlı web sitesi yok — sadece Instagram/takip kaydı.',
+  tracking_only: 'Takip bağlantısı var. Doğrulanmış bir ürün akışı bulunmuyor.',
   no_structured_data: 'Sitede yapılandırılmış ürün verisi bulunamadı (Shopify/WooCommerce/ikas API\'si ya da JSON-LD yok).',
   blocked: 'Site bot korumasıyla erişimi engelliyor.',
   unreachable: 'Web sitesine ulaşılamadı (domain hatalı ya da geçici olarak kapalı olabilir).'
@@ -163,30 +217,31 @@ function pushPlaceholder(roaster, note) {
     url: roaster.website || null,
     sourceMethod: 'Otomatik tarama — yapısal veri yok',
     confidence: 'Takip gerekli', catalogStatus: 'Katalog takip kaydı',
-    note, aliases: [], instagram: roaster.instagram || null, discoveryChannels: [], checkedAt: runDate
+    note, aliases: [], instagram: roaster.instagram || null, discoveryChannels: [],
+    checkedAt: null, priceVerifiedAt: null, stockVerifiedAt: null, priceStale: false, stockStale: false
   });
 }
 
 for (const roaster of roasters) {
-  const isPlaceholder = roaster.dataStatus && roaster.dataStatus !== 'active';
-  if (isPlaceholder) {
+  if (roaster.dataStatus === 'no_website' || roaster.dataStatus === 'tracking_only') {
     pushPlaceholder(roaster, DATA_STATUS_NOTE[roaster.dataStatus] || roaster.dataStatusNote || null);
     continue;
   }
 
   const rowsBefore = rows.length;
+  const sourceAvailable = !roaster.dataStatus || ['active', 'partial'].includes(roaster.dataStatus);
   const roasterProducts = productsByRoaster.get(roaster.id) || [];
   for (const product of roasterProducts) {
     const productUrl = product.url
       || (roaster.website && product.urlPath ? `${roaster.website}${product.urlPath}` : (roaster.website || null));
-    const reason = exclusionReason(`${product.name} ${productUrl || ''}`);
+    const reason = catalogExclusion(product, roaster, productUrl);
     if (reason) {
       excluded.push({ business: roaster.name, product: product.name, exclusionReason: reason });
       continue;
     }
 
     const activeVariants = (variantsByProduct.get(product.id) || [])
-      .filter((v) => v.isActive && isFresh(v.lastSeen));
+      .filter((v) => v.isActive && isRecent(v.lastSeen));
     if (!activeVariants.length) continue;
 
     // Mağazalar aynı kahveyi Çekirdek, V60, Kağıt Filtre, Metal Filtre vb.
@@ -202,7 +257,13 @@ for (const roaster of roasters) {
       variantGroups.get(key).push(variant);
     }
     const productVariants = [...variantGroups.values()]
-      .map(chooseRepresentativeVariant)
+      .map((group) => {
+        if (!sourceAvailable) return chooseRepresentativeVariant(group);
+        const currentPrices = group.filter((v) => priceVerificationDate(v) === runDate);
+        const currentPriceAndStock = currentPrices.filter((v) => stockVerificationDate(v) === runDate);
+        if (currentPriceAndStock.length) return chooseRepresentativeVariant(currentPriceAndStock);
+        return chooseRepresentativeVariant(currentPrices.length ? currentPrices : group);
+      })
       .filter(Boolean);
 
     const origin = guessOrigin(product.name);
@@ -229,19 +290,30 @@ for (const roaster of roasters) {
       const choiceKey = coffeeVariantChoiceKey(variant.label);
       const label = choiceKey && variant.label && !isWeightOnlyLabel(variant.label)
         ? `${product.name} — ${variant.label}` : product.name;
-      const price = Number.isFinite(variant.lastPrice) && variant.lastPrice > 0 ? variant.lastPrice : null;
-      const previousPrice = previousPriceFor(variant.id);
+      const history = trustedPriceHistory(variant);
+      const priceVerifiedAt = priceVerificationDate(variant);
+      const stockVerifiedAt = stockVerificationDate(variant);
+      const price = isRecent(priceVerifiedAt) ? variant.lastPrice : null;
+      const priceStale = price !== null && (!sourceAvailable || priceVerifiedAt !== runDate);
+      const stockStale = stockVerifiedAt !== null && (!sourceAvailable || stockVerifiedAt !== runDate);
+      const stock = stockVerifiedAt && !stockStale
+        ? variant.lastInStock === true ? 'Stokta' : 'Tükendi' : 'Belirsiz';
+      const baseline = variant.previousDailyPrice;
+      const previousPrice = price !== null && !priceStale && baseline?.date === previousDate
+        && (!variant.priceHistorySince || previousDate >= variant.priceHistorySince)
+        && !history.conflictedDays.has(previousDate)
+        && positivePrice(baseline.price) && baseline.grams === grams ? baseline.price : null;
 
       rows.push({
         business: roaster.name, city: roaster.city || null, businessStatus: roaster.status,
         product: label, origin, grams, price, previousPrice,
         pricePerKg: grams && price ? Math.round((price / grams) * 100000) / 100 : null,
-        stock: variant.lastInStock === true ? 'Stokta' : variant.lastInStock === false ? 'Tükendi' : 'Belirsiz',
+        stock, priceVerifiedAt, stockVerifiedAt, priceStale, stockStale,
         productType, variantId: variant.id, url,
         sourceMethod: SOURCE_LABEL[product.platform] || product.platform || 'Bilinmiyor',
         confidence: CONFIDENCE_BY_PLATFORM[product.platform] || 'Orta',
         catalogStatus: 'Ürün kaydı', note: null,
-        aliases: [], instagram: roaster.instagram || null, discoveryChannels: [], checkedAt: runDate
+        aliases: [], instagram: roaster.instagram || null, discoveryChannels: [], checkedAt: variant.lastSeen
       });
     }
   }
@@ -250,7 +322,9 @@ for (const roaster of roasters) {
   // ürün kalmadıysa (ör. yalnızca kafe menüsü, ekipman ya da toptan koli
   // satıyor) işletme sessizce kaybolmasın — dürüstçe takip kaydına düşsün.
   if (rows.length === rowsBefore) {
-    pushPlaceholder(roaster, 'Sitede paket gramajıyla karşılaştırılabilir bir çekirdek/öğütülmüş kahve ürünü bulunamadı.');
+    pushPlaceholder(roaster, sourceAvailable
+      ? 'Sitede paket gramajıyla karşılaştırılabilir bir çekirdek/öğütülmüş kahve ürünü bulunamadı.'
+      : DATA_STATUS_NOTE[roaster.dataStatus] || roaster.dataStatusNote || null);
   }
 }
 
@@ -273,6 +347,8 @@ const priceChanges = priceCompared.reduce((counts, row) => {
 
 const metadata = {
   checkedAt: runDate,
+  publishedRunId,
+  priceComparisonFrom: priceCompared.length ? previousDate : null,
   priceComparisonCheckedAt: priceCompared.length ? runDate : null,
   priceComparedRows: priceCompared.length,
   priceComparedBusinesses: new Set(priceCompared.map((row) => row.business)).size,
@@ -288,6 +364,7 @@ const metadata = {
     return counts;
   }, {}),
   businesses: businesses.length,
+  freshPriceBusinesses: new Set(cleaned.filter((row) => row.price !== null && !row.priceStale).map((row) => row.business)).size,
   namedProducts: cleaned.filter((row) => row.catalogStatus === 'Ürün kaydı').length,
   trackingRecords: cleaned.filter((row) => row.catalogStatus === 'Katalog takip kaydı').length,
   origins: new Set(cleaned.map((row) => row.origin)).size
@@ -298,17 +375,14 @@ await fs.writeFile(path.join(publicData, 'metadata.json'), JSON.stringify(metada
 
 /* ------------------------------------------------------------ fiyat geçmişi */
 
-// Yalnızca yayında GÖRÜNEN varyantlar için geçmiş üretiliyor (elenen/karantina
-// ürünler için geçmiş yayınlamanın anlamı yok). Kompakt [tarih, fiyat] çiftleri
-// — obje anahtarları tekrar tekrar yazılmasın diye. Karantinaya alınmış/negatif
-// fiyatlı gözlemler zaten price:null olarak yazıldığından burada elenir.
+// Yalnızca yayımlanan varyantların doğrulanmış [tarih, fiyat] çiftleri.
 const priceHistory = {};
 for (const row of cleaned) {
   if (row.variantId == null) continue;
-  const history = historyByVariant.get(row.variantId) || [];
-  const points = history
-    .filter((obs) => Number.isFinite(obs.price) && obs.price > 0)
-    .map((obs) => [obs.observedAt, obs.price]);
+  const priceByDate = trustedHistoryByVariant.get(row.variantId)?.prices || new Map();
+  if (row.previousPrice !== null) priceByDate.set(previousDate, row.previousPrice);
+  if (row.price !== null && row.priceVerifiedAt !== null) priceByDate.set(row.priceVerifiedAt, row.price);
+  const points = [...priceByDate].sort(([a], [b]) => a.localeCompare(b));
   if (points.length) priceHistory[row.variantId] = points;
 }
 await fs.writeFile(path.join(publicData, 'price_history.json'), JSON.stringify(priceHistory));

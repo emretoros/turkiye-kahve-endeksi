@@ -7,7 +7,8 @@ const rows = Array.from({ length: 12 }, (_, index) => ({
   business: `Kavurucu ${index + 1}`,
   product: index % 2 ? `Etiyopya Filtre ${index + 1}` : `Etiyopya ${index + 1}`,
   productType: 'Tek köken', origin: 'Etiyopya', grams: 250,
-  price: 300 + index * 100, stock: 'Stokta', url: `https://example.com/${index + 1}`
+  price: 300 + index * 100, stock: 'Stokta', url: `https://example.com/${index + 1}`,
+  priceVerifiedAt: '2026-11-29', stockVerifiedAt: '2026-11-29'
 }));
 
 test('öneriler en ucuz ve en pahalı eşleşmeyi içerir', () => {
@@ -53,4 +54,14 @@ test('yalnızca stokta olduğu doğrulanan ürünler önerilir', () => {
   assert.ok(matches.length > 0);
   assert.ok(matches.every((row) => row.stock === 'Stokta'));
   assert.equal(matches[0].price, 300);
+});
+
+test('önceki tarihli veya doğrulanmamış stok ve fiyat öneriye girmez', () => {
+  const mixed = [rows[0],
+    { ...rows[1], stockVerifiedAt: '2026-11-28' },
+    { ...rows[2], stockStale: true },
+    { ...rows[3], priceVerifiedAt: '2026-11-28' },
+    { ...rows[4], priceVerifiedAt: null },
+  ];
+  assert.deepEqual(globalThis.CoffeeRecommender.matchingProducts(mixed, { verifiedOn: '2026-11-29' }), [rows[0]]);
 });

@@ -43,6 +43,24 @@ export function offersOf(product) {
   return [offers];
 }
 
+/** Other localized URLs declared for this product page. */
+export function productLocaleAlternates(html, pageUrl) {
+  const alternateUrls = new Map();
+  for (const match of String(html || '').matchAll(/<link\b[^>]*>/gi)) {
+    const attributes = Object.fromEntries([...match[0].matchAll(/\b(rel|hreflang|href)\s*=\s*["']([^"']+)["']/gi)]
+      .map((attr) => [attr[1].toLowerCase(), attr[2]]));
+    if (attributes.rel?.toLowerCase() !== 'alternate' || !attributes.hreflang || !attributes.href) continue;
+    try {
+      const url = new URL(attributes.href.replace(/&amp;/g, '&'), pageUrl);
+      if (url.hostname.replace(/^www\./i, '') !== new URL(pageUrl).hostname.replace(/^www\./i, '')) continue;
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        alternateUrls.set(attributes.hreflang.toLowerCase(), url.href);
+      }
+    } catch { /* Ignore malformed markup. */ }
+  }
+  return alternateUrls;
+}
+
 /**
  * schema.org `price` alanı standarda göre düz ondalık sayıdır ("600" ya da
  * "1800.00"), Türkçe binlik/ondalık biçimi (1.250,50) DEĞİLDİR. Burada
@@ -57,7 +75,7 @@ export function toNumber(value) {
 export function availabilityToBool(value) {
   const text = String(value || '');
   if (/out\s*of\s*stock|sold\s*out|discontinued/i.test(text)) return false;
-  if (/in\s*stock|limitedavailability|preorder|backorder/i.test(text)) return true;
+  if (/in\s*stock|limitedavailability/i.test(text)) return true;
   return null; // bilinmiyor — false varsaymak yanlış olur
 }
 

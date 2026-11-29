@@ -15,7 +15,10 @@
 
   function matchingProducts(rows, prefs) {
     let matches = rows.filter((row) => row.url && Number.isFinite(row.price) && row.price > 0)
-      .filter((row) => row.stock === 'Stokta')
+      .filter((row) => row.stock === 'Stokta' && row.stockVerifiedAt && row.priceVerifiedAt
+        && !row.stockStale && !row.priceStale)
+      .filter((row) => !prefs.verifiedOn
+        || (row.stockVerifiedAt === prefs.verifiedOn && row.priceVerifiedAt === prefs.verifiedOn))
       .filter((row) => !/kapsül kahve/i.test(row.productType || ''))
       .filter((row) => !prefs.origin || prefs.origin === 'any' || row.origin === prefs.origin)
       .filter((row) => !prefs.grams || prefs.grams === 'any' || row.grams === Number(prefs.grams))

@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { ingestOffers } from './ingest.mjs';
+import { openStore } from './store.mjs';
+
+const offer = { platform: 'shopify', host: 'coffee.example', platformProductId: '1', platformVariantId: '2',
+  productName: 'Filtre kahve', url: 'https://coffee.example/p/1', price: 500, grams: 250, inStock: true, currency: 'TRY' };
+
+function setup(t) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'kahve-observations-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  function collect(date, records) {
+    const store = openStore(dir, { date });
+    const roaster = store.upsertRoaster({ business: 'Test' });
+    const report = ingestOffers(store, roaster, records, date, 'shopify');
+    store.save();
+    return { variant: store.variants[0], ...report };
+  }
+  return { dir, collect };
+}
+
+test('conflicting and quarantined offers keep the previous verified price, dates and history', t => {
+  const { collect, dir } = setup(t);
+  collect('2026-11-27', [offer]);
+  const conflict = collect('2026-11-28', [offer, { ...offer, price: 800 }]);
+  assert.equal(conflict.variant.lastSeen, '2026-11-27');
+  assert.equal(conflict.quarantined, 2);
+  assert.equal(conflict.acceptedRows, 0);
+  assert.deepEqual(conflict.issues.map(i => i.price), [500, 800]);
+  assert.ok(conflict.issues.every(i => i.flags.some(f => f.rule === 'CONFLICTING_OFFERS')));
+  const bad = collect('2026-11-29', [{ ...offer, price: 10 }]);
+  assert.equal(bad.variant.lastPrice, 500);
+  assert.equal(bad.variant.lastStockVerifiedAt, '2026-11-27');
+  assert.equal(readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8').trim().split('\n').length, 1);
+});
+
+test('legacy snapshot captures actual dates on first touch and holds yesterday across same-day repeats', t => {
+  const { collect, dir } = setup(t);
+  const { variant } = collect('2026-11-28', [offer]);
+  for (const key of ['lastPriceVerifiedAt', 'lastStockVerifiedAt', 'previousDailyPrice']) delete variant[key];
+  writeFileSync(path.join(dir, 'variants.json'), JSON.stringify([variant]));
+  const current = collect('2026-11-28T21:20:00Z', [{ ...offer, price: 900, inStock: null }]);
+  assert.equal(current.variant.lastPriceVerifiedAt, '2026-11-29');
+  assert.equal(current.variant.lastStockVerifiedAt, '2026-11-28');
+  assert.ok(current.issues.some(i => i.flags.some(f => f.rule === 'PRICE_JUMP')));
+  const later = collect('2026-11-29', [{ ...offer, price: 920, grams: 400, gramsVerified: true }]);
+  assert.deepEqual(later.variant.previousDailyPrice, { date: '2026-11-28', price: 500, grams: 250 });
+  assert.equal(later.variant.grams, 400);
+  assert.equal(later.variant.id, variant.id);
+  const stock = collect('2026-11-30', [{ ...offer, price: null, grams: 400, inStock: false }]);
+  assert.equal(stock.variant.lastPriceVerifiedAt, '2026-11-29');
+  assert.equal(stock.variant.lastStockVerifiedAt, '2026-11-30');
+});
+
+test('same offer twice counts as a single verified measurement', t => {
+  const { collect } = setup(t);
+  const first = collect('2026-11-29', [offer, offer]);
+  assert.equal(first.acceptedRows, 1);
+  assert.equal(first.changed, 1);
+  const repeat = collect('2026-11-30', [offer]);
+  assert.equal(repeat.changed, 0);
+  assert.equal(repeat.variant.previousDailyPrice.price, 500);
+  assert.equal(repeat.variant.lastPriceVerifiedAt, '2026-11-30');
+});
+
+test('a corrected package starts a new durable history at the unchanged package price', t => {
+  const { collect, dir } = setup(t);
+  collect('2026-11-28', [offer]);
+  const corrected = { ...offer, grams: 400, gramsVerified: true };
+  const result = collect('2026-11-29', [corrected]);
+  assert.equal(result.variant.priceHistorySince, '2026-11-29');
+  assert.equal(result.changed, 1);
+  assert.equal(collect('2026-11-29', [corrected]).changed, 0);
+  const history = readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(history.map(x => [x.observedAt, x.grams, x.price]), [
+    ['2026-11-28', 250, 500], ['2026-11-29', 400, 500]
+  ]);
+});

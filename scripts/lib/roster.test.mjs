@@ -56,3 +56,15 @@ test('boş girdi listeleri boş sonuç döndürür', () => {
   assert.deepEqual(buildBusinessList([]), []);
   assert.deepEqual(buildBusinessList([], []), []);
 });
+
+test('hosted merchant and social profiles remain scoped tracking links', () => {
+  const rows = [
+    { business: 'Main', url: 'https://www.instagram.com/maincoffee.co/' },
+    { business: 'Coffeeizim', url: 'https://www.shopier.com/Coffeeizim/28665200' }
+  ];
+  const result = buildBusinessList(rows, [{ business: 'Backfield', website: 'https://www.shopier.com/BackfieldRoastingCo' }]);
+  assert.deepEqual(result.map(x => [x.website, x.trackingOnly]), [
+    ['https://www.instagram.com/maincoffee.co/', true], ['https://www.shopier.com/Coffeeizim', true],
+    ['https://www.shopier.com/BackfieldRoastingCo', true]
+  ]);
+});
