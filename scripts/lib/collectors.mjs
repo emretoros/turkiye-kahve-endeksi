@@ -8,12 +8,11 @@
  *   3. Stokta olmayan varyantlar ATILMIYOR, `inStock:false` olarak kaydediliyor.
  *      Stok çıkışı fiyat geçmişinin bir parçasıdır; satırı silmek geçmişi bozar.
  */
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { hostOf, pathOf, normalize, firstPackageWeight, packageWeight, optionSignature, gramsFromWeightAttribute } from './identity.mjs';
 import { extractJsonLdNodes, productNodesFrom, productLocaleAlternates, offersOf, toNumber, availabilityToBool, NON_PRODUCT_PATH, NON_PAGE_EXT } from './jsonld.mjs';
 import { collectKahhveBrand } from './kahhve.mjs';
-
-const USER_AGENT = process.env.SCRAPER_UA
-  || 'CekirdekBulBot/1.0 (+https://cekirdekbul.com/bot; fiyat endeksi)';
+import { storefrontRequest as request } from './storefront-request.mjs';
 
 const clean = (value) => String(value || '')
   .replace(/<[^>]+>/g, ' ')
@@ -25,39 +24,6 @@ const stockBoolean = (value) => typeof value === 'boolean' ? value : null;
 const stockQuantity = (value) => value != null && value !== '' && Number.isFinite(Number(value))
   ? Number(value) > 0 : null;
 
-async function request(url, { type = 'json', timeout = 15000, retry = false } = {}) {
-  const options = {
-    headers: { 'user-agent': USER_AGENT, accept: type === 'json' ? 'application/json' : 'text/html' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(timeout)
-  };
-  let response = await fetch(url, options);
-  if (retry && [408, 429, 500, 502, 503, 504].includes(response.status)) {
-    const retryAfter = response.headers?.get('retry-after');
-    const delay = retryAfter == null ? 250 : Number(retryAfter) * 1000;
-    if (Number.isFinite(delay) && delay >= 0 && delay <= 1000) {
-      if (response.body) await response.body.cancel().catch(() => {});
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      response = await fetch(url, options);
-    }
-  }
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-  if (type !== 'json') return response.text();
-
-  // JSON beklenen uçtan HTML dönmesi genelde bot koruması/yönlendirme
-  // sayfasıdır (Shopify/Cloudflare vb.). Ham JSON.parse hatası ("Unexpected
-  // token '<'") anlaşılmaz olduğu için burada erken ve açık bir mesaj veriyoruz.
-  const text = await response.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    const looksLikeHtml = /^\s*<(!doctype|html)/i.test(text);
-    throw new Error(looksLikeHtml
-      ? 'JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme)'
-      : `JSON ayrıştırılamadı: ${text.slice(0, 80).replace(/\s+/g, ' ')}`);
-  }
-}
-
 function collectDiagnostics() {
   return {
     attemptedPages: 0, failedPages: 0, truncated: false, errors: [],
@@ -68,7 +34,13 @@ function collectDiagnostics() {
 function notePageFailure(diagnostics, url, error, detail) {
   diagnostics.failedPages += 1;
   if (diagnostics.errors.length < 5) {
-    diagnostics.errors.push({ url, error: String(error?.message || error).slice(0, 200), ...detail });
+    diagnostics.errors.push({
+      url, error: String(error?.message || error).slice(0, 200),
+      ...(Number.isInteger(error?.status) ? { status: error.status } : {}),
+      ...(error?.terminal ? { terminal: true } : {}),
+      ...(error?.retryAt ? { retryAt: error.retryAt } : {}),
+      ...detail
+    });
   }
 }
 
@@ -116,7 +88,8 @@ const sitemapLocs = (xml) => [...String(xml || '').matchAll(/<loc>(?:<!\[CDATA\[
   .map((match) => match[1].replace(/&amp;/g, '&').trim())
   .filter(Boolean);
 
-const PRODUCT_SITEMAP = /product|urun|store|shop|catalog|kahve/i;
+const PRODUCT_SITEMAP = /products?|urun(?:ler)?|catalog(?:ue)?/i;
+const OTHER_SITEMAP = /image|video|post_tag|category|brand|blog|static|product[_-](?:tag|cat)|collection/i;
 const PRODUCT_PAGE = /\/(?:products?|urun(?:ler)?|magaza|shop|kahve(?:ler)?|coffee)(?:\/|[-_])/i;
 const COFFEE_PAGE = /kahve|coffee|espresso|filtre|filter|ethiopia|etiyopya|colombia|kolombiya|kenya|brazil|brezilya/i;
 const EQUIPMENT_PAGE = /ekipman|equipment|bardak|kupa|mug|dripper|tarti|scale|kettle|server|aksesuar|accessor/i;
@@ -140,39 +113,47 @@ export function rankCatalogUrls(urls) {
     .map(({ url }) => url);
 }
 
-async function discoverCatalogUrls(origin, { maxSitemaps = 12, diagnostics = collectDiagnostics() } = {}) {
+async function discoverCatalogUrls(origin, {
+  maxSitemaps = 12, diagnostics = collectDiagnostics(), loadHtml = requestHtml
+} = {}) {
   const discovered = [];
   for (const sitemapPath of ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml']) {
     try {
-      const xml = await request(`${origin}${sitemapPath}`, { type: 'html' });
-      const locs = sitemapLocs(xml);
+      const xml = await loadHtml(`${origin}${sitemapPath}`);
+      const locs = sitemapLocs(xml).filter(url => hostOf(url) === hostOf(origin));
       if (!/<sitemapindex/i.test(xml)) {
         discovered.push(...locs);
         if (locs.length) break;
         continue;
       }
 
-      const likely = locs.filter((url) => PRODUCT_SITEMAP.test(url));
-      const candidates = likely.length ? likely : locs;
+      // Match the sitemap filename, not the store's name or a tracking query.
+      const catalogs = locs.filter(url => !OTHER_SITEMAP.test(new URL(url).pathname.split('/').pop()));
+      const likely = catalogs.filter(url => PRODUCT_SITEMAP.test(new URL(url).pathname.split('/').pop()));
+      const candidates = likely.length ? likely : catalogs;
       const children = candidates.slice(0, maxSitemaps);
       diagnostics.truncated ||= candidates.length > maxSitemaps;
       const urls = [];
       for (const child of children) {
-        const childXml = await enumeratedPage(diagnostics, child, (url) => request(url, { type: 'html', retry: true }));
-        if (childXml) urls.push(...sitemapLocs(childXml));
+        const childXml = await enumeratedPage(diagnostics, child, (url) => loadHtml(url, { retry: true }));
+        if (childXml) urls.push(...sitemapLocs(childXml).filter(url => hostOf(url) === hostOf(origin)));
       }
       if (urls.length) {
+        if (likely.length) return rankCatalogUrls(urls);
         discovered.push(...urls);
         break;
       }
-    } catch { /* bu sitemap yolu yok, sıradakini dene */ }
+    } catch (error) {
+      if (error.terminal || error.status === 429) throw error;
+      // Bu sitemap yolu yok, sıradakini dene.
+    }
   }
 
   // Bazı özel mağazalar ürün sitemap'i yayınlamıyor ama ana sayfada ürün
   // kartlarının gerçek bağlantıları bulunuyor. Yalnızca aynı host içindeki
   // bağlantılar eklenir; dış reklam/sosyal medya URL'leri taranmaz.
   try {
-    const homepage = await request(origin, { type: 'html' });
+    const homepage = await loadHtml(origin);
     const host = hostOf(origin);
     for (const match of homepage.matchAll(/href=["']([^"'#]+)["']/gi)) {
       try {
@@ -180,7 +161,10 @@ async function discoverCatalogUrls(origin, { maxSitemaps = 12, diagnostics = col
         if (hostOf(url) === host) discovered.push(url);
       } catch { /* geçersiz href */ }
     }
-  } catch { /* sitemap çalışıyorsa ana sayfa hatası kritik değil */ }
+  } catch (error) {
+    if (deniesAccess(error) || error.terminal || error.status === 429) throw error;
+    // Sitemap çalışıyorsa geçici ana sayfa hatası kritik değil.
+  }
 
   return rankCatalogUrls(discovered);
 }
@@ -306,10 +290,13 @@ export function ticimaxRecordsFromModel(model, pageUrl) {
   return [...byOffer.values()].map(({ representativeScore, ...record }) => record);
 }
 
-export async function collectTicimax(origin, { maxPages = 250, concurrency = 6, diagnostics = collectDiagnostics() } = {}) {
-  const homepage = await request(origin, { type: 'html' });
+export async function collectTicimax(origin, {
+  maxPages = 250, concurrency = 6, diagnostics = collectDiagnostics(),
+  loadHtml = requestHtml, discover = discoverCatalogUrls
+} = {}) {
+  const homepage = await loadHtml(origin);
   if (!/ticimax/i.test(homepage)) throw new Error('Ticimax imzası bulunamadı');
-  const candidates = await discoverCatalogUrls(origin, { diagnostics });
+  const candidates = await discover(origin, { diagnostics, loadHtml });
   const urls = candidates.slice(0, maxPages);
   diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
@@ -317,7 +304,7 @@ export async function collectTicimax(origin, { maxPages = 250, concurrency = 6, 
   await Promise.all(Array.from({ length: concurrency }, async () => {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
-      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
       if (html) records.push(...ticimaxRecordsFromModel(extractTicimaxModel(html), pageUrl));
     }
   }));
@@ -383,7 +370,65 @@ const wooPrice = (prices, value) => {
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 };
 
-export async function collectWoo(origin, { maxPages = 20, variationConcurrency = 5, diagnostics = collectDiagnostics() } = {}) {
+// The public Store API supports products?type=variation&include=id,id.
+// Count each requested variant in coverage, including omissions in a successful batch.
+async function wooVariations(origin, tasks, diagnostics, concurrency) {
+  const result = new Map();
+  const api = origin + '/wp-json/wc/store/v1/products';
+  let individual = tasks.length < 6;
+  let stopped;
+  const record = (task, variation) => {
+    if (String(variation?.id) !== String(task.variationId) ||
+        (variation.parent != null && String(variation.parent) !== String(task.product.id))) {
+      throw new Error('WooCommerce varyant veya ana ürün kimliği beklenenle eşleşmiyor');
+    }
+    result.set(task.variationId, variation);
+  };
+  for (let offset = 0; offset < tasks.length; offset += 50) {
+    const group = tasks.slice(offset, offset + 50);
+    if (!individual && !stopped) {
+      const url = new URL(api);
+      url.searchParams.set('type', 'variation');
+      url.searchParams.set('per_page', String(group.length));
+      url.searchParams.set('include', group.map(task => task.variationId).join(','));
+      let batch;
+      try {
+        batch = await request(url.href, { retry: true });
+        if (!Array.isArray(batch)) throw new Error('WooCommerce varyant listesi geçersiz');
+      } catch (error) {
+        if ([400, 404].includes(error.status)) individual = true;
+        else stopped = error;
+      }
+      if (Array.isArray(batch)) {
+        const byId = new Map(batch.map(v => [String(v.id), v]));
+        for (const task of group) {
+          diagnostics.attemptedPages++;
+          try { record(task, byId.get(String(task.variationId))); }
+          catch (error) { notePageFailure(diagnostics, api + '/' + task.variationId, error); }
+        }
+        continue;
+      }
+    }
+    let cursor = 0;
+    await Promise.all(Array.from({ length: Math.min(concurrency, group.length) }, async () => {
+      while (cursor < group.length) {
+        const task = group[cursor++];
+        const url = api + '/' + task.variationId;
+        diagnostics.attemptedPages++;
+        try {
+          if (stopped) throw stopped;
+          record(task, await request(url, { retry: true }));
+        } catch (error) {
+          if (error.status === 403 || error.status === 429 || error.terminal) stopped = error;
+          notePageFailure(diagnostics, url, error);
+        }
+      }
+    }));
+  }
+  return result;
+}
+
+export async function collectWoo(origin, { maxPages = 20, variationConcurrency = 2, diagnostics = collectDiagnostics() } = {}) {
   const host = hostOf(origin);
   const records = [];
 
@@ -438,52 +483,42 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
     // varyasyon uç noktası (`/products/{id}`) bunu boş döndürüyor, o yüzden
     // burada, listeden, yanımıza alıyoruz.
     const variationTasks = variableProducts.flatMap((product) => product.variations.map((v) => ({ product, variationId: v.id, rawAttributes: v.attributes })));
-    let cursor = 0;
-    await Promise.all(Array.from({ length: variationConcurrency }, async () => {
-      while (cursor < variationTasks.length) {
-        const { product, variationId, rawAttributes } = variationTasks[cursor];
-        cursor += 1;
-        const variationUrl = `${origin}/wp-json/wc/store/v1/products/${variationId}`;
-        const v = await enumeratedPage(diagnostics, variationUrl, async (url) => {
-          const variation = await request(url, { retry: true });
-          if (String(variation?.id) !== String(variationId)) throw new Error('WooCommerce varyant kimliği beklenenle eşleşmiyor');
-          return variation;
-        });
-        if (v) {
-          const label = v.variation || ''; // ör. "Miktar: 250 Gr" — WooCommerce'in hazır insan-okunur özeti
-          const context = `${label} ${product.name} ${(product.categories || []).map((c) => c.name).join(' ')}`;
-          // Bazı mağazalar gramajı birimsiz saklıyor (ör. "Gramaj: 1000") —
-          // parseGrams birim arayan bir regex kullandığı için bunu kaçırır;
-          // bu durumda ham özniteliğe (ör. [{name:'Gramaj', value:'1000'}])
-          // düşüyoruz (bkz. gramsFromWeightAttribute).
-          const labelWeight = packageWeight(label);
-          const attributeWeight = gramsFromWeightAttribute(rawAttributes);
-          const packageInfo = labelWeight.gramsVerified
-            ? labelWeight
-            : attributeWeight
-              ? { grams: attributeWeight, gramsVerified: true }
-              : packageWeight(product.name);
-          records.push({
-            platform: 'woocommerce',
-            host,
-            platformProductId: String(product.id),
-            platformVariantId: String(variationId),
-            urlPath: pathOf(product.permalink),
-            url: v.permalink || product.permalink,
-            productName: clean(product.name),
-            variantTitle: clean(label),
-            ...packageInfo,
-            optionSignature: optionSignature(context),
-            price: wooPrice(v.prices, v.prices?.price),
-            listPrice: wooPrice(v.prices, v.prices?.regular_price),
-            inStock: stockBoolean(v.is_in_stock),
-            currency: v.prices?.currency_code || 'TRY',
-            productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
-            descriptionText: clean(product.short_description || product.description).slice(0, 400)
-          });
-        }
-      }
-    }));
+    const offers = await wooVariations(origin, variationTasks, diagnostics, variationConcurrency);
+    for (const { product, variationId, rawAttributes } of variationTasks) {
+      const v = offers.get(variationId);
+      if (!v) continue;
+      const label = v.variation || ''; // ör. "Miktar: 250 Gr" — WooCommerce'in hazır insan-okunur özeti
+      const context = `${label} ${product.name} ${(product.categories || []).map((c) => c.name).join(' ')}`;
+      // Bazı mağazalar gramajı birimsiz saklıyor (ör. "Gramaj: 1000") —
+      // parseGrams birim arayan bir regex kullandığı için bunu kaçırır;
+      // bu durumda ham özniteliğe (ör. [{name:'Gramaj', value:'1000'}])
+      // düşüyoruz (bkz. gramsFromWeightAttribute).
+      const labelWeight = packageWeight(label);
+      const attributeWeight = gramsFromWeightAttribute(rawAttributes);
+      const packageInfo = labelWeight.gramsVerified
+        ? labelWeight
+        : attributeWeight
+          ? { grams: attributeWeight, gramsVerified: true }
+          : packageWeight(product.name);
+      records.push({
+        platform: 'woocommerce',
+        host,
+        platformProductId: String(product.id),
+        platformVariantId: String(variationId),
+        urlPath: pathOf(product.permalink),
+        url: v.permalink || product.permalink,
+        productName: clean(product.name),
+        variantTitle: clean(label),
+        ...packageInfo,
+        optionSignature: optionSignature(context),
+        price: wooPrice(v.prices, v.prices?.price),
+        listPrice: wooPrice(v.prices, v.prices?.regular_price),
+        inStock: stockBoolean(v.is_in_stock),
+        currency: v.prices?.currency_code || 'TRY',
+        productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
+        descriptionText: clean(product.short_description || product.description).slice(0, 400)
+      });
+    }
 
     if (payload.length < 100) break;
     if (page === maxPages) diagnostics.truncated = true;
@@ -604,10 +639,11 @@ export async function collectIkas(origin, { maxProducts = 400, diagnostics = col
  * fiyat"tan "fiyat yok" her zaman daha iyidir.
  */
 export async function collectJsonLdSite(origin, {
-  maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics(), knownJsonLdProductIds = []
+  maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics(), knownJsonLdProductIds = [],
+  loadHtml = requestHtml, discover = discoverCatalogUrls
 } = {}) {
   const host = hostOf(origin);
-  const discovered = (await discoverCatalogUrls(origin, { diagnostics })).filter((url) => hostOf(url) === host);
+  const discovered = (await discover(origin, { diagnostics, loadHtml })).filter((url) => hostOf(url) === host);
   const paths = new Set(discovered.map(pathOf));
   const localeAlternates = new Set(discovered.filter((url) => {
     const localized = pathOf(url).match(/^\/(?:en|id|de|fr|ar|ru)(\/.+)$/);
@@ -623,7 +659,7 @@ export async function collectJsonLdSite(origin, {
       const index = cursor;
       cursor += 1;
       const pageUrl = urls[index];
-      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
       if (!html) continue;
       // The first Product is the main item. Later blocks may describe widgets.
       const [product] = productNodesFrom(extractJsonLdNodes(html));
@@ -756,8 +792,11 @@ function jsonLdOfferUrl(offerUrl, pageUrl) {
   return pageUrl;
 }
 
-export async function collectHtmlMetaSite(origin, { maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics() } = {}) {
-  const candidates = await discoverCatalogUrls(origin, { diagnostics });
+export async function collectHtmlMetaSite(origin, {
+  maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics(),
+  loadHtml = requestHtml, discover = discoverCatalogUrls
+} = {}) {
+  const candidates = await discover(origin, { diagnostics, loadHtml });
   const urls = candidates.slice(0, maxPages);
   diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
@@ -765,7 +804,7 @@ export async function collectHtmlMetaSite(origin, { maxPages = 150, concurrency 
   await Promise.all(Array.from({ length: concurrency }, async () => {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
-      const html = await enumeratedPage(diagnostics, pageUrl, (url) => request(url, { type: 'html', retry: true }));
+      const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
       const record = html ? productFromHtmlMeta(html, pageUrl) : null;
       if (record) records.push(record);
     }
@@ -876,8 +915,8 @@ export function wixRecordsFromProducts(products, origin) {
   return records;
 }
 
-export async function collectWix(origin, { diagnostics = collectDiagnostics() } = {}) {
-  const homepage = await request(origin, { type: 'html' });
+export async function collectWix(origin, { diagnostics = collectDiagnostics(), loadHtml = requestHtml } = {}) {
+  const homepage = await loadHtml(origin);
   const candidates = new Set([origin]);
   for (const match of homepage.matchAll(/href=["']([^"'#]+)["']/gi)) {
     try {
@@ -897,7 +936,7 @@ export async function collectWix(origin, { diagnostics = collectDiagnostics() } 
   const candidatesToRead = ranked.slice(0, 30);
   diagnostics.truncated ||= ranked.length > candidatesToRead.length;
   for (const [index, url] of candidatesToRead.entries()) {
-    const html = url === origin ? homepage : await enumeratedPage(diagnostics, url, (url) => request(url, { type: 'html', retry: true }));
+    const html = url === origin ? homepage : await enumeratedPage(diagnostics, url, (url) => loadHtml(url, { retry: true }));
     if (!html) continue;
     const found = extractWixProducts(html);
     for (const product of found) {
@@ -953,9 +992,9 @@ export function enjekteRecordsFromHtml(html, pageUrl) {
   return records;
 }
 
-export async function collectEnjekte(origin) {
+export async function collectEnjekte(origin, { loadHtml = requestHtml } = {}) {
   for (const url of [`${origin}/kahve`, origin]) {
-    const html = await request(url, { type: 'html' });
+    const html = await loadHtml(url);
     if (!/products-lists|variantprices\d+/i.test(html)) continue;
     const records = enjekteRecordsFromHtml(html, url);
     if (records.length) return records;
@@ -965,8 +1004,112 @@ export async function collectEnjekte(origin) {
 
 /* ------------------------------------------------------------- otomatik seçim */
 
+const storefrontCollectors = new Map([
+  ['shopify', collectShopify],
+  ['woocommerce', collectWoo],
+  ['ikas', collectIkas],
+  ['ticimax', collectTicimax],
+  ['wix', collectWix],
+  ['enjekte', collectEnjekte],
+  ['jsonld', collectJsonLdSite],
+  ['html-meta', collectHtmlMetaSite]
+]);
+const missingPlatformSignatures = new Set([
+  'Shopify ürün listesi geçersiz', 'WooCommerce ürün listesi geçersiz', 'Ticimax imzası bulunamadı'
+]);
+const requestHtml = (url, options = {}) => request(url, { ...options, type: 'html' });
+const deniesAccess = (error) => error?.status === 401 || error?.status === 403;
+const deferRequests = (error) => error?.terminal || error?.status === 429;
+const isMissingEndpoint = (error) => [404, 410].includes(error?.status) || missingPlatformSignatures.has(error?.message);
+
+function catalogUrlKey(value) {
+  try {
+    const url = new URL(value);
+    url.hash = '';
+    url.pathname = url.pathname.replace(/\/+$/, '');
+    return url.href;
+  } catch { return null; }
+}
+
+// Reports arrive newest first. A successful probe is evidence for that
+// specific business and collection URL, including any catalog path/query.
+export function lastSuccessfulCollectorHints(reports) {
+  const byBusiness = new Map();
+  for (const report of reports) {
+    for (const row of Array.isArray(report?.results) ? report.results : []) {
+      const url = catalogUrlKey(row?.collectionUrl || row?.website);
+      if (!url || !row.business || row.error || !(row.rows > 0) || row.acceptedRows === 0
+        || !storefrontCollectors.has(row.platform)) continue;
+      if (!byBusiness.has(row.business)) byBusiness.set(row.business, new Map());
+      const byUrl = byBusiness.get(row.business);
+      if (!byUrl.has(url)) byUrl.set(url, row.platform);
+    }
+  }
+  return (business, url, remembered) => {
+    const key = catalogUrlKey(url);
+    if (!key) return null;
+    return byBusiness.get(business)?.get(key)
+      || (storefrontCollectors.has(remembered?.platform) && catalogUrlKey(remembered.collectionUrl) === key
+        ? remembered.platform : null);
+  };
+}
+
+function sharedStorefrontPages(origin, byteLimit) {
+  const pages = new Map();
+  let retainedBytes = 0;
+  let discovery;
+  let denied = false;
+  async function loadHtml(url, options) {
+    // All adapters in this collection use the same storefront session.
+    // Failed and oversized URLs are remembered without a second crawl.
+    const key = new URL(url).href;
+    const cached = pages.get(key);
+    if (cached?.pending) return cached.pending;
+    if (cached?.body) return gunzipSync(cached.body).toString('utf8');
+    if (cached?.error) throw cached.error;
+
+    const entry = {};
+    const pending = requestHtml(url, options);
+    entry.pending = pending;
+    pages.set(key, entry);
+    try {
+      const html = await pending;
+      const body = retainedBytes < byteLimit ? gzipSync(html, { level: 1 }) : null;
+      if (body && retainedBytes + body.length <= byteLimit) {
+        entry.body = body;
+        retainedBytes += body.length;
+      } else {
+        entry.error = new Error('Önceden okunan sayfa bellek sınırında tutulmadı');
+      }
+      return html;
+    } catch (error) {
+      entry.error = error;
+      if (key === new URL(origin).href && deniesAccess(error)) denied = true;
+      throw error;
+    } finally {
+      delete entry.pending;
+    }
+  }
+  async function discover(url, { diagnostics }) {
+    if (!discovery) {
+      const discovered = collectDiagnostics();
+      discovery = discoverCatalogUrls(url, { diagnostics: discovered, loadHtml })
+        .then((urls) => ({ urls, discovered }));
+    }
+    const { urls, discovered } = await discovery;
+    diagnostics.attemptedPages += discovered.attemptedPages;
+    diagnostics.failedPages += discovered.failedPages;
+    diagnostics.truncated ||= discovered.truncated;
+    diagnostics.errors.push(...discovered.errors);
+    return urls;
+  }
+  return { loadHtml, discover, accessDenied: () => denied };
+}
+
 /** Siteyi yoklar, hangi platformda olduğunu tespit eder ve uygun toplayıcıyı çalıştırır. */
-export async function collectSite(origin, { knownJsonLdProductIds = [] } = {}) {
+export async function collectSite(origin, {
+  knownJsonLdProductIds = [], preferredPlatform = null, htmlCacheByteLimit = 12 * 1024 * 1024
+} = {}) {
   if (hostOf(origin) === 'kahhve.com') {
     const diagnostics = collectDiagnostics();
     try {
@@ -975,33 +1118,66 @@ export async function collectSite(origin, { knownJsonLdProductIds = [] } = {}) {
       return {platform: 'kahhve', records: [], error: error.message, errors: [error.message], partial: false, diagnostics};
     }
   }
-  const attempts = [
-    ['shopify', collectShopify],
-    ['woocommerce', collectWoo],
-    ['ikas', collectIkas],
-    ['ticimax', collectTicimax],
-    ['wix', collectWix],
-    ['enjekte', collectEnjekte],
-    ['jsonld', collectJsonLdSite],
-    ['html-meta', collectHtmlMetaSite]
-  ];
+  const pages = sharedStorefrontPages(origin, htmlCacheByteLimit);
+  const known = storefrontCollectors.has(preferredPlatform) ? preferredPlatform : null;
+  const htmlAlternate = known === 'jsonld' ? 'html-meta' : known === 'html-meta' ? 'jsonld' : null;
+  const attempts = new Set([known, htmlAlternate, ...storefrontCollectors.keys()]);
   const errors = [];
+  const probes = [];
   let failedDiagnostics = collectDiagnostics();
-  for (const [platform, run] of attempts) {
+  let lastPlatform = null;
+  let accessDenied = false;
+  for (const platform of attempts) {
+    if (!platform) continue;
     const diagnostics = collectDiagnostics();
+    const probe = { platform, rows: 0 };
+    probes.push(probe);
     try {
-      const records = await run(origin, { diagnostics, knownJsonLdProductIds });
+      if (platform === known && htmlAlternate) {
+        // When the known catalog itself is inaccessible, sitemap URLs must
+        // not become a way around that storefront refusal.
+        await pages.loadHtml(origin).catch((error) => {
+          if (deniesAccess(error) || deferRequests(error)) throw error;
+        });
+      }
+      const run = storefrontCollectors.get(platform);
+      const records = await run(origin, { diagnostics, knownJsonLdProductIds, ...pages });
+      probe.rows = records.length;
+      probe.attemptedPages = diagnostics.attemptedPages;
+      probe.failedPages = diagnostics.failedPages;
       const partial = diagnostics.failedPages > 0 || diagnostics.truncated;
-      if (records.length) return { platform, records, error: null, errors, partial, diagnostics };
+      if (records.length) return {
+        platform, records, error: null, errors, partial,
+        diagnostics: { ...diagnostics, preferredPlatform: known, probes }
+      };
       if (diagnostics.failedPages > failedDiagnostics.failedPages || diagnostics.truncated) {
         failedDiagnostics = diagnostics;
       }
+      const denied = diagnostics.errors.find((issue) => deferRequests(issue) || (platform === known && deniesAccess(issue)));
+      const validEmptyListing = (platform === 'shopify' || platform === 'woocommerce') && diagnostics.attemptedPages > 0;
+      if (denied || (platform === known && (diagnostics.failedPages || validEmptyListing))) {
+        lastPlatform = platform;
+        accessDenied = deniesAccess(denied);
+        probe.error = denied?.error || (diagnostics.failedPages ? 'Katalog doğrulanamadı' : 'Katalog boş');
+        if (denied?.status) probe.status = denied.status;
+        errors.push(`${platform}: ${probe.error}`);
+        break;
+      }
     } catch (error) {
+      probe.error = error.message;
+      if (error.status) probe.status = error.status;
+      if (error.retryAt) probe.retryAt = error.retryAt;
       errors.push(`${platform}: ${error.message}`);
+      accessDenied = pages.accessDenied() || (platform === known && deniesAccess(error));
+      if (deferRequests(error) || pages.accessDenied() || (platform === known && !isMissingEndpoint(error))) {
+        lastPlatform = platform === known ? known : null;
+        break;
+      }
     }
   }
   return {
-    platform: null, records: [], error: errors.join(' | ') || 'desteklenen platform bulunamadı', errors,
-    partial: failedDiagnostics.failedPages > 0 || failedDiagnostics.truncated, diagnostics: failedDiagnostics
+    platform: lastPlatform, records: [], error: errors.join(' | ') || 'desteklenen platform bulunamadı', errors,
+    partial: failedDiagnostics.failedPages > 0 || failedDiagnostics.truncated,
+    diagnostics: { ...failedDiagnostics, preferredPlatform: known, accessDenied, probes }
   };
 }
