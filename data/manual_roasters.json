@@ -99,8 +99,10 @@
   {
     "business": "HAD Coffee Roaster",
     "website": "https://www.hadcoffeeroaster.com",
+    "catalogUrl": "https://www.hadcoffee.net",
+    "catalogPlatform": "jsonld",
     "businessStatus": "Doğrulandı",
-    "note": "Resmî mağaza, marka sahibinin kavurma faaliyeti ve paketli kahve satışı doğrulandı — 2026-09-05."
+    "note": "Eski resmî alan, paket ve fiyat içeren yapılandırılmış ürün verisi doğrulanan hadcoffee.net mağazasına yönlendiriyor. 2026-11-30."
   },
   {
     "business": "İmesta Coffee",
@@ -199,6 +201,8 @@
     "business": "Crow Coffee Roastery",
     "city": "Balıkesir",
     "website": "https://www.crowcoffee.co",
+    "catalogUrl": "https://www.crowcoffee.co",
+    "catalogPlatform": "wix",
     "instagram": "https://www.instagram.com/crowayvalik/",
     "businessStatus": "Doğrulandı",
     "note": "2026-10-03 keşif turu: resmî mağaza, Türkiye faaliyeti ve paketli B2C kahve doğrulandı; wix ile 11 gramaj/fiyat/stok bilgili kahve varyantı alındı. Kanıt: source/discovery_2026-10-03.json."
@@ -207,6 +211,8 @@
     "business": "Fahrenheit Coffee Roastery",
     "city": "Antalya",
     "website": "https://www.fahrenheitcoffeeroastery.com",
+    "catalogUrl": "https://www.fahrenheitcoffeeroastery.com",
+    "catalogPlatform": "wix",
     "businessStatus": "Doğrulandı",
     "note": "2026-10-03 keşif turu: resmî mağaza, Türkiye faaliyeti ve paketli B2C kahve doğrulandı; wix ile 10 gramaj/fiyat/stok bilgili kahve varyantı alındı. Kanıt: source/discovery_2026-10-03.json."
   },

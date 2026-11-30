@@ -4,7 +4,8 @@ const USER_AGENT = process.env.SCRAPER_UA
   || 'CekirdekBulBot/1.0 (+https://cekirdekbul.com/bot; fiyat endeksi)';
 
 const RATE_LIMITED_STOREFRONTS = [
-  'kahve.com', 'ordinariuscoffee.com', 'sanalbaharat.com', 'espressoperfetto.com'
+  'kahve.com', 'ordinariuscoffee.com', 'sanalbaharat.com', 'espressoperfetto.com',
+  'hadcoffeeroaster.com', 'hadcoffee.net', 'crowcoffee.co', 'fahrenheitcoffeeroastery.com'
 ];
 const TRANSIENT_STATUS = new Set([408, 500, 502, 503, 504]);
 const ONE_MINUTE = 60_000;

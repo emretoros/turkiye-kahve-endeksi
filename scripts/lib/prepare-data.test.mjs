@@ -51,7 +51,9 @@ test('yayın son doğrulanmış fiyatı ve stoku ayrı taşır, günlük kıyas�
     url: `https://example.com/products/coffee-${variant.id}`,
   }));
   const datasets = {
-    roasters, products, variants,
+    roasters: [...roasters, { id: 5, name: 'İstek sınırı', website: 'https://example.com/5', dataStatus: 'no_structured_data',
+      dataStatusNote: 'shopify: 429 Too Many Requests (mağaza bekleme veya deneme sınırı)' }],
+    products, variants,
     scrape_runs: [{ runId: 'run-later', finishedAt: '2026-11-30T11:30:00Z' }],
     collection_checkpoint: { version: 1, date: publishedDay, runId: 'run-accepted' },
   };
@@ -107,4 +109,7 @@ test('yayın son doğrulanmış fiyatı ve stoku ayrı taşır, günlük kıyas�
   assert.deepEqual(history[13], [[publishedDay, 300]]);
   assert.equal(history[14], undefined);
   assert.equal(rows.find((value) => value.business === 'Son veri çok eski').catalogStatus, 'Katalog takip kaydı');
+  const limited = rows.find((value) => value.business === 'İstek sınırı');
+  assert.match(limited.note, /HTTP 429/);
+  assert.equal(limited.priceVerifiedAt, null);
 });
