@@ -113,6 +113,27 @@ const fakeTextFetch = (routes) => async (url) => routes.has(String(url))
   ? { ok: true, status: 200, text: async () => routes.get(String(url)) }
   : { ok: false, status: 404, statusText: 'Not Found', text: async () => 'not found' };
 
+test('a shop name containing kahve does not make its blog, media, or category sitemaps product catalogs', async t => {
+  const { collectHtmlMetaSite } = await import('./collectors.mjs');
+  const origin = 'https://kahve.example';
+  const mapPath = '/xml/sitemap_product_1.xml';
+  const paths = [];
+  const pages = {
+    '/sitemap.xml': '<sitemapindex>' + ['/xml/sitemap_blogPost_1.xml', '/xml/sitemap_image_1.xml',
+      '/xml/sitemap_category_1.xml', mapPath].map(p => '<sitemap><loc>' + origin + p + '</loc></sitemap>').join('') + '</sitemapindex>',
+    [mapPath]: '<urlset><url><loc>' + origin + '/urun/a</loc></url></urlset>',
+    '/urun/a': '<h1>Filtre kahve 250 g</h1><meta property="product:price:amount" content="450">'
+  };
+  t.mock.method(globalThis, 'fetch', async url => {
+    const pathname = new URL(url).pathname;
+    paths.push(pathname);
+    return new Response(pages[pathname] || '', { status: pages[pathname] ? 200 : 404 });
+  });
+  const records = await collectHtmlMetaSite(origin);
+  assert.equal(records[0].price, 450);
+  assert.deepEqual(paths, ['/sitemap.xml', mapPath, '/urun/a']);
+});
+
 test('sitemap URL sıralaması ürün sayfalarını ilk sıraya taşır', () => {
   const urls = [
     'https://example.com/',
@@ -392,7 +413,7 @@ test('çekilemeyen bir varyasyon diğerlerini bozmadan atlanır', async (t) => {
       variations: [{ id: 111, attributes: [] }, { id: 14807, attributes: [] }]
     }],
     '/products?per_page=100&page=2': [],
-    '/products/14807': VARIATION_14807
+    '/products/14807': { ...VARIATION_14807, parent: 999 }
     // 111 kasıtlı olarak yok — 404 dönecek
   });
   t.after(() => { global.fetch = originalFetch; });

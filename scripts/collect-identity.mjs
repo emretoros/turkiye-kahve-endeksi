@@ -23,7 +23,8 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { collectSite } from './lib/collectors.mjs';
+import { execFileSync } from 'node:child_process';
+import { collectSite, lastSuccessfulCollectorHints } from './lib/collectors.mjs';
 import { ingestOffers } from './lib/ingest.mjs';
 import { collectBrandCatalog } from './lib/scoped-catalog.mjs';
 import { istanbulDate } from './lib/collection-health.mjs';
@@ -46,10 +47,10 @@ const runId = `run-${startedAt.toISOString().replace(/[:.]/g, '-')}`;
  * Amaç kesin tanı değil — siteye "fiyat takip edilemiyor" diye dürüst bir
  * etiket koyabilmek. Yanlış sınıflansa bile sonuç aynı: fiyat yayınlanmaz.
  */
-function classifyOutcome(rowCount, errorText) {
+function classifyOutcome(rowCount, errorText, diagnostics) {
   if (rowCount > 0) return 'active';
   const text = errorText || '';
-  if (/403|bot koruması/i.test(text)) return 'blocked'; // erişim bilerek engelleniyor
+  if (diagnostics?.accessDenied || (!diagnostics?.probes && /\b40[13]\b|bot koruması/i.test(text))) return 'blocked';
   if (/fetch failed|ENOTFOUND|ECONNREFUSED/i.test(text)) return 'unreachable'; // domain ölü/yanlış
   return 'no_structured_data'; // 404/503 vb. — bu platformları kullanmıyor ya da yapısal veri yok
 }
@@ -77,6 +78,20 @@ console.log(JSON.stringify({
 /* -------------------------------------------------------------- toplama */
 
 const store = openStore(dataDir, { date: runDate });
+const relativeReportPath = 'data/run_report_latest.json';
+const previousReports = [];
+try {
+  previousReports.push(JSON.parse(await fs.readFile(path.join(root, relativeReportPath), 'utf8')));
+} catch { /* A first run may have no report. */ }
+try {
+  const hashes = execFileSync('git', ['log', '-7', '--format=%H', '--', relativeReportPath], { cwd: root, encoding: 'utf8' });
+  for (const hash of hashes.trim().split(/\r?\n/).filter(Boolean).slice(1)) {
+    previousReports.push(JSON.parse(execFileSync('git', ['show', `${hash}:${relativeReportPath}`], {
+      cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024
+    })));
+  }
+} catch { /* Shallow or unpackaged checkouts can rely on saved hints. */ }
+const preferredPlatformFor = lastSuccessfulCollectorHints(previousReports);
 const results = [];
 let cursor = 0;
 
@@ -101,28 +116,31 @@ async function worker() {
       website: business.website, instagram: business.instagram
     });
     if (business.catalogBrand) roaster.catalogBrand = business.catalogBrand;
+    const collectionUrl = (business.catalogUrl || business.website).replace(/\/+$/, '');
     let collected;
     try {
       collected = business.catalogBrand
         ? await collectBrandCatalog(business)
-        : await collectSite((business.catalogUrl || business.website).replace(/\/+$/, ''), {
-          knownJsonLdProductIds: roaster.jsonLdDisambiguatedProductIds || []
+        : await collectSite(collectionUrl, {
+          knownJsonLdProductIds: roaster.jsonLdDisambiguatedProductIds || [],
+          preferredPlatform: preferredPlatformFor(business.business, collectionUrl, roaster.lastSuccessfulCollection)
         });
     } catch (error) {
       collected = { platform: null, records: [], error: error.message };
     }
     const { platform, records, error, partial = false, diagnostics } = collected;
-    if (platform) roaster.platform = platform;
+    if (platform && records.length && !error) roaster.platform = platform;
     if (diagnostics?.supersededJsonLdProductIds?.length) {
       roaster.jsonLdDisambiguatedProductIds = [...new Set([
         ...(roaster.jsonLdDisambiguatedProductIds || []), ...diagnostics.supersededJsonLdProductIds
       ])];
     }
     const audit = ingestOffers(store, roaster, records, runId, platform, diagnostics);
-    roaster.dataStatus = partial && records.length ? 'partial' : classifyOutcome(audit.acceptedRows, error);
+    if (platform && audit.acceptedRows > 0 && !error) roaster.lastSuccessfulCollection = { platform, collectionUrl };
+    roaster.dataStatus = partial && records.length ? 'partial' : classifyOutcome(audit.acceptedRows, error, diagnostics);
     roaster.dataStatusNote = partial ? 'Taramada bazı ürün veya katalog sayfaları doğrulanamadı.' : error || null;
     results.push({
-      business: business.business, website: business.website, platform,
+      business: business.business, website: business.website, collectionUrl, platform,
       rows: records.length, ...audit, partial, diagnostics,
       seconds: Math.round((Date.now() - started) / 1000), error
     });

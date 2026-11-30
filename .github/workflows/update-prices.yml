@@ -12,6 +12,7 @@ on:
       - 'scripts/prepare-data.mjs'
       - 'scripts/lib/collection-health.mjs'
       - 'scripts/lib/collectors.mjs'
+      - 'scripts/lib/storefront-request.mjs'
       - 'scripts/lib/kahhve.mjs'
       - 'scripts/lib/jsonld.mjs'
       - 'scripts/lib/identity.mjs'
