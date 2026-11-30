@@ -839,6 +839,24 @@ export function extractWixProducts(html) {
   }
 }
 
+function wixFixedPackageGrams(product) {
+  const weights = new Set();
+  for (const section of Array.isArray(product.additionalInfo) ? product.additionalInfo : []) {
+    let richText;
+    try { richText = JSON.parse(section.description); } catch { continue; }
+    for (const paragraph of Array.isArray(richText?.nodes) ? richText.nodes : []) {
+      if (paragraph?.type !== 'PARAGRAPH' || !Array.isArray(paragraph.nodes)) continue;
+      const text = paragraph.nodes.map((node) => node?.textData?.text || '').join('');
+      const field = normalize(text).match(/^(?:net agirlik|net agirligi|paket(?: agirligi| gramaji)?|gramaj)\s*:\s*(.+)$/);
+      if (!field) continue;
+      const { grams } = packageWeight(field[1]);
+      if (!grams) return null;
+      weights.add(grams);
+    }
+  }
+  return weights.size === 1 ? [...weights][0] : null;
+}
+
 export function wixRecordsFromProducts(products, origin) {
   const host = hostOf(origin);
   const records = [];
@@ -850,6 +868,7 @@ export function wixRecordsFromProducts(products, origin) {
     const weightBySelection = new Map((weightOption?.selections || [])
       .map((selection) => [String(selection.id), firstPackageWeight(selection.value, selection.description, selection.key).grams])
       .filter(([, grams]) => grams));
+    const fixedGrams = weightOption ? null : wixFixedPackageGrams(product);
     const urlPart = clean(product.urlPart || product.slug || '');
     const url = urlPart ? new URL(`/product-page/${urlPart}`, origin).href : origin;
     const base = {
@@ -869,7 +888,7 @@ export function wixRecordsFromProducts(products, origin) {
       if (item.isVisible === false) continue;
       const selections = (item.optionsSelections || []).map(String);
       const weightId = selections.find((id) => weightBySelection.has(id));
-      const grams = weightBySelection.get(weightId);
+      const grams = weightBySelection.get(weightId) ?? fixedGrams;
       const price = num(item.price);
       if (!grams || !price) continue;
       const optionValues = product.options.flatMap((option) => (option.selections || [])
@@ -1045,12 +1064,14 @@ export function lastSuccessfulCollectorHints(reports) {
       if (!byUrl.has(url)) byUrl.set(url, row.platform);
     }
   }
-  return (business, url, remembered) => {
+  return (business, url, remembered, verified) => {
     const key = catalogUrlKey(url);
     if (!key) return null;
+    const sameCatalog = (hint) => storefrontCollectors.has(hint?.platform)
+      && catalogUrlKey(hint.collectionUrl) === key;
     return byBusiness.get(business)?.get(key)
-      || (storefrontCollectors.has(remembered?.platform) && catalogUrlKey(remembered.collectionUrl) === key
-        ? remembered.platform : null);
+      || (sameCatalog(remembered) ? remembered.platform : null)
+      || (sameCatalog(verified) ? verified.platform : null);
   };
 }
 

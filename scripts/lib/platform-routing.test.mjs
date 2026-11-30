@@ -45,6 +45,23 @@ test('the latest successful report supplies a hint only for the same business an
   assert.equal(preferred('B', site, { collectionUrl: site, platform: 'shopify' }), 'shopify');
 });
 
+test('a verified catalog route supplies a fallback only for its exact URL', () => {
+  const origin = 'https://verified-store.example';
+  const current = 'https://www.verified-store.example/coffee?brand=beans';
+  const verified = { collectionUrl: current, platform: 'wix' };
+  const preferred = lastSuccessfulCollectorHints([
+    { results: [{ business: 'A', collectionUrl: current, platform: 'jsonld', rows: 10 },
+      { business: 'B', collectionUrl: origin + '/coffee?brand=beans', platform: 'html-meta', rows: 10 }] }
+  ]);
+  assert.equal(preferred('A', current, null, verified), 'jsonld');
+  assert.equal(preferred('B', current, null, verified), 'wix');
+  assert.equal(preferred('B', current, { collectionUrl: current, platform: 'woocommerce' }, verified), 'woocommerce');
+  assert.equal(preferred('B', current), null);
+  assert.equal(preferred('B', current + '&other=true', null, verified), null);
+  assert.equal(preferred('B', current.replace('/coffee', '/other'), null, verified), null);
+  assert.equal(preferred('B', current.replace('www.verified', 'catalog.verified'), null, verified), null);
+});
+
 test('known WooCommerce requests the public Store API directly', async (t) => {
   const site = 'https://known-woo.example';
   const calls = stubStore(t, site, { [wooPath]: [wooCoffee(site)] });

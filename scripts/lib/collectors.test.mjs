@@ -262,6 +262,24 @@ test('Enjekte kartında varyant kimliği gramaj ve doğru fiyatla eşleşir', ()
   ]);
 });
 
+test('Wix uses a labelled fixed package when the only option is grind', () => {
+  const paragraph = (...parts) => ({ type: 'PARAGRAPH', nodes: parts.map(text => ({ textData: { text } })) });
+  const product = {
+    id: 'coffee-kenya', name: 'Kenya Bomu La Matunda Tatu', urlPart: 'kenya-bomu', price: 750,
+    currency: 'TRY', weight: 0, description: 'Demlemek için 250 g su kullanın.',
+    options: [{ title: 'Öğütüm Biçimi', selections: [{ id: 1, value: 'Çekirdek' }] }],
+    productItems: [{ id: 'bean', price: 750, inventory: { status: 'in_stock' }, optionsSelections: [1] }],
+    additionalInfo: [{ title: 'Kahve Bilgileri', description: JSON.stringify({
+      nodes: [paragraph('Yükseklik', ': 1700 m'), paragraph('Paket', ': 250 g')]
+    }) }]
+  };
+  const origin = 'https://example.com';
+  const records = wixRecordsFromProducts([product], origin);
+  assert.deepEqual(records.map(({ grams, gramsVerified, price, inStock }) =>
+    [grams, gramsVerified, price, inStock]), [[250, true, 750, true]]);
+  assert.deepEqual(wixRecordsFromProducts([{ ...product, additionalInfo: [] }], origin), []);
+});
+
 test('Shopify gramajı başlıkta yoksa standart variant.grams alanından okunur', async (t) => {
   const originalFetch = global.fetch;
   global.fetch = fakeFetch({

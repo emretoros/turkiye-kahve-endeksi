@@ -60,6 +60,7 @@ export function buildBusinessList(rows, manualEntries = []) {
     if (manual.businessStatus && !entry.businessStatus) entry.businessStatus = manual.businessStatus;
     if (manual.catalogUrl) entry.catalogUrl = manual.catalogUrl;
     if (manual.catalogBrand) entry.catalogBrand = manual.catalogBrand;
+    if (manual.catalogPlatform) entry.catalogPlatform = manual.catalogPlatform;
   }
 
   return [...byBusiness.values()].map((entry) => {
@@ -85,6 +86,7 @@ export function buildBusinessList(rows, manualEntries = []) {
       instagram: entry.instagram,
       ...(entry.catalogUrl ? {catalogUrl: entry.catalogUrl} : {}),
       ...(entry.catalogBrand ? {catalogBrand: entry.catalogBrand, knownProductUrls: [...(entry.sourceUrls || [])]} : {}),
+      ...(entry.catalogUrl && entry.catalogPlatform ? {catalogPlatform: entry.catalogPlatform} : {}),
       ...(trackingOnly ? {trackingOnly: true} : {}),
       website
     };

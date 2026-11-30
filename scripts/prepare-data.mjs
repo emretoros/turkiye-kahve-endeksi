@@ -20,6 +20,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { isRateLimit } from './lib/source-status.mjs';
 import {
   catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey,
   guessOrigin, guessProductType, isWeightOnlyLabel
@@ -195,6 +196,7 @@ const CONFIDENCE_BY_PLATFORM = {
 const DATA_STATUS_NOTE = {
   no_website: 'Kayıtlı web sitesi yok — sadece Instagram/takip kaydı.',
   tracking_only: 'Takip bağlantısı var. Doğrulanmış bir ürün akışı bulunmuyor.',
+  rate_limited: 'Mağaza istekleri geçici olarak sınırladı (HTTP 429). Bu taramada güncel fiyat alınamadı.',
   no_structured_data: 'Sitede yapılandırılmış ürün verisi bulunamadı (Shopify/WooCommerce/ikas API\'si ya da JSON-LD yok).',
   blocked: 'Site bot korumasıyla erişimi engelliyor.',
   unreachable: 'Web sitesine ulaşılamadı (domain hatalı ya da geçici olarak kapalı olabilir).'
@@ -215,7 +217,7 @@ function pushPlaceholder(roaster, note) {
     origin: 'Erişilemedi', grams: null, price: null, previousPrice: null, pricePerKg: null,
     stock: 'Erişilemedi', productType: 'Katalog/takip kaydı', variantId: null,
     url: roaster.website || null,
-    sourceMethod: 'Otomatik tarama — yapısal veri yok',
+    sourceMethod: 'Otomatik tarama',
     confidence: 'Takip gerekli', catalogStatus: 'Katalog takip kaydı',
     note, aliases: [], instagram: roaster.instagram || null, discoveryChannels: [],
     checkedAt: null, priceVerifiedAt: null, stockVerifiedAt: null, priceStale: false, stockStale: false
@@ -223,6 +225,8 @@ function pushPlaceholder(roaster, note) {
 }
 
 for (const roaster of roasters) {
+  const dataStatus = roaster.dataStatus === 'no_structured_data' && isRateLimit(roaster.dataStatusNote)
+    ? 'rate_limited' : roaster.dataStatus;
   if (roaster.dataStatus === 'no_website' || roaster.dataStatus === 'tracking_only') {
     pushPlaceholder(roaster, DATA_STATUS_NOTE[roaster.dataStatus] || roaster.dataStatusNote || null);
     continue;
@@ -324,7 +328,7 @@ for (const roaster of roasters) {
   if (rows.length === rowsBefore) {
     pushPlaceholder(roaster, sourceAvailable
       ? 'Sitede paket gramajıyla karşılaştırılabilir bir çekirdek/öğütülmüş kahve ürünü bulunamadı.'
-      : DATA_STATUS_NOTE[roaster.dataStatus] || roaster.dataStatusNote || null);
+      : DATA_STATUS_NOTE[dataStatus] || roaster.dataStatusNote || null);
   }
 }
 

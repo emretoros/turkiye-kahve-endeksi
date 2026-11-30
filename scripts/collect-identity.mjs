@@ -29,6 +29,7 @@ import { ingestOffers } from './lib/ingest.mjs';
 import { collectBrandCatalog } from './lib/scoped-catalog.mjs';
 import { istanbulDate } from './lib/collection-health.mjs';
 import { openStore } from './lib/store.mjs';
+import { classifyOutcome } from './lib/source-status.mjs';
 import { buildBusinessList } from './lib/roster.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -41,19 +42,6 @@ const onlyN = args.only ? Number(args.only) : Infinity;
 const startedAt = new Date();
 const runDate = process.env.RUN_DATE_ISO || istanbulDate(startedAt);
 const runId = `run-${startedAt.toISOString().replace(/[:.]/g, '-')}`;
-
-/**
- * Sıfır satır dönen bir işletmenin NEDEN veri vermediğini kabaca sınıflar.
- * Amaç kesin tanı değil — siteye "fiyat takip edilemiyor" diye dürüst bir
- * etiket koyabilmek. Yanlış sınıflansa bile sonuç aynı: fiyat yayınlanmaz.
- */
-function classifyOutcome(rowCount, errorText, diagnostics) {
-  if (rowCount > 0) return 'active';
-  const text = errorText || '';
-  if (diagnostics?.accessDenied || (!diagnostics?.probes && /\b40[13]\b|bot koruması/i.test(text))) return 'blocked';
-  if (/fetch failed|ENOTFOUND|ECONNREFUSED/i.test(text)) return 'unreachable'; // domain ölü/yanlış
-  return 'no_structured_data'; // 404/503 vb. — bu platformları kullanmıyor ya da yapısal veri yok
-}
 
 /* --------------------------------------------------------- işletme listesi */
 
@@ -117,13 +105,15 @@ async function worker() {
     });
     if (business.catalogBrand) roaster.catalogBrand = business.catalogBrand;
     const collectionUrl = (business.catalogUrl || business.website).replace(/\/+$/, '');
+    const preferredPlatform = preferredPlatformFor(business.business, collectionUrl,
+      roaster.lastSuccessfulCollection, { collectionUrl: business.catalogUrl, platform: business.catalogPlatform });
     let collected;
     try {
       collected = business.catalogBrand
         ? await collectBrandCatalog(business)
         : await collectSite(collectionUrl, {
           knownJsonLdProductIds: roaster.jsonLdDisambiguatedProductIds || [],
-          preferredPlatform: preferredPlatformFor(business.business, collectionUrl, roaster.lastSuccessfulCollection)
+          preferredPlatform
         });
     } catch (error) {
       collected = { platform: null, records: [], error: error.message };
