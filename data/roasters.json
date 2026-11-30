@@ -9,9 +9,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 2,
@@ -19,13 +19,13 @@
     "name": "Backfield Roasting Co.",
     "city": null,
     "status": "Kısmi doğrulama",
-    "website": "https://shopier.com",
+    "website": "https://www.shopier.com/BackfieldRoastingCo",
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden | wix: 403 Forbidden | enjekte: 403 Forbidden"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "tracking_only",
+    "dataStatusNote": "Mağaza veya profil takip bağlantısı. Doğrulanmış bir ürün akışı bulunmuyor."
   },
   {
     "id": 3,
@@ -37,9 +37,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 4,
@@ -51,9 +51,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://aroastinglab.com"
+    }
   },
   {
     "id": 5,
@@ -65,9 +69,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://bencoffee.co"
+    }
   },
   {
     "id": 6,
@@ -79,7 +87,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 404 Not Found | woocommerce: 503 Service Unavailable | ikas: 404 Not Found | ticimax: 503 Service Unavailable | wix: 503 Service Unavailable | enjekte: 503 Service Unavailable"
   },
@@ -93,9 +101,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 8,
@@ -107,9 +115,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://1978coffee.com"
+    }
   },
   {
     "id": 9,
@@ -121,9 +133,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://baristocrat.com"
+    }
   },
   {
     "id": 10,
@@ -133,11 +149,15 @@
     "status": "Doğrulandı",
     "website": "https://artukbey.com",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "ticimax",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ticimax",
+      "collectionUrl": "https://artukbey.com"
+    }
   },
   {
     "id": 11,
@@ -149,9 +169,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 12,
@@ -163,9 +183,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 13,
@@ -177,9 +197,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 14,
@@ -191,7 +211,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
   },
@@ -205,9 +225,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 16,
@@ -219,9 +239,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 17,
@@ -229,13 +249,17 @@
     "name": "ICC Coffee Roastery / Istanbul Coffee Company",
     "city": "İstanbul",
     "status": "Kısmi doğrulama",
-    "website": "https://istanbulcoffeecompany.com",
+    "website": "https://www.istanbulcoffeecompany.com",
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://www.istanbulcoffeecompany.com"
+    }
   },
   {
     "id": 18,
@@ -247,9 +271,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://kahvediyari.com"
+    }
   },
   {
     "id": 19,
@@ -261,9 +289,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 20,
@@ -275,9 +303,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 21,
@@ -289,9 +317,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 22,
@@ -303,9 +331,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://khaldi.com"
+    }
   },
   {
     "id": 23,
@@ -317,9 +349,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 24,
@@ -331,9 +363,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 25,
@@ -341,13 +373,17 @@
     "name": "Lagetom Coffee",
     "city": "Ankara",
     "status": "Kısmi doğrulama",
-    "website": "https://lagetomcoffee.com",
+    "website": "https://www.lagetomcoffee.com",
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://www.lagetomcoffee.com"
+    }
   },
   {
     "id": 26,
@@ -359,9 +395,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 27,
@@ -373,9 +409,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 28,
@@ -387,9 +423,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 29,
@@ -401,7 +437,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
     "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
   },
@@ -415,9 +451,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 31,
@@ -429,9 +465,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 32,
@@ -443,9 +479,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 33,
@@ -457,9 +493,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 34,
@@ -467,13 +503,17 @@
     "name": "Pangea Coffee",
     "city": "İstanbul",
     "status": "Kısmi doğrulama",
-    "website": "https://pangeacoffee.co",
+    "website": "https://www.pangeacoffee.co",
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://www.pangeacoffee.co"
+    }
   },
   {
     "id": 35,
@@ -485,9 +525,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 36,
@@ -499,9 +539,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 37,
@@ -513,9 +553,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 38,
@@ -527,9 +567,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 39,
@@ -541,9 +581,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 40,
@@ -555,9 +595,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 41,
@@ -569,9 +609,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 42,
@@ -583,9 +623,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 43,
@@ -597,9 +637,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 44,
@@ -607,13 +647,17 @@
     "name": "Tahmis Kahvesi",
     "city": "Gaziantep",
     "status": "Kısmi doğrulama",
-    "website": "https://tahmis.com.tr",
+    "website": "https://www.tahmis.com.tr",
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://www.tahmis.com.tr"
+    }
   },
   {
     "id": 45,
@@ -625,9 +669,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 46,
@@ -639,9 +683,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 47,
@@ -653,9 +697,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 48,
@@ -667,9 +711,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 49,
@@ -681,9 +725,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_website",
-    "dataStatusNote": "Kayıtlı web sitesi yok — sadece Instagram/takip kaydı"
+    "dataStatusNote": "Kayıtlı web sitesi yok."
   },
   {
     "id": 50,
@@ -695,9 +739,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://boxxcoffee.com"
+    }
   },
   {
     "id": 51,
@@ -709,9 +757,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 52,
@@ -723,9 +771,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://cafemu.com.tr"
+    }
   },
   {
     "id": 53,
@@ -737,7 +789,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
     "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
   },
@@ -751,9 +803,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://coachcoffeeco.com"
+    }
   },
   {
     "id": 55,
@@ -765,9 +821,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 56,
@@ -777,11 +833,15 @@
     "status": "Doğrulandı",
     "website": "https://coffeemanifesto.com",
     "instagram": null,
-    "platform": "woocommerce",
+    "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://coffeemanifesto.com"
+    }
   },
   {
     "id": 57,
@@ -793,9 +853,13 @@
     "instagram": null,
     "platform": "ticimax",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ticimax",
+      "collectionUrl": "https://coffeedepartment.co"
+    }
   },
   {
     "id": 58,
@@ -805,11 +869,15 @@
     "status": "Doğrulandı",
     "website": "https://coffeecode.com.tr",
     "instagram": null,
-    "platform": "woocommerce",
+    "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://coffeecode.com.tr"
+    }
   },
   {
     "id": 59,
@@ -821,9 +889,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://coffeesapiens.com"
+    }
   },
   {
     "id": 60,
@@ -835,9 +907,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://coffeefriendzone.com"
+    }
   },
   {
     "id": 61,
@@ -847,11 +923,15 @@
     "status": "Kısmi doğrulama",
     "website": "https://coffeerem.com",
     "instagram": null,
-    "platform": null,
+    "platform": "kahhve",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden | wix: 403 Forbidden | enjekte: 403 Forbidden"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/coffeerem"
+    }
   },
   {
     "id": 62,
@@ -863,9 +943,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://coffeemamma.com.tr"
+    }
   },
   {
     "id": 63,
@@ -877,9 +961,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://deal.com.tr"
+    }
   },
   {
     "id": 64,
@@ -891,9 +979,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 65,
@@ -905,7 +993,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
     "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
   },
@@ -919,8 +1007,8 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
   },
   {
@@ -933,9 +1021,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://coffeetropic.com"
+    }
   },
   {
     "id": 68,
@@ -947,9 +1039,9 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "blocked",
+    "dataStatusNote": "jsonld: 403 Forbidden"
   },
   {
     "id": 69,
@@ -961,9 +1053,9 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": null
   },
   {
     "id": 70,
@@ -975,9 +1067,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://goodcoffee.com.tr"
+    }
   },
   {
     "id": 71,
@@ -989,9 +1085,9 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 72,
@@ -1003,9 +1099,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://gutenmorgenroastery.com"
+    }
   },
   {
     "id": 73,
@@ -1017,9 +1117,13 @@
     "instagram": null,
     "platform": "ticimax",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ticimax",
+      "collectionUrl": "https://coffeeproject.com.tr"
+    }
   },
   {
     "id": 74,
@@ -1031,9 +1135,13 @@
     "instagram": null,
     "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://fugacoffee.co"
+    }
   },
   {
     "id": 75,
@@ -1045,9 +1153,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://justmakecoffee.com"
+    }
   },
   {
     "id": 76,
@@ -1059,8 +1171,8 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
   },
   {
@@ -1073,9 +1185,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://kaave.com.tr"
+    }
   },
   {
     "id": 78,
@@ -1087,9 +1203,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://harputdibek.com"
+    }
   },
   {
     "id": 79,
@@ -1101,9 +1221,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 80,
@@ -1115,9 +1235,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 81,
@@ -1129,9 +1249,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://shop.kimmacoffee.com"
+    }
   },
   {
     "id": 82,
@@ -1143,9 +1267,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://kernelcoffee.co"
+    }
   },
   {
     "id": 83,
@@ -1157,9 +1285,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 84,
@@ -1171,9 +1299,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://gramajcoffee.com"
+    }
   },
   {
     "id": 85,
@@ -1185,9 +1317,13 @@
     "instagram": null,
     "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://kahve.com"
+    }
   },
   {
     "id": 86,
@@ -1197,11 +1333,15 @@
     "status": "Doğrulandı",
     "website": "https://kocatepekahveevi.com.tr",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "ticimax",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ticimax",
+      "collectionUrl": "https://kocatepekahveevi.com.tr"
+    }
   },
   {
     "id": 87,
@@ -1213,9 +1353,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://montagcoffee.com"
+    }
   },
   {
     "id": 88,
@@ -1227,9 +1371,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://greenwichcoffee.com"
+    }
   },
   {
     "id": 89,
@@ -1241,9 +1389,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://nokcoffee.com"
+    }
   },
   {
     "id": 90,
@@ -1255,9 +1407,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://null.coffee"
+    }
   },
   {
     "id": 91,
@@ -1269,8 +1425,8 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 404 Not Found | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı"
   },
   {
@@ -1283,9 +1439,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://coffeemolecule.com"
+    }
   },
   {
     "id": 93,
@@ -1297,9 +1457,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 94,
@@ -1311,9 +1471,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://oldjavacoffee.com"
+    }
   },
   {
     "id": 95,
@@ -1323,11 +1487,15 @@
     "status": "Doğrulandı",
     "website": "https://noitecoffee.com",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://noitecoffee.com"
+    }
   },
   {
     "id": 96,
@@ -1337,11 +1505,15 @@
     "status": "Kısmi doğrulama",
     "website": "https://ordinariuscoffee.com",
     "instagram": null,
-    "platform": "woocommerce",
+    "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://ordinariuscoffee.com"
+    }
   },
   {
     "id": 97,
@@ -1353,9 +1525,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://parsacoffeeroasters.com"
+    }
   },
   {
     "id": 98,
@@ -1367,9 +1543,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://depocoffeeroasting.com"
+    }
   },
   {
     "id": 99,
@@ -1381,9 +1561,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://perkupcoffee.co"
+    }
   },
   {
     "id": 100,
@@ -1395,9 +1579,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://petracoffee.com"
+    }
   },
   {
     "id": 101,
@@ -1405,13 +1593,13 @@
     "name": "People of Coffee",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://peopleofcoffee.com.tr",
+    "website": "https://shop.peopleofcoffee.com.tr",
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "shopify: 500 Internal Server Error | woocommerce: 500 Internal Server Error | ticimax: 500 Internal Server Error | wix: 500 Internal Server Error | enjekte: 500 Internal Server Error"
   },
   {
     "id": 102,
@@ -1423,9 +1611,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://posakahve.com"
+    }
   },
   {
     "id": 103,
@@ -1437,9 +1629,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://poka.coffee"
+    }
   },
   {
     "id": 104,
@@ -1447,13 +1643,17 @@
     "name": "Punctum Coffee",
     "city": "İzmir",
     "status": "Kısmi doğrulama",
-    "website": "https://punctumcoffee.com",
+    "website": "https://puntacoffee.com",
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://puntacoffee.com"
+    }
   },
   {
     "id": 105,
@@ -1465,9 +1665,13 @@
     "instagram": null,
     "platform": "enjekte",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "enjekte",
+      "collectionUrl": "https://probadorcolectiva.com"
+    }
   },
   {
     "id": 106,
@@ -1477,11 +1681,15 @@
     "status": "Doğrulandı",
     "website": "https://roasterlab.com.tr",
     "instagram": null,
-    "platform": "shopify",
+    "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://roasterlab.com.tr"
+    }
   },
   {
     "id": 107,
@@ -1493,9 +1701,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://theroastroom.co"
+    }
   },
   {
     "id": 108,
@@ -1507,7 +1719,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 410 Gone | woocommerce: 410 Gone | ikas: 410 Gone | ticimax: 410 Gone | wix: 410 Gone | enjekte: 410 Gone"
   },
@@ -1521,9 +1733,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://orkunustel.com"
+    }
   },
   {
     "id": 110,
@@ -1535,9 +1751,9 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden | wix: 403 Forbidden | enjekte: 403 Forbidden"
+    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden"
   },
   {
     "id": 111,
@@ -1549,9 +1765,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://paperroastingcoffee.com"
+    }
   },
   {
     "id": 112,
@@ -1561,11 +1781,15 @@
     "status": "Doğrulandı",
     "website": "https://ozekahve.com.tr",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "ticimax",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ticimax",
+      "collectionUrl": "https://ozekahve.com.tr"
+    }
   },
   {
     "id": 113,
@@ -1577,9 +1801,13 @@
     "instagram": null,
     "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://sanalbaharat.com"
+    }
   },
   {
     "id": 114,
@@ -1591,9 +1819,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://walterscoffee.com"
+    }
   },
   {
     "id": 115,
@@ -1605,9 +1837,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://spadacoffee.com"
+    }
   },
   {
     "id": 116,
@@ -1619,9 +1855,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://storyroasters.com"
+    }
   },
   {
     "id": 117,
@@ -1633,9 +1873,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://tropikacoffee.com"
+    }
   },
   {
     "id": 118,
@@ -1645,11 +1889,15 @@
     "status": "Doğrulandı",
     "website": "https://kronotrop.com.tr",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "kahhve",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/kronotrop"
+    }
   },
   {
     "id": 119,
@@ -1661,9 +1909,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://baristasroastery.com"
+    }
   },
   {
     "id": 120,
@@ -1675,9 +1927,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://williamsroastery.com"
+    }
   },
   {
     "id": 121,
@@ -1689,8 +1945,8 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: Ticimax imzası bulunamadı | enjekte: 403 Forbidden"
   },
   {
@@ -1699,13 +1955,13 @@
     "name": "Coffeeizim Coffee Roastery",
     "city": "İstanbul",
     "status": "Doğrulandı",
-    "website": "https://shopier.com",
+    "website": "https://www.shopier.com/Coffeeizim",
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden | wix: 403 Forbidden | enjekte: 403 Forbidden"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "tracking_only",
+    "dataStatusNote": "Mağaza veya profil takip bağlantısı. Doğrulanmış bir ürün akışı bulunmuyor."
   },
   {
     "id": 123,
@@ -1717,9 +1973,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://cupofjoy.com.tr"
+    }
   },
   {
     "id": 124,
@@ -1731,9 +1991,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://benessocoffee.com"
+    }
   },
   {
     "id": 125,
@@ -1745,9 +2009,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://homestead.coffee"
+    }
   },
   {
     "id": 126,
@@ -1759,9 +2027,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://mocacocoffee.com"
+    }
   },
   {
     "id": 127,
@@ -1773,9 +2045,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://rumo.com.tr"
+    }
   },
   {
     "id": 128,
@@ -1787,9 +2063,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://selamlique.com"
+    }
   },
   {
     "id": 129,
@@ -1801,9 +2081,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://taftcoffee.com"
+    }
   },
   {
     "id": 130,
@@ -1815,9 +2099,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://shazel.com.tr"
+    }
   },
   {
     "id": 131,
@@ -1829,9 +2117,9 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 403 Forbidden"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 132,
@@ -1843,9 +2131,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://fam.coffee"
+    }
   },
   {
     "id": 133,
@@ -1857,9 +2149,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://cleancup.coffee"
+    }
   },
   {
     "id": 134,
@@ -1871,9 +2167,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://grano.com.tr"
+    }
   },
   {
     "id": 135,
@@ -1885,9 +2185,9 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
-    "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+    "dataStatusNote": "ikas: fetch failed"
   },
   {
     "id": 136,
@@ -1899,9 +2199,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://kilincoffee.com"
+    }
   },
   {
     "id": 137,
@@ -1911,11 +2215,15 @@
     "status": "Doğrulandı",
     "website": "https://federal.coffee",
     "instagram": null,
-    "platform": "ikas",
+    "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://federal.coffee"
+    }
   },
   {
     "id": 138,
@@ -1927,9 +2235,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://a4kahve.com"
+    }
   },
   {
     "id": 139,
@@ -1941,9 +2253,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://nitkacoffee.com"
+    }
   },
   {
     "id": 140,
@@ -1955,9 +2271,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://houndcoffee.com"
+    }
   },
   {
     "id": 141,
@@ -1969,9 +2289,13 @@
     "instagram": null,
     "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://meetlabcoffee.com"
+    }
   },
   {
     "id": 142,
@@ -1983,9 +2307,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://gourmecoffee.com"
+    }
   },
   {
     "id": 143,
@@ -1997,9 +2325,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://moc.com.tr"
+    }
   },
   {
     "id": 144,
@@ -2011,9 +2343,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://coffeenutz.net"
+    }
   },
   {
     "id": 145,
@@ -2025,9 +2361,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://waytacoffee.com"
+    }
   },
   {
     "id": 146,
@@ -2039,9 +2379,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://tonecoffeeroastery.co"
+    }
   },
   {
     "id": 147,
@@ -2053,9 +2397,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://daphnecoffee.co"
+    }
   },
   {
     "id": 148,
@@ -2067,9 +2415,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://shady.com.tr"
+    }
   },
   {
     "id": 149,
@@ -2081,9 +2433,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://rawtowncoffee.com"
+    }
   },
   {
     "id": 150,
@@ -2095,9 +2451,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://kruenroastery.com"
+    }
   },
   {
     "id": 151,
@@ -2109,9 +2469,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://trophycoffee.com.tr"
+    }
   },
   {
     "id": 152,
@@ -2123,9 +2487,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://buegros.com"
+    }
   },
   {
     "id": 153,
@@ -2137,9 +2505,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://contucoffee.com"
+    }
   },
   {
     "id": 154,
@@ -2151,9 +2523,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://zumrutkaraca.com"
+    }
   },
   {
     "id": 155,
@@ -2165,9 +2541,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://coffeecalibre.com"
+    }
   },
   {
     "id": 156,
@@ -2177,11 +2557,18 @@
     "status": "Doğrulandı",
     "website": "https://fabriekcoffee.com",
     "instagram": null,
-    "platform": "shopify",
+    "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "jsonLdDisambiguatedProductIds": [
+      "SHP-8916950876312-47548279914648"
+    ],
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://fabriekcoffee.com"
+    }
   },
   {
     "id": 157,
@@ -2193,9 +2580,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://filcoffee.com"
+    }
   },
   {
     "id": 158,
@@ -2207,7 +2598,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 500 Internal Server Error | woocommerce: 500 Internal Server Error | ikas: 500 Internal Server Error | ticimax: Ticimax imzası bulunamadı | enjekte: 500 Internal Server Error"
   },
@@ -2221,7 +2612,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
     "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
   },
@@ -2235,7 +2626,7 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "unreachable",
     "dataStatusNote": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
   },
@@ -2249,9 +2640,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://lotcoffeeroastery.com"
+    }
   },
   {
     "id": 162,
@@ -2263,9 +2658,13 @@
     "instagram": null,
     "platform": "html-meta",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "html-meta",
+      "collectionUrl": "https://espressoperfetto.com"
+    }
   },
   {
     "id": 163,
@@ -2277,8 +2676,8 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
   },
   {
@@ -2289,11 +2688,15 @@
     "status": "Site doğrulandı",
     "website": "https://gordioncoffee.com",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://gordioncoffee.com"
+    }
   },
   {
     "id": 165,
@@ -2305,9 +2708,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://recoltecoffee.com"
+    }
   },
   {
     "id": 166,
@@ -2317,11 +2724,15 @@
     "status": "Site doğrulandı",
     "website": "https://3coresroastery.com",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://3coresroastery.com"
+    }
   },
   {
     "id": 167,
@@ -2333,9 +2744,9 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 168,
@@ -2347,9 +2758,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://strongcoffeebeans.com"
+    }
   },
   {
     "id": 169,
@@ -2359,11 +2774,15 @@
     "status": "Site doğrulandı",
     "website": "https://kungpowcoffee.com",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://kungpowcoffee.com"
+    }
   },
   {
     "id": 170,
@@ -2375,9 +2794,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://caffeditoee.com"
+    }
   },
   {
     "id": 171,
@@ -2389,9 +2812,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://vituscoffee.com"
+    }
   },
   {
     "id": 172,
@@ -2401,11 +2828,15 @@
     "status": "Doğrulandı",
     "website": "https://creamcoff.com",
     "instagram": null,
-    "platform": "ikas",
+    "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://creamcoff.com"
+    }
   },
   {
     "id": 173,
@@ -2415,11 +2846,15 @@
     "status": "Site doğrulandı",
     "website": "https://nijicoffeeco.net",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://nijicoffeeco.net"
+    }
   },
   {
     "id": 174,
@@ -2427,13 +2862,13 @@
     "name": "FUA Coffee",
     "city": "İzmir",
     "status": "Doğrulandı",
-    "website": "https://shopier.com",
+    "website": "https://www.shopier.com/44250182",
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden | wix: 403 Forbidden | enjekte: 403 Forbidden"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "tracking_only",
+    "dataStatusNote": "Mağaza veya profil takip bağlantısı. Doğrulanmış bir ürün akışı bulunmuyor."
   },
   {
     "id": 175,
@@ -2443,11 +2878,15 @@
     "status": "Site doğrulandı",
     "website": "https://logra.com.tr",
     "instagram": null,
-    "platform": "ikas",
+    "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://logra.com.tr"
+    }
   },
   {
     "id": 176,
@@ -2457,11 +2896,15 @@
     "status": "Doğrulandı",
     "website": "https://floresroastery.com",
     "instagram": null,
-    "platform": "woocommerce",
+    "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://floresroastery.com"
+    }
   },
   {
     "id": 177,
@@ -2473,9 +2916,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://olwen.com.tr"
+    }
   },
   {
     "id": 178,
@@ -2487,9 +2934,13 @@
     "instagram": "https://www.instagram.com/coffee_haus/",
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://coffeehaus.com.tr"
+    }
   },
   {
     "id": 179,
@@ -2499,11 +2950,15 @@
     "status": "Doğrulandı",
     "website": "https://mustco.com.tr",
     "instagram": null,
-    "platform": "jsonld",
+    "platform": "wix",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "wix",
+      "collectionUrl": "https://mustco.com.tr"
+    }
   },
   {
     "id": 180,
@@ -2515,9 +2970,13 @@
     "instagram": "https://www.instagram.com/arccoffee.co/",
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://arccoffee.co"
+    }
   },
   {
     "id": 181,
@@ -2529,9 +2988,13 @@
     "instagram": "https://www.instagram.com/anisahcoffee/",
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://anisahcoffee.com"
+    }
   },
   {
     "id": 182,
@@ -2541,11 +3004,16 @@
     "status": "Doğrulandı",
     "website": "https://online.erishelva.com.tr",
     "instagram": null,
-    "platform": "html-meta",
+    "platform": "ideasoft-brand",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "catalogBrand": "Pacamara",
+    "lastSuccessfulCollection": {
+      "platform": "ideasoft-brand",
+      "collectionUrl": "https://online.erishelva.com.tr/marka/pacamara"
+    }
   },
   {
     "id": 183,
@@ -2557,9 +3025,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://troikaroasting.co"
+    }
   },
   {
     "id": 184,
@@ -2571,9 +3043,13 @@
     "instagram": "https://www.instagram.com/fluxuscoffee/",
     "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://fluxuscoffee.com"
+    }
   },
   {
     "id": 185,
@@ -2585,9 +3061,9 @@
     "instagram": "https://www.instagram.com/thewhirl/",
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı."
   },
   {
     "id": 186,
@@ -2599,9 +3075,13 @@
     "instagram": "https://www.instagram.com/tenebrew/",
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://tenebrew.com"
+    }
   },
   {
     "id": 187,
@@ -2609,13 +3089,13 @@
     "name": "Main Coffee",
     "city": "Ankara",
     "status": "Kapsam doğrulaması bekliyor",
-    "website": "https://instagram.com",
+    "website": "https://www.instagram.com/maincoffee.co/",
     "instagram": "https://www.instagram.com/maincoffee.co/",
     "platform": null,
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "no_structured_data",
-    "dataStatusNote": "shopify: 429 Too Many Requests | woocommerce: 404 Not Found | ikas: 429 Too Many Requests | ticimax: Ticimax imzası bulunamadı | enjekte: 429 Too Many Requests"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "tracking_only",
+    "dataStatusNote": "Mağaza veya profil takip bağlantısı. Doğrulanmış bir ürün akışı bulunmuyor."
   },
   {
     "id": 188,
@@ -2625,11 +3105,15 @@
     "status": "Doğrulandı",
     "website": "https://bentz.com.tr",
     "instagram": "https://www.instagram.com/bentzroastery/",
-    "platform": "ikas",
+    "platform": "shopify",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://bentz.com.tr"
+    }
   },
   {
     "id": 189,
@@ -2641,9 +3125,13 @@
     "instagram": "https://www.instagram.com/atolyekuban/",
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://atolyekuban.com"
+    }
   },
   {
     "id": 190,
@@ -2655,9 +3143,13 @@
     "instagram": "https://www.instagram.com/tetranroastery/",
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://tetranroastery.com"
+    }
   },
   {
     "id": 191,
@@ -2669,9 +3161,13 @@
     "instagram": "https://www.instagram.com/theflavourcoffee/",
     "platform": "ikas",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://theflavour.com.tr"
+    }
   },
   {
     "id": 192,
@@ -2683,9 +3179,18 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-08-19",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "jsonLdDisambiguatedProductIds": [
+      "SKU-EBAT-2",
+      "SKU-250GR-OGUTULMEMIS-CEKIRDEK",
+      "SKU-KAHVE-MAKINESI"
+    ],
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://savenecoffee.shop"
+    }
   },
   {
     "id": 193,
@@ -2693,13 +3198,17 @@
     "name": "Ahanda Coffee Roastery",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://ahanda.com.tr",
+    "website": "https://www.ahanda.com.tr",
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://www.ahanda.com.tr"
+    }
   },
   {
     "id": 194,
@@ -2711,7 +3220,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
   },
@@ -2721,13 +3230,17 @@
     "name": "İmesta Coffee",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://imestacoffee.com",
+    "website": "https://www.imestacoffee.com",
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://www.imestacoffee.com"
+    }
   },
   {
     "id": 196,
@@ -2735,13 +3248,17 @@
     "name": "Coffeebou",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://coffeebou.com",
+    "website": "https://www.coffeebou.com",
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://www.coffeebou.com"
+    }
   },
   {
     "id": 197,
@@ -2749,13 +3266,20 @@
     "name": "CAFT Coffee Roastery",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://caftcoffee.com",
+    "website": "https://www.caftcoffee.com",
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "jsonLdDisambiguatedProductIds": [
+      "CAFTBE010"
+    ],
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://www.caftcoffee.com"
+    }
   },
   {
     "id": 198,
@@ -2763,13 +3287,17 @@
     "name": "Kahverengi Roastery",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://kahverengiroastery.com",
+    "website": "https://www.kahverengiroastery.com",
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://www.kahverengiroastery.com"
+    }
   },
   {
     "id": 199,
@@ -2777,13 +3305,13 @@
     "name": "HAD Coffee Roaster",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://hadcoffeeroaster.com",
+    "website": "https://www.hadcoffeeroaster.com",
     "instagram": null,
     "platform": "wix",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 429 Too Many Requests (mağaza bekleme veya deneme sınırı)"
   },
   {
     "id": 200,
@@ -2791,11 +3319,11 @@
     "name": "Kahveras Coffee Roastery",
     "city": null,
     "status": "Doğrulandı",
-    "website": "https://kahveras.com",
+    "website": "https://www.kahveras.com",
     "instagram": null,
     "platform": "html-meta",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 423 Locked | woocommerce: 423 Locked | ikas: 423 Locked | ticimax: 423 Locked | wix: 423 Locked | enjekte: 423 Locked"
   },
@@ -2809,9 +3337,9 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "dataStatusNote": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: 403 Forbidden"
   },
   {
     "id": 202,
@@ -2823,9 +3351,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://puclcoffee.com"
+    }
   },
   {
     "id": 203,
@@ -2837,9 +3369,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://riocoffeeroastery.business"
+    }
   },
   {
     "id": 204,
@@ -2851,9 +3387,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://unlimitedcoffea.com"
+    }
   },
   {
     "id": 205,
@@ -2865,9 +3405,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://vcoffee.com.tr"
+    }
   },
   {
     "id": 206,
@@ -2879,7 +3423,7 @@
     "instagram": null,
     "platform": null,
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: 404 Not Found | woocommerce: 410 Gone | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
   },
@@ -2893,9 +3437,13 @@
     "instagram": null,
     "platform": "jsonld",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "jsonld",
+      "collectionUrl": "https://silokahve.com"
+    }
   },
   {
     "id": 208,
@@ -2907,9 +3455,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://noirpit.com"
+    }
   },
   {
     "id": 209,
@@ -2921,9 +3473,13 @@
     "instagram": null,
     "platform": "ikas",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://wocoffeeroastery.com"
+    }
   },
   {
     "id": 210,
@@ -2935,9 +3491,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-09-05",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://verandacoffee.com.tr"
+    }
   },
   {
     "id": 211,
@@ -2949,9 +3509,13 @@
     "instagram": "https://instagram.com/beanofme",
     "platform": "woocommerce",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://beanofme.com.tr"
+    }
   },
   {
     "id": 212,
@@ -2963,8 +3527,8 @@
     "instagram": "https://www.instagram.com/brewgorillas/",
     "platform": "shopify",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
     "dataStatusNote": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
   },
   {
@@ -2977,9 +3541,9 @@
     "instagram": "https://www.instagram.com/crowayvalik/",
     "platform": "wix",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "shopify: 429 Too Many Requests (mağaza bekleme veya deneme sınırı)"
   },
   {
     "id": 214,
@@ -2991,9 +3555,13 @@
     "instagram": "https://www.instagram.com/dozroastery/",
     "platform": "shopify",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://doz.coffee"
+    }
   },
   {
     "id": 215,
@@ -3005,9 +3573,13 @@
     "instagram": null,
     "platform": "woocommerce",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "blocked",
-    "dataStatusNote": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ticimax: Ticimax imzası bulunamadı"
+    "lastSeen": "2026-11-30",
+    "dataStatus": "active",
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://drroaster.com"
+    }
   },
   {
     "id": 216,
@@ -3019,9 +3591,13 @@
     "instagram": "https://www.instagram.com/dunnocoffeeco/",
     "platform": "ikas",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://dunnocoffee.co"
+    }
   },
   {
     "id": 217,
@@ -3033,9 +3609,9 @@
     "instagram": null,
     "platform": "wix",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "no_structured_data",
+    "dataStatusNote": "shopify: 429 Too Many Requests (mağaza bekleme veya deneme sınırı)"
   },
   {
     "id": 218,
@@ -3047,9 +3623,13 @@
     "instagram": "https://www.instagram.com/hermodcoffee/",
     "platform": "ikas",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://hermodcoffee.com"
+    }
   },
   {
     "id": 219,
@@ -3061,9 +3641,13 @@
     "instagram": "https://www.instagram.com/looffyscoffee/",
     "platform": "ikas",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://looffyscoffee.com"
+    }
   },
   {
     "id": 220,
@@ -3075,9 +3659,13 @@
     "instagram": "https://www.instagram.com/manguucoffeetr/",
     "platform": "ikas",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
-    "dataStatus": "active",
-    "dataStatusNote": null
+    "lastSeen": "2026-11-30",
+    "dataStatus": "partial",
+    "dataStatusNote": "Taramada bazı ürün veya katalog sayfaları doğrulanamadı.",
+    "lastSuccessfulCollection": {
+      "platform": "ikas",
+      "collectionUrl": "https://manguu.com.tr"
+    }
   },
   {
     "id": 221,
@@ -3087,11 +3675,15 @@
     "status": "Doğrulandı",
     "website": "https://petrusroastery.com",
     "instagram": "https://www.instagram.com/petruscoffee.roastery",
-    "platform": "ikas",
+    "platform": "woocommerce",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://petrusroastery.com"
+    }
   },
   {
     "id": 222,
@@ -3103,9 +3695,13 @@
     "instagram": "https://www.instagram.com/varonacoffee",
     "platform": "woocommerce",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "woocommerce",
+      "collectionUrl": "https://varonacoffee.com"
+    }
   },
   {
     "id": 223,
@@ -3117,9 +3713,13 @@
     "instagram": null,
     "platform": "shopify",
     "firstSeen": "2026-10-03",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "dataStatus": "active",
-    "dataStatusNote": null
+    "dataStatusNote": null,
+    "lastSuccessfulCollection": {
+      "platform": "shopify",
+      "collectionUrl": "https://wemondcoffee.com"
+    }
   },
   {
     "id": 224,
@@ -3131,11 +3731,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/addis-ababa",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/addis-ababa"
+    }
   },
   {
     "id": 225,
@@ -3147,11 +3751,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/caffe-fresco",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/caffe-fresco"
+    }
   },
   {
     "id": 226,
@@ -3163,11 +3771,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/caffe-vergnano",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/caffe-vergnano"
+    }
   },
   {
     "id": 227,
@@ -3179,11 +3791,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/cool-beans",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/cool-beans"
+    }
   },
   {
     "id": 228,
@@ -3195,11 +3811,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/illy",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/illy"
+    }
   },
   {
     "id": 229,
@@ -3211,11 +3831,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/julius-meinl",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/julius-meinl"
+    }
   },
   {
     "id": 230,
@@ -3227,11 +3851,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/mandabatmaz",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/mandabatmaz"
+    }
   },
   {
     "id": 231,
@@ -3243,11 +3871,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/morn-coffee",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/morn-coffee"
+    }
   },
   {
     "id": 232,
@@ -3259,11 +3891,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/segafredo-zanetti",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/segafredo-zanetti"
+    }
   },
   {
     "id": 233,
@@ -3275,11 +3911,15 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/toom",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/toom"
+    }
   },
   {
     "id": 234,
@@ -3291,10 +3931,14 @@
     "instagram": null,
     "platform": "kahhve",
     "firstSeen": "2026-10-12",
-    "lastSeen": "2026-11-29",
+    "lastSeen": "2026-11-30",
     "catalogUrl": "https://kahhve.com/urban-grind",
     "dataStatus": "active",
     "dataStatusNote": null,
-    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı"
+    "verificationSource": "KahhveCom marka kataloğunda Türkiye perakende satışı",
+    "lastSuccessfulCollection": {
+      "platform": "kahhve",
+      "collectionUrl": "https://kahhve.com/urban-grind"
+    }
   }
 ]
