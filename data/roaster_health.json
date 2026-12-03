@@ -183630,5 +183630,1985 @@
     "deltaPct": 0,
     "flagged": true,
     "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "A Roasting Lab",
+    "rows": 487,
+    "acceptedRows": 482,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Ben Coffee Co.",
+    "rows": 297,
+    "acceptedRows": 287,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Boxx Coffee Roasters",
+    "rows": 227,
+    "acceptedRows": 223,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Akademi Kahve",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 503 Service Unavailable | ikas: 404 Not Found | ticimax: 503 Service Unavailable | wix: 503 Service Unavailable | enjekte: 503 Service Unavailable"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Baristocrat",
+    "rows": 16,
+    "acceptedRows": 15,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "cafeMU",
+    "rows": 30,
+    "acceptedRows": 14,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "1978 Coffee Roastery",
+    "rows": 16,
+    "acceptedRows": 11,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coach Coffee Company",
+    "rows": 388,
+    "acceptedRows": 272,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Code Roasters",
+    "rows": 31,
+    "acceptedRows": 31,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Arabica Coffee House",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Cho Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Bravo Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Department",
+    "rows": 69,
+    "acceptedRows": 68,
+    "partial": true,
+    "deltaPct": 6,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Bu Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Sapiens",
+    "rows": 223,
+    "acceptedRows": 205,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Friendzone",
+    "rows": 223,
+    "acceptedRows": 144,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Artukbey Kahve",
+    "rows": 3,
+    "acceptedRows": 3,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffeerem Roastery",
+    "rows": 5,
+    "acceptedRows": 5,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Manifesto",
+    "rows": 56,
+    "acceptedRows": 32,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Lab",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Deal Coffee Co.",
+    "rows": 290,
+    "acceptedRows": 233,
+    "partial": false,
+    "deltaPct": 1,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Collective Coffee Roasters",
+    "rows": 15,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffeemamma",
+    "rows": 209,
+    "acceptedRows": 154,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "der Röster",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Espressolab",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "jsonld: 403 Forbidden"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Edition Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Four Letter Word Coffee",
+    "rows": 1,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": -80,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Good Coffee",
+    "rows": 69,
+    "acceptedRows": 69,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffy",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Gramaj Coffee Roastery",
+    "rows": 84,
+    "acceptedRows": 83,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Project",
+    "rows": 78,
+    "acceptedRows": 42,
+    "partial": true,
+    "deltaPct": -1,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Depo Coffee Roasting",
+    "rows": 49,
+    "acceptedRows": 41,
+    "partial": false,
+    "deltaPct": 2,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Tropic",
+    "rows": 511,
+    "acceptedRows": 455,
+    "partial": false,
+    "deltaPct": 6,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Guten Morgen Roastery",
+    "rows": 172,
+    "acceptedRows": 172,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Just Coffee & Roastery",
+    "rows": 27,
+    "acceptedRows": 25,
+    "partial": false,
+    "deltaPct": -7,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Harput Dibek",
+    "rows": 102,
+    "acceptedRows": 98,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kafeingo",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "ICC Coffee Roastery / Istanbul Coffee Company",
+    "rows": 11,
+    "acceptedRows": 11,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahve Diyarı",
+    "rows": 33,
+    "acceptedRows": 29,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kaave Roastery",
+    "rows": 46,
+    "acceptedRows": 46,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kernel Coffee",
+    "rows": 187,
+    "acceptedRows": 183,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Khaldi Coffee",
+    "rows": 28,
+    "acceptedRows": 28,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kimma Coffee Roasters",
+    "rows": 132,
+    "acceptedRows": 132,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kocatepe Kahve Evi",
+    "rows": 7,
+    "acceptedRows": 7,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Greenwich Coffee",
+    "rows": 1296,
+    "acceptedRows": 1203,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fuga Coffee",
+    "rows": 63,
+    "acceptedRows": 37,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Keobs Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "MeetLab Coffee",
+    "rows": 12,
+    "acceptedRows": 9,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Lagetom Coffee",
+    "rows": 14,
+    "acceptedRows": 11,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahve Dünyası",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Milestones Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Montag Coffee Roasters",
+    "rows": 356,
+    "acceptedRows": 323,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Nok Coffee",
+    "rows": 33,
+    "acceptedRows": 28,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Null Coffee Roasters",
+    "rows": 380,
+    "acceptedRows": 380,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Octagon Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Molecule Coffee",
+    "rows": 142,
+    "acceptedRows": 103,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Old Java Coffee Roasters",
+    "rows": 32,
+    "acceptedRows": 19,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kurukahveci Mehmet Efendi",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Orkun Üstel",
+    "rows": 169,
+    "acceptedRows": 160,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Noite Coffee",
+    "rows": 20,
+    "acceptedRows": 16,
+    "partial": false,
+    "deltaPct": 233,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Pangea Coffee",
+    "rows": 75,
+    "acceptedRows": 74,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Parsa Coffee Roasters",
+    "rows": 11,
+    "acceptedRows": 11,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Paper Coffee & Chocolate",
+    "rows": 283,
+    "acceptedRows": 228,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Perkup Coffee",
+    "rows": 493,
+    "acceptedRows": 489,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Petra Coffee",
+    "rows": 361,
+    "acceptedRows": 342,
+    "partial": false,
+    "deltaPct": -8,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "People of Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 500 Internal Server Error | woocommerce: 500 Internal Server Error | ticimax: 500 Internal Server Error | wix: 500 Internal Server Error | enjekte: 500 Internal Server Error"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Posa Coffee",
+    "rows": 172,
+    "acceptedRows": 153,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Poka Coffee Roasters",
+    "rows": 36,
+    "acceptedRows": 34,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Mona Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Probador Colectiva",
+    "rows": 22,
+    "acceptedRows": 22,
+    "partial": false,
+    "deltaPct": -8,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Roast Room",
+    "rows": 145,
+    "acceptedRows": 128,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Punctum Coffee",
+    "rows": 17,
+    "acceptedRows": 1,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Roasterlab",
+    "rows": 8,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "RoasterLab",
+    "rows": 8,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Sezy Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: 403 Forbidden"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Spada Coffee",
+    "rows": 247,
+    "acceptedRows": 236,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Sedirkent Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 410 Gone | woocommerce: 410 Gone | ikas: 410 Gone | ticimax: 410 Gone | wix: 410 Gone | enjekte: 410 Gone"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Story Coffee Roasters",
+    "rows": 255,
+    "acceptedRows": 245,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Ordinarius Coffee Roastery",
+    "rows": 16,
+    "acceptedRows": 16,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Oze Kahve",
+    "rows": 194,
+    "acceptedRows": 158,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Walter’s Coffee Roastery",
+    "rows": 30,
+    "acceptedRows": 30,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Top Roasters",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Whiff Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Tahmis Kahvesi",
+    "rows": 69,
+    "acceptedRows": 69,
+    "partial": false,
+    "deltaPct": 1,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kronotrop",
+    "rows": 3,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Tropika Coffee Roastery",
+    "rows": 22,
+    "acceptedRows": 22,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Williams Roastery",
+    "rows": 199,
+    "acceptedRows": 198,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Gönül Kahvesi",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 403 Forbidden | woocommerce: 403 Forbidden | ikas: 403 Forbidden | ticimax: Ticimax imzası bulunamadı | enjekte: 403 Forbidden"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Cup of Joy",
+    "rows": 71,
+    "acceptedRows": 71,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Benesso Coffee",
+    "rows": 218,
+    "acceptedRows": 217,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Homestead Coffee",
+    "rows": 169,
+    "acceptedRows": 165,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Mocaco Coffee",
+    "rows": 146,
+    "acceptedRows": 134,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Baristas Roastery",
+    "rows": 14,
+    "acceptedRows": 14,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Rumo Coffee",
+    "rows": 79,
+    "acceptedRows": 79,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Shazel",
+    "rows": 326,
+    "acceptedRows": 258,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Taft Coffee",
+    "rows": 261,
+    "acceptedRows": 116,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Selamlique İstanbul",
+    "rows": 246,
+    "acceptedRows": 230,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fam Coffee",
+    "rows": 20,
+    "acceptedRows": 20,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kilin Coffee",
+    "rows": 133,
+    "acceptedRows": 128,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Grano Coffee",
+    "rows": 46,
+    "acceptedRows": 43,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Federal Coffee",
+    "rows": 116,
+    "acceptedRows": 116,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Clean Cup Coffee",
+    "rows": 61,
+    "acceptedRows": 31,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "MOC Coffee Roastery",
+    "rows": 463,
+    "acceptedRows": 451,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahve Fabrikası",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 403 Forbidden"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Nitka Coffee",
+    "rows": 387,
+    "acceptedRows": 386,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Gourme Coffee",
+    "rows": 219,
+    "acceptedRows": 154,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "A4 Kahve",
+    "rows": 80,
+    "acceptedRows": 80,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "CoffeeNutz",
+    "rows": 318,
+    "acceptedRows": 260,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Calibre Coffee",
+    "rows": 78,
+    "acceptedRows": 77,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Hound Coffee",
+    "rows": 184,
+    "acceptedRows": 178,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Shady Coffee Roastery",
+    "rows": 48,
+    "acceptedRows": 45,
+    "partial": false,
+    "deltaPct": 14,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Tone Coffee Roastery Co.",
+    "rows": 403,
+    "acceptedRows": 386,
+    "partial": false,
+    "deltaPct": -6,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Rawtown Coffee Roastery",
+    "rows": 75,
+    "acceptedRows": 75,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kruen Roastery",
+    "rows": 78,
+    "acceptedRows": 78,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Daphne Coffee Co.",
+    "rows": 13,
+    "acceptedRows": 13,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kafein Kültür",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 500 Internal Server Error | woocommerce: 500 Internal Server Error | ikas: 500 Internal Server Error | ticimax: Ticimax imzası bulunamadı | enjekte: 500 Internal Server Error"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Wayta Coffee",
+    "rows": 455,
+    "acceptedRows": 455,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Trophy Coffee Roastery",
+    "rows": 151,
+    "acceptedRows": 129,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Zümrüt Karaca Coffee Roastery",
+    "rows": 28,
+    "acceptedRows": 28,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Con Tu Coffee Roastery",
+    "rows": 47,
+    "acceptedRows": 20,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Specific Coffee",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fil Coffee Roaster",
+    "rows": 52,
+    "acceptedRows": 52,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Buegros Coffee Roastery",
+    "rows": 265,
+    "acceptedRows": 265,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Récolte Coffee Roastery",
+    "rows": 27,
+    "acceptedRows": 27,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fabriek Coffee",
+    "rows": 43,
+    "acceptedRows": 1,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Ultra Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: fetch failed | woocommerce: fetch failed | ikas: fetch failed | ticimax: fetch failed | wix: fetch failed | enjekte: fetch failed"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Gordion Coffee Roastery",
+    "rows": 9,
+    "acceptedRows": 9,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Lot Coffee Roastery",
+    "rows": 236,
+    "acceptedRows": 217,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Vitus Coffee & Roastery",
+    "rows": 120,
+    "acceptedRows": 106,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Niji Coffee Co.",
+    "rows": 6,
+    "acceptedRows": 4,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "3 Cores Coffee & Roastery",
+    "rows": 12,
+    "acceptedRows": 12,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kungpow Coffee",
+    "rows": 11,
+    "acceptedRows": 11,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Caffé Di Toeé",
+    "rows": 14,
+    "acceptedRows": 14,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Logra Coffee Roastery",
+    "rows": 156,
+    "acceptedRows": 148,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Troika Roasting Co.",
+    "rows": 194,
+    "acceptedRows": 176,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Olwen Coffee Company",
+    "rows": 262,
+    "acceptedRows": 249,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "C.R.E.A.M. Coffee Roastery",
+    "rows": 23,
+    "acceptedRows": 23,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Strong Coffee Beans",
+    "rows": 41,
+    "acceptedRows": 36,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Terazi Coffee & Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Must Coffee & Roastery",
+    "rows": 15,
+    "acceptedRows": 15,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Flores Roastery",
+    "rows": 52,
+    "acceptedRows": 52,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "ARC CO",
+    "rows": 10,
+    "acceptedRows": 10,
+    "partial": true,
+    "deltaPct": -9,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffee Haus",
+    "rows": 316,
+    "acceptedRows": 313,
+    "partial": false,
+    "deltaPct": -5,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Atölye Kuban",
+    "rows": 271,
+    "acceptedRows": 257,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "The Flavour Coffee",
+    "rows": 175,
+    "acceptedRows": 167,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Anisah Coffee",
+    "rows": 204,
+    "acceptedRows": 171,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Bentz Coffee & Roastery",
+    "rows": 395,
+    "acceptedRows": 395,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Tenebrew",
+    "rows": 14,
+    "acceptedRows": 14,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fluxus Coffee Roastery",
+    "rows": 231,
+    "acceptedRows": 134,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "The Whirl Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": true,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 403 Forbidden | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Tetra N Roastery",
+    "rows": 55,
+    "acceptedRows": 40,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Ahanda Coffee Roastery",
+    "rows": 36,
+    "acceptedRows": 36,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "CAFT Coffee Roastery",
+    "rows": 63,
+    "acceptedRows": 41,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahve.com / Moliendo",
+    "rows": 138,
+    "acceptedRows": 101,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Castor Coffee Roaster",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Coffeebou",
+    "rows": 24,
+    "acceptedRows": 12,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "İmesta Coffee",
+    "rows": 87,
+    "acceptedRows": 57,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "HAD Coffee Roaster",
+    "rows": 10,
+    "acceptedRows": 10,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Savène Coffee Co.",
+    "rows": 73,
+    "acceptedRows": 41,
+    "partial": true,
+    "deltaPct": -1,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahverengi Roastery",
+    "rows": 45,
+    "acceptedRows": 44,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Pucl Coffee Roastery",
+    "rows": 342,
+    "acceptedRows": 341,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Rio Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "woocommerce: 500 Internal Server Error"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Sensei Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 404 Not Found | ikas: 404 Not Found | ticimax: 403 Forbidden"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Silo Kahve",
+    "rows": 15,
+    "acceptedRows": 15,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Unlimited Coffea",
+    "rows": 91,
+    "acceptedRows": 91,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Noir Pit Coffee / Everbean Roastery",
+    "rows": 193,
+    "acceptedRows": 171,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "V Coffee",
+    "rows": 81,
+    "acceptedRows": 80,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Vasla Coffee & Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: 404 Not Found | woocommerce: 410 Gone | ikas: 404 Not Found | ticimax: Ticimax imzası bulunamadı | enjekte: 404 Not Found"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Veranda Coffee Company",
+    "rows": 18,
+    "acceptedRows": 18,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Wemond Coffee",
+    "rows": 282,
+    "acceptedRows": 282,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Brew Gorillas Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | woocommerce: JSON yerine HTML döndü (muhtemelen bot koruması/yönlendirme) | ticimax: Ticimax imzası bulunamadı"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "WO Coffee Roastery",
+    "rows": 184,
+    "acceptedRows": 177,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Fahrenheit Coffee Roastery",
+    "rows": 10,
+    "acceptedRows": 10,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Sanal Baharat",
+    "rows": 150,
+    "acceptedRows": 149,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Manguu Coffee Roastery",
+    "rows": 277,
+    "acceptedRows": 269,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Beanofme Specialty Coffee Roasting",
+    "rows": 131,
+    "acceptedRows": 91,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Varona Coffee",
+    "rows": 76,
+    "acceptedRows": 73,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Looffy's Coffee",
+    "rows": 104,
+    "acceptedRows": 104,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Crow Coffee Roastery",
+    "rows": 11,
+    "acceptedRows": 11,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Petrus Coffee Roastery",
+    "rows": 22,
+    "acceptedRows": 20,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Doz Roastery",
+    "rows": 238,
+    "acceptedRows": 233,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Hermod Coffee",
+    "rows": 84,
+    "acceptedRows": 84,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Addis Ababa",
+    "rows": 5,
+    "acceptedRows": 5,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Dunno Coffee",
+    "rows": 200,
+    "acceptedRows": 156,
+    "partial": false,
+    "deltaPct": -1,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Caffe Fresco",
+    "rows": 25,
+    "acceptedRows": 25,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Caffe Vergnano",
+    "rows": 5,
+    "acceptedRows": 5,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Cool Beans",
+    "rows": 4,
+    "acceptedRows": 4,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Illy",
+    "rows": 3,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Julius Meinl",
+    "rows": 4,
+    "acceptedRows": 4,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Mandabatmaz",
+    "rows": 3,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Morn Coffee",
+    "rows": 6,
+    "acceptedRows": 6,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Segafredo Zanetti",
+    "rows": 2,
+    "acceptedRows": 2,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Toom",
+    "rows": 3,
+    "acceptedRows": 3,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Urban Grind",
+    "rows": 39,
+    "acceptedRows": 39,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Dr. Roaster",
+    "rows": 111,
+    "acceptedRows": 111,
+    "partial": false,
+    "deltaPct": 0,
+    "flagged": false,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Pacamara Coffee",
+    "rows": 9,
+    "acceptedRows": 9,
+    "partial": true,
+    "deltaPct": -36,
+    "flagged": true,
+    "error": null
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Kahveras Coffee Roastery",
+    "rows": 0,
+    "acceptedRows": 0,
+    "partial": false,
+    "deltaPct": null,
+    "flagged": true,
+    "error": "shopify: The operation was aborted due to timeout | woocommerce: The operation was aborted due to timeout | ikas: The operation was aborted due to timeout | ticimax: The operation was aborted due to timeout | wix: The operation was aborted due to timeout | enjekte: The operation was aborted due to timeout"
+  },
+  {
+    "runId": "run-2026-12-03T05-10-06-398Z",
+    "roasterSlug": "Grizzly Coffee Roasters",
+    "rows": 143,
+    "acceptedRows": 75,
+    "partial": true,
+    "deltaPct": 0,
+    "flagged": true,
+    "error": null
   }
 ]
