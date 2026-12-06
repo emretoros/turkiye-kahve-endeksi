@@ -8,6 +8,12 @@ const RATE_LIMITED_STOREFRONTS = [
   'hadcoffeeroaster.com', 'hadcoffee.net', 'crowcoffee.co', 'fahrenheitcoffeeroastery.com'
 ];
 const TRANSIENT_STATUS = new Set([408, 500, 502, 503, 504]);
+const TRANSIENT_NETWORK = new Set([
+  'ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT',
+  'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'
+]);
+const CERTIFICATE_ERROR = /^(?:CERT_|ERR_TLS_CERT_|UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN)/;
+const DEFAULT_TIMEOUT_MS = 15_000;
 const ONE_MINUTE = 60_000;
 
 export class StorefrontRequestError extends Error {
@@ -47,6 +53,7 @@ export function createStorefrontRequest({
 } = {}) {
   const pacedSet = new Set(pacedHosts);
   const hosts = new Map();
+  const certificateErrors = new Map();
 
   function hostState(url) {
     const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
@@ -56,14 +63,15 @@ export function createStorefrontRequest({
         paced, budgetMs: paced ? pacedHostBudgetMs : dynamicHostBudgetMs,
         deadline: null, lastStart: -Infinity,
         active: 0, idle: null, endIdle: null, cooldownUntil: 0,
-        consecutiveLimits: 0, stopped: null
+        consecutiveLimits: 0, networkFailures: 0, stopped: null
       });
     }
     return hosts.get(host);
   }
 
-  async function acquire(state) {
+  async function acquire(state, origin) {
     for (;;) {
+      if (certificateErrors.has(origin)) throw certificateErrors.get(origin);
       if (state.stopped) throw state.stopped;
       const instant = now();
       if (state.paced) {
@@ -110,22 +118,27 @@ export function createStorefrontRequest({
     }
   }
 
-  return async function request(url, { type = 'json', timeout = 15000, retry = false } = {}) {
+  return async function request(url, { type = 'json', timeout, retry = false } = {}) {
     const state = hostState(url);
+    const origin = new URL(url).origin;
     let transientRetried = false;
+    let attemptTimeout = timeout ?? DEFAULT_TIMEOUT_MS;
     let rateLimits = 0;
     for (;;) {
-      const startedAt = await acquire(state);
+      const startedAt = await acquire(state, origin);
       let transientDelay = null;
+      let signal;
       try {
-        const requestTimeout = state.deadline == null ? timeout : Math.min(timeout, state.deadline - startedAt);
+        const requestTimeout = state.deadline == null ? attemptTimeout : Math.min(attemptTimeout, state.deadline - startedAt);
+        signal = AbortSignal.timeout(Math.max(1, Math.floor(requestTimeout)));
         const response = await fetchImpl(url, {
           headers: { 'user-agent': USER_AGENT, accept: type === 'json' ? 'application/json' : 'text/html' },
           redirect: 'follow',
-          signal: AbortSignal.timeout(Math.max(1, Math.floor(requestTimeout)))
+          signal
         });
         if (response.ok) {
           const text = await response.text();
+          state.networkFailures = 0;
           if (!state.stopped && startedAt >= state.cooldownUntil) state.consecutiveLimits = 0;
           if (type !== 'json') return text;
           try {
@@ -156,6 +169,33 @@ export function createStorefrontRequest({
         }
         if (transientDelay == null) throw new StorefrontRequestError(response.status, statusMessage(response));
         transientRetried = true;
+      } catch (error) {
+        const code = error.cause?.code || error.code;
+        if (CERTIFICATE_ERROR.test(code)) {
+          // A different adapter cannot fix an untrusted HTTPS connection.
+          const failure = new StorefrontRequestError(null, `fetch failed: TLS sertifikası doğrulanamadı (${code})`, { terminal: true });
+          certificateErrors.set(origin, failure);
+          throw failure;
+        }
+        const timedOut = error.name === 'TimeoutError'
+          || (error.name === 'AbortError' && signal?.reason?.name === 'TimeoutError');
+        if (!timedOut && !TRANSIENT_NETWORK.has(code)) throw error;
+
+        // Pause the whole paced queue, including www aliases. A sustained
+        // outage must not spend the catalog budget retrying every single URL.
+        state.networkFailures += 1;
+        const delay = state.paced ? initialBackoffMs : 1000;
+        if (state.paced && state.networkFailures === 1) {
+          state.cooldownUntil = Math.max(state.cooldownUntil, now() + delay);
+        }
+        if (!retry || transientRetried || state.networkFailures > 1) {
+          const reason = timedOut ? 'TIMEOUT' : code;
+          throw new StorefrontRequestError(null, `fetch failed: ${reason} (${error.message})`);
+        }
+        transientRetried = true;
+        // Give a slow page one longer read without extending the host deadline.
+        if (timedOut && state.paced && timeout == null) attemptTimeout = 2 * DEFAULT_TIMEOUT_MS;
+        transientDelay = state.paced ? 0 : delay;
       } finally {
         state.active -= 1;
         if (state.active === 0) state.endIdle();

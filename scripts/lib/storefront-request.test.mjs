@@ -119,3 +119,100 @@ test('403 is returned without a retry even for an enumerated request', async () 
   assert.equal(requests, 1);
   assert.equal(clock.elapsed(), 0);
 });
+
+test('a timed-out product body pauses the host and gets one fresh read', async () => {
+  const clock = mockClock();
+  const starts = [];
+  const request = createStorefrontRequest({ ...clock, fetchImpl: async () => {
+    starts.push(clock.elapsed());
+    if (starts.length === 1) return { ...response(200), async text() {
+      await clock.sleep(15000);
+      throw new DOMException('slow body', 'TimeoutError');
+    } };
+    return response(200);
+  } });
+  const url = 'https://www.kahve.com/urun/coffee';
+  assert.deepEqual(await request(url, { retry: true }), { valid: true });
+  await request('https://kahve.com/next');
+  assert.deepEqual(starts, [0, 20000, 21500]);
+});
+
+test('a body AbortError retries only for an expired timer, within the remaining host budget', async t => {
+  const clock = mockClock();
+  const timeouts = [];
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    timeouts.push(ms);
+    return timeouts.length === 1
+      ? AbortSignal.abort(new DOMException('timer', 'TimeoutError'))
+      : new AbortController().signal;
+  });
+  const request = createStorefrontRequest({ ...clock, pacedHostBudgetMs: 45000, fetchImpl: async () => {
+    if (timeouts.length === 2) return response(200);
+    return { ...response(200), async text() {
+      await clock.sleep(15000);
+      throw new DOMException('aborted', 'AbortError');
+    } };
+  } });
+  const url = 'https://kahve.com/urun/a';
+  await request(url, { retry: true });
+  assert.deepEqual(timeouts, [15000, 25000]);
+  await assert.rejects(request(url, { retry: true }), { name: 'AbortError' });
+  assert.equal(timeouts.length, 3);
+});
+
+test('an invalid product certificate stops the affected origin without blocking valid sibling hosts', async () => {
+  const clock = mockClock();
+  const calls = [];
+  const request = createStorefrontRequest({ ...clock, fetchImpl: async url => {
+    calls.push(url);
+    if (url.includes('www.')) throw new TypeError('fetch failed', { cause: { code: 'CERT_HAS_EXPIRED' } });
+    return response(200);
+  } });
+  const base = 'https://www.sanalbaharat.com/urun/';
+  const failed = await Promise.allSettled(['a', 'b', 'c'].map(p => request(base + p, { retry: true })));
+  assert.ok(failed.every(({ reason }) => reason?.terminal && /CERT_HAS_EXPIRED/.test(reason.message)));
+  assert.deepEqual(await request('https://sanalbaharat.com/'), { valid: true });
+  assert.deepEqual(calls, [base + 'a', 'https://sanalbaharat.com/']);
+});
+
+test('a persistent outage gets one retry until a successful read resets the host', async () => {
+  const clock = mockClock();
+  const starts = [];
+  const request = createStorefrontRequest({ ...clock, fetchImpl: async () => {
+    starts.push(clock.elapsed());
+    if ([4, 6].includes(starts.length)) return response(200);
+    throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } });
+  } });
+  const get = path => request('https://www.ordinariuscoffee.com/urun/' + path, { retry: true });
+  await assert.rejects(get('a'), /ECONNRESET/);
+  await assert.rejects(get('b'), /ECONNRESET/);
+  assert.deepEqual(await get('c'), { valid: true });
+  assert.deepEqual(await get('d'), { valid: true });
+  assert.deepEqual(starts, [0, 5000, 6500, 8000, 9500, 14500]);
+});
+
+test('a timeout cannot extend the host budget or trigger a late retry', async () => {
+  const clock = mockClock();
+  let calls = 0;
+  const request = createStorefrontRequest({ ...clock, pacedHostBudgetMs: 18000, fetchImpl: async () => {
+    calls++;
+    await clock.sleep(15000);
+    throw new DOMException('slow response', 'TimeoutError');
+  } });
+  await assert.rejects(request('https://sanalbaharat.com/urun/a', { retry: true }),
+    err => err.terminal && err.status === null);
+  assert.equal(calls, 1);
+  assert.equal(clock.elapsed(), 15000);
+});
+
+test('an isolated network failure on a non-retryable probe is reported immediately', async () => {
+  const clock = mockClock();
+  let calls = 0;
+  const request = createStorefrontRequest({ ...clock, fetchImpl: async () => {
+    calls++;
+    throw new TypeError('fetch failed', { cause: { code: 'UND_ERR_SOCKET' } });
+  } });
+  await assert.rejects(request('https://merchant.example/'), /UND_ERR_SOCKET/);
+  assert.equal(calls, 1);
+  assert.equal(clock.elapsed(), 0);
+});
