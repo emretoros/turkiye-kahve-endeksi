@@ -124,6 +124,22 @@ test('a denied known storefront does not crawl sitemap URLs', async (t) => {
   assert.deepEqual(calls, ['/']);
 });
 
+test('an expired certificate ends HTML collection with an explicit error and no other probes', async t => {
+  const original = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(url);
+    throw new TypeError('fetch failed', { cause: { code: 'CERT_HAS_EXPIRED' } });
+  };
+  t.after(() => { globalThis.fetch = original; });
+  const site = 'https://expired-store.example';
+  const result = await collectSite(site, { preferredPlatform: 'html-meta' });
+  assert.deepEqual(calls, [site]);
+  assert.match(result.error, /CERT_HAS_EXPIRED/);
+  assert.equal(result.diagnostics.accessDenied, false);
+  assert.deepEqual(result.records, []);
+});
+
 test('an HTML cache budget omits old bodies without requesting their URLs again', async (t) => {
   const site = 'https://bounded-html.example';
   const calls = stubStore(t, site, {

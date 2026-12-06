@@ -119,7 +119,7 @@ async function discoverCatalogUrls(origin, {
   const discovered = [];
   for (const sitemapPath of ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml']) {
     try {
-      const xml = await loadHtml(`${origin}${sitemapPath}`);
+      const xml = await loadHtml(`${origin}${sitemapPath}`, { retry: true });
       const locs = sitemapLocs(xml).filter(url => hostOf(url) === hostOf(origin));
       if (!/<sitemapindex/i.test(xml)) {
         discovered.push(...locs);
@@ -1157,7 +1157,7 @@ export async function collectSite(origin, {
       if (platform === known && htmlAlternate) {
         // When the known catalog itself is inaccessible, sitemap URLs must
         // not become a way around that storefront refusal.
-        await pages.loadHtml(origin).catch((error) => {
+        await pages.loadHtml(origin, { retry: true }).catch((error) => {
           if (deniesAccess(error) || deferRequests(error)) throw error;
         });
       }
