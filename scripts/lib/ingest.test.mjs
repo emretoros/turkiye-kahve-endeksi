@@ -7,6 +7,7 @@ import { ingestOffers } from './ingest.mjs';
 import { openStore } from './store.mjs';
 import { countedPackage } from './package-count.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
+import { legacyNetGrams, sameNetWeight } from './net-weight.mjs';
 
 const offer = { platform: 'shopify', host: 'coffee.example', platformProductId: '1', platformVariantId: '2',
   productName: 'Filtre kahve', url: 'https://coffee.example/p/1', price: 500, grams: 250, inStock: true, currency: 'TRY' };
@@ -23,6 +24,76 @@ function setup(t) {
   }
   return { dir, collect };
 }
+
+const petraOffer = {
+  ...offer, host: 'petracoffee.com', platformProductId: '9092128735372', platformVariantId: '47119914500236',
+  url: 'https://petracoffee.com/products/3lu-kenya-tadim-paketi?variant=47119914500236',
+  productName: "3'lü Kenya Tadım Paketi", variantTitle: 'Çekirdek Kahve', price: 880, grams: 300
+};
+
+test('kargo ölçümü düzeltilirken seri sürer, gerçek 300 g paket gelince yeni seri açılır', t => {
+  const { dir, collect } = setup(t);
+  const first = collect('2026-12-12', [{ ...petraOffer, gramsVerified: false }]);
+  const history = () => readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8');
+  const original = history();
+  const net = { ...petraOffer, grams: 180, gramsVerified: true };
+  const corrected = collect('2026-12-13', [net]);
+  assert.equal(corrected.changed, 0);
+  assert.equal(corrected.variant.id, first.variant.id);
+  assert.equal(corrected.variant.grams, 180);
+  assert.equal(corrected.variant.priceHistorySince, undefined);
+  const previous = corrected.variant.previousDailyPrice;
+  assert.equal(sameNetWeight(corrected.variant, previous, previous.date), true);
+  assert.equal(sameNetWeight(corrected.variant, previous, '2026-12-14'), false);
+  assert.equal(collect('2026-12-13', [net]).changed, 0);
+  const conflict = collect('2026-12-14', [{ ...net, grams: null, price: 1000, bundleConflict: true }]);
+  assert.equal(conflict.quarantined, 1);
+  assert.deepEqual(conflict.variant, corrected.variant);
+  assert.equal(history(), original);
+  const changed = collect('2026-12-15', [{ ...petraOffer, gramsVerified: true }]);
+  assert.equal(changed.changed, 1);
+  assert.equal(changed.variant.priceHistorySince, '2026-12-15');
+  assert.equal(changed.variant.weightCorrection, null);
+  assert.equal(JSON.parse(history().trim().split('\n').at(-1)).grams, 300);
+  const reopened = openStore(dir);
+  assert.equal(reopened.storedSaleGrams(reopened.variants[0]), 300);
+});
+
+test('yeni ve açıkça doğrulanmış 300 g paket ile bilinmeyen Petra seçeneği eski ölçüm sayılmaz', t => {
+  const { dir, collect } = setup(t);
+  collect('2026-12-13', [{ ...petraOffer, gramsVerified: true }]);
+  const store = openStore(dir);
+  assert.equal(store.storedSaleGrams(store.variants[0]), 300);
+  const { weightCorrection, ...legacy } = store.variants[0];
+  const product = store.products[0];
+  assert.equal(legacyNetGrams(product, legacy), 180);
+  assert.equal(legacyNetGrams(product, { ...legacy, label: 'Başka seçenek' }), null);
+  assert.equal(legacyNetGrams(product, { ...legacy, platformVariantId: '9999',
+    url: petraOffer.url.replace('47119914500236', '9999') }), null);
+});
+
+test('Kaave kapsüllerinin düzeltilmesi fiyat kontrolünü ve önceki tarihçe sınırını korur', t => {
+  const { dir, collect } = setup(t);
+  const old = {
+    platform: 'jsonld', host: 'kaave.com.tr', platformProductId: '36000011', platformVariantId: null,
+    url: 'https://kaave.com.tr/crema-gusto-kapsul-kahve', productName: 'KV-KAPSÜL CREMA GUSTO 5,5g x 10',
+    price: 209, grams: 60, currency: 'TRY', inStock: true
+  };
+  const { variant } = collect('2026-12-12', [old]);
+  variant.priceHistorySince = '2026-11-30';
+  writeFileSync(path.join(dir, 'variants.json'), JSON.stringify([variant]));
+  const net = { ...old, grams: 55, gramsVerified: true };
+  const corrected = collect('2026-12-13', [net]);
+  assert.equal(corrected.changed, 0);
+  assert.equal(corrected.variant.priceHistorySince, '2026-11-30');
+  assert.equal(sameNetWeight(corrected.variant, { grams: 60 }, '2026-12-12'), true);
+  assert.equal(sameNetWeight(corrected.variant, { grams: 300 }, '2026-12-12'), false);
+  const changed = collect('2026-12-14', [{ ...net, productName: 'KV-KAPSÜL CREMA GUSTO 6 g x 10', grams: 60 }]);
+  assert.equal(changed.variant.priceHistorySince, '2026-12-14');
+  assert.equal(changed.changed, 1);
+  const store = openStore(dir);
+  assert.equal(store.storedSaleGrams(store.variants[0]), 60);
+});
 
 test('conflicting and quarantined offers keep the previous verified price, dates and history', t => {
   const { collect, dir } = setup(t);

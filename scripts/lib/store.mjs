@@ -20,7 +20,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { variantKey, productKey } from './identity.mjs';
-import { legacyPackCounts, saleGrams } from './package-count.mjs';
+import { storedWeights } from './package-count.mjs';
+import { legacyNetGrams } from './net-weight.mjs';
 
 export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date() } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
@@ -43,8 +44,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
   const roasterBySlug = new Map(roasters.map((r) => [r.slug, r]));
   const productByKey = new Map(products.map((p) => [p.identityKey, p]));
   const variantByKey = new Map(variants.map((v) => [v.identityKey, v]));
-  const legacyCounts = legacyPackCounts(products, variants);
-  const storedSaleGrams = (variant) => saleGrams(variant, legacyCounts);
+  const { corrections, storedSaleGrams } = storedWeights(products, variants);
   const reweighed = new WeakSet();
 
   let nextRoasterId = 1 + Math.max(0, ...roasters.map((r) => r.id));
@@ -132,13 +132,22 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
           ...(variant.packCount ? { packCount: variant.packCount } : {})
         };
       }
+      const previousSeen = variant.lastSeen;
       variant.lastSeen = today();
       variant.isActive = true;
       // A fresh, explicit package measurement can correct a legacy weight.
       if (record.gramsVerified || (variant.grams == null && record.grams > 0)) {
         // Never attach a retained price for an old package to a newly observed size.
-        const changedSize = variant.grams !== unitGrams || storedSaleGrams(variant) !== record.grams;
+        const net = corrections.get(variant.id);
+        const changedSize = (net ?? variant.grams) !== unitGrams || storedSaleGrams(variant) !== record.grams;
+        // İlk doğrulamada geçmişle bağı koru. Sonraki gerçek boy değişiminde
+        // bu bağı kapat ve eski düzeltmenin yeniden uygulanmasını engelle.
+        if (net) {
+          variant.weightCorrection = { from: variant.grams, to: net, through: previousSeen };
+          corrections.delete(variant.id);
+        }
         if (changedSize) {
+          if (variant.weightCorrection) variant.weightCorrection = null;
           variant.priceHistorySince = runDate;
           reweighed.add(variant);
         }
@@ -159,6 +168,9 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
     }
     // null: seçenek incelendi, adet olduğu doğrulanmadı. Alan yoksa eski kayıt.
     if (Object.hasOwn(record, 'packCount')) variant.packCount = record.packCount;
+    // Yeni doğrulanmış bir 3 × 100 g seti de eski kargo ölçümüyle aynı
+    // sayıyı taşıyabilir. Sonraki açılışta eski kayıttan ayırt edilsin.
+    if (record.gramsVerified && legacyNetGrams(product, variant)) variant.weightCorrection = null;
     return variant;
   }
 
