@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { variantKey, productKey } from './identity.mjs';
+import { legacyPackCounts, saleGrams } from './package-count.mjs';
 
 export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date() } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
@@ -42,6 +43,8 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
   const roasterBySlug = new Map(roasters.map((r) => [r.slug, r]));
   const productByKey = new Map(products.map((p) => [p.identityKey, p]));
   const variantByKey = new Map(variants.map((v) => [v.identityKey, v]));
+  const legacyCounts = legacyPackCounts(products, variants);
+  const storedSaleGrams = (variant) => saleGrams(variant, legacyCounts);
   const reweighed = new WeakSet();
 
   let nextRoasterId = 1 + Math.max(0, ...roasters.map((r) => r.id));
@@ -99,12 +102,15 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
 
   function upsertVariant(product, record) {
     const { key } = variantKey({ ...record, host: record.host });
+    // Fiyat geçmişinde gramaj tek pakete aittir. Adedi ayrı saklayarak
+    // aynı varyantın eski gözlemlerini yeniden yazmadan karşılaştır.
+    const unitGrams = record.unitGrams ?? record.grams ?? null;
     let variant = variantByKey.get(key);
     if (!variant) {
       variant = {
         id: nextVariantId++, productId: product.id, identityKey: key,
         platformVariantId: record.platformVariantId || null, url: record.url || null,
-        grams: record.grams ?? null,
+        grams: unitGrams,
         optionSignature: record.optionSignature || '', label: record.variantTitle || '',
         firstSeen: today(), lastSeen: today(), isActive: true,
         lastPrice: null, lastListPrice: null, lastInStock: null,
@@ -121,23 +127,28 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
         variant.lastStockVerifiedAt = typeof variant.lastInStock === 'boolean' ? variant.lastSeen : null;
       }
       if (variant.lastPriceVerifiedAt && variant.lastPriceVerifiedAt < runDate && record.price > 0) {
-        variant.previousDailyPrice = { date: variant.lastPriceVerifiedAt, price: variant.lastPrice, grams: variant.grams };
+        variant.previousDailyPrice = {
+          date: variant.lastPriceVerifiedAt, price: variant.lastPrice, grams: variant.grams,
+          ...(variant.packCount ? { packCount: variant.packCount } : {})
+        };
       }
       variant.lastSeen = today();
       variant.isActive = true;
       // A fresh, explicit package measurement can correct a legacy weight.
       if (record.gramsVerified || (variant.grams == null && record.grams > 0)) {
         // Never attach a retained price for an old package to a newly observed size.
-        if (variant.grams !== record.grams) {
+        const changedSize = variant.grams !== unitGrams || storedSaleGrams(variant) !== record.grams;
+        if (changedSize) {
           variant.priceHistorySince = runDate;
           reweighed.add(variant);
         }
-        if (variant.grams !== record.grams && !(record.price > 0)) {
+        if (changedSize && !(record.price > 0)) {
           variant.lastPrice = null;
           variant.lastPriceVerifiedAt = null;
           variant.lastListPrice = null;
         }
-        variant.grams = record.grams ?? null;
+        variant.grams = unitGrams;
+        if (variant.packCount && !Object.hasOwn(record, 'packCount')) variant.packCount = null;
       }
       // Platformlar varyantı seçili açan bağlantılar döndürebilir (ör. ikas
       // `?vid=...`, Shopify `?variant=...`). Ürün ana sayfasına düşüp yanlış
@@ -146,6 +157,8 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
       if (record.optionSignature) variant.optionSignature = record.optionSignature;
       if (record.variantTitle) variant.label = record.variantTitle;
     }
+    // null: seçenek incelendi, adet olduğu doğrulanmadı. Alan yoksa eski kayıt.
+    if (Object.hasOwn(record, 'packCount')) variant.packCount = record.packCount;
     return variant;
   }
 
@@ -161,7 +174,8 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
       observationLines.push(JSON.stringify({
         variantId: variant.id, runId, observedAt: today(),
         price: priced ? record.price : null, listPrice: priced ? record.listPrice ?? null : null,
-        inStock: stocked ? record.inStock : null, sourceMethod, grams: variant.grams, quarantined: false
+        inStock: stocked ? record.inStock : null, sourceMethod, grams: variant.grams,
+        ...(variant.packCount ? { packCount: variant.packCount } : {}), quarantined: false
       }));
     }
     if (priced) {
@@ -207,7 +221,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
 
   return {
     roasters, products, variants, scrapeRuns, roasterHealth,
-    upsertRoaster, upsertProduct, upsertVariant, existingVariant, retireSupersededOffers, recordObservation, save,
+    upsertRoaster, upsertProduct, upsertVariant, existingVariant, storedSaleGrams, retireSupersededOffers, recordObservation, save,
     stats: () => ({ roasters: roasters.length, products: products.length, variants: variants.length })
   };
 }

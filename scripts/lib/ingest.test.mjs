@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ingestOffers } from './ingest.mjs';
 import { openStore } from './store.mjs';
+import { countedPackage } from './package-count.mjs';
 
 const offer = { platform: 'shopify', host: 'coffee.example', platformProductId: '1', platformVariantId: '2',
   productName: 'Filtre kahve', url: 'https://coffee.example/p/1', price: 500, grams: 250, inStock: true, currency: 'TRY' };
@@ -78,4 +79,38 @@ test('a corrected package starts a new durable history at the unchanged package 
   assert.deepEqual(history.map(x => [x.observedAt, x.grams, x.price]), [
     ['2026-11-28', 250, 500], ['2026-11-29', 400, 500]
   ]);
+});
+
+test('aynı adet seçeneğinin neti düzeltildiğinde geçmiş korunur, adet değişirse yeni seri başlar', t => {
+  const { collect, dir } = setup(t);
+  const pack = {
+    ...offer, host: 'shazel.com.tr', url: 'https://shazel.com.tr/products/kahve?variant=2',
+    productName: 'Shazel Filtre Kahve 500 gr.', variantTitle: '3', grams: 500, price: 1549, gramsVerified: true
+  };
+  const single = { ...pack, platformVariantId: '1', variantTitle: '1', price: 597.55 };
+  const selected = (label) => ({
+    ...pack, variantTitle: label, ...countedPackage({
+      ...pack, name: pack.productName, label, hasSingle: true, options: [{ name: 'Adet' }]
+    })
+  });
+  const first = collect('2026-12-12', [pack, single]);
+  const history = () => readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8');
+  const original = history();
+  const corrected = collect('2026-12-13', [selected('3')]);
+  assert.equal(corrected.variant.id, first.variant.id);
+  assert.equal(corrected.variant.priceHistorySince, undefined);
+  assert.equal(corrected.variant.previousDailyPrice.price, 1549);
+  assert.equal(corrected.changed, 0);
+  assert.equal(history(), original);
+  const reopened = openStore(dir);
+  assert.equal(reopened.storedSaleGrams(reopened.variants[0]), 1500);
+  const changed = collect('2026-12-14', [selected('6')]);
+  assert.equal(changed.variant.priceHistorySince, '2026-12-14');
+  assert.equal(changed.variant.previousDailyPrice.packCount, 3);
+  assert.equal(changed.changed, 1);
+  assert.ok(history().startsWith(original));
+  assert.equal(JSON.parse(history().trim().split('\n').at(-1)).packCount, 6);
+  assert.equal(collect('2026-12-14', [selected('6')]).changed, 0);
+  const noPrice = collect('2026-12-15', [{ ...selected('3'), price: null }]);
+  assert.equal(noPrice.variant.lastPrice, null);
 });
