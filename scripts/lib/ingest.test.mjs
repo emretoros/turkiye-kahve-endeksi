@@ -6,6 +6,7 @@ import path from 'node:path';
 import { ingestOffers } from './ingest.mjs';
 import { openStore } from './store.mjs';
 import { countedPackage } from './package-count.mjs';
+import { bundleWeight } from './bundle-weight.mjs';
 
 const offer = { platform: 'shopify', host: 'coffee.example', platformProductId: '1', platformVariantId: '2',
   productName: 'Filtre kahve', url: 'https://coffee.example/p/1', price: 500, grams: 250, inStock: true, currency: 'TRY' };
@@ -79,6 +80,38 @@ test('a corrected package starts a new durable history at the unchanged package 
   assert.deepEqual(history.map(x => [x.observedAt, x.grams, x.price]), [
     ['2026-11-28', 250, 500], ['2026-11-29', 400, 500]
   ]);
+});
+
+test('URL anahtarlı sette eski fiyat serisi sürer ve çelişkili içerik son kaydı değiştirmez', t => {
+  const { collect, dir } = setup(t);
+  const urlPath = '/product-page/tani%c5%9fma-seti-special-blend';
+  const old = {
+    platform: 'jsonld', host: 'caftcoffee.com', urlPath, url: 'https://www.caftcoffee.com' + urlPath,
+    productName: 'TANIŞMA SETİ SPECIAL BLEND', variantTitle: '', grams: 200, gramsVerified: true,
+    price: 855, currency: 'TRY', inStock: true
+  };
+  const first = collect('2026-12-12', [old]);
+  const history = () => readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8');
+  const original = history();
+  const descriptionText = 'PAKET İÇERİĞİ: 1 ADET 200 GR ESPRESSO BLEND (ÇEKİRDEK), 1 ADET 200 GR BREAKFAST BLEND NO 2 (ÇEKİRDEK), 1 ADET 200 GR TÜRK KAHVESİ (TÜRK KAHVESİNE GÖRE ÖĞÜTÜLMÜŞ)';
+  const current = { ...old, ...bundleWeight({ ...old, descriptionText }) };
+  const verified = collect('2026-12-13', [current]);
+  assert.equal(verified.changed, 0);
+  assert.equal(verified.variant.id, first.variant.id);
+  assert.equal(verified.variant.grams, 200);
+  assert.equal(verified.variant.packCount, 3);
+  assert.equal(verified.variant.priceHistorySince, undefined);
+  assert.equal(verified.variant.previousDailyPrice.price, 855);
+  assert.equal(collect('2026-12-13', [current]).changed, 0);
+  const incomplete = { ...old, price: 950, ...bundleWeight({ ...old, descriptionText: '1 adet 200 gr' }) };
+  const rejected = collect('2026-12-14', [incomplete]);
+  assert.equal(rejected.quarantined, 1);
+  assert.ok(rejected.issues[0].flags.some(f => f.rule === 'CONFLICTING_BUNDLE'));
+  assert.deepEqual(rejected.variant, verified.variant);
+  assert.equal(history(), original);
+  const store = openStore(dir);
+  assert.equal(store.variants.length, 1);
+  assert.equal(store.storedSaleGrams(store.variants[0]), 600);
 });
 
 test('aynı adet seçeneğinin neti düzeltildiğinde geçmiş korunur, adet değişirse yeni seri başlar', t => {

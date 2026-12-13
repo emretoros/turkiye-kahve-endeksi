@@ -28,6 +28,7 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     const values = new Set(offers.map(({ record: r }) =>
       JSON.stringify([r.price, r.listPrice, r.grams, r.packCount, r.inStock, r.currency])));
     for (const { record, flags } of offers) {
+      if (record.bundleConflict) flags.push({ rule: 'CONFLICTING_BUNDLE', severity: 'quarantine' });
       if (values.size > 1) flags.push({ rule: 'CONFLICTING_OFFERS', severity: 'quarantine' });
       if (record.currency && !/^(TRY|TL)$/i.test(record.currency)) {
         flags.push({ rule: 'NON_TRY_PRICE', severity: 'quarantine' });

@@ -38,7 +38,8 @@ export function variantKey(record) {
   }
   const path = record.urlPath || pathOf(record.url);
   if (path) {
-    const suffix = [record.grams ?? '', record.optionSignature ?? '',
+    // Setin satış gramajı değişse de geçmişte tek paketle kurulan anahtar sabit kalır.
+    const suffix = [record.unitGrams ?? record.grams ?? '', record.optionSignature ?? '',
       ...(record.offerIdentity ? [record.offerIdentity] : [])].join('/');
     return { key: `p2:${host}${path}#${suffix}`, tier: 2 };
   }
