@@ -1,5 +1,35 @@
 import { hostOf, normalize, packageWeight, pathOf } from './identity.mjs';
 
+// Kenya kampanyasında iki seçenek yalnızca ek fındık ezmesidir.
+// Ana paketlerin veya fındık tadım notu olan kahvelerin fiyatını etkileme.
+const coffeeNutzAddons = new Map([
+  ['p1:shopify:coffeenutz.net:8111843901744:44390238912816', '%20 sekerli'],
+  ['p1:shopify:coffeenutz.net:8111843901744:44390258606384', 'sekersiz']
+]);
+
+function addonLabel(label, kind) {
+  const choice = normalize(label).replace(/^\d{2}\.\d{2}\.\d{2,4} gonderimi\s*\/\s*/, '');
+  return choice.replace(/^\+\s*300\s*g\s+/, '+300g ') === '+300g min-nut findik ezmesi ' + kind;
+}
+
+export function isStoredCoffeeNutzAddon(variant) {
+  const kind = coffeeNutzAddons.get(variant.identityKey);
+  return !!kind && variant.grams === 300 && !variant.packCount && addonLabel(variant.label, kind);
+}
+
+// Kimlik yeniden kullanılmış veya yanıt kendi içinde çelişkili olabilir.
+// Eski ölçümün üzerine yazmadan önce tüm seçenekleri birlikte denetle.
+export function coffeeNutzAddonStatus(key, old, offers) {
+  const kind = coffeeNutzAddons.get(key);
+  if (!kind) return null;
+  if (old && !isStoredCoffeeNutzAddon(old)) return 'conflict';
+  const confirmed = offers.every(({ record: r }) =>
+    hostOf(r.url) === 'coffeenutz.net' && new URL(r.url).searchParams.get('variant') === r.platformVariantId
+    && r.gramsVerified && r.grams === 300 && (r.unitGrams ?? r.grams) === 300 && !r.packCount
+    && addonLabel(r.variantTitle, kind));
+  return confirmed ? 'confirmed' : 'conflict';
+}
+
 // 13 Aralık 2026 incelemesindeki eski ölçümler. Satıcı kimliği tek başına
 // bir engel değildir. Yeniden doğrulanan bir teklif bu ölçümle eşleşmez.
 const recolte = new Map([
@@ -44,6 +74,8 @@ function tropicPackage(id, url, label) {
 }
 
 export function isHistoricalOffer(product, variant, variants) {
+  // Önceden kabul edilmiş veri, ancak toplamada teyit geldikten sonra ayrılır.
+  if (variant.excludedAsAddon && coffeeNutzAddons.has(variant.identityKey)) return true;
   if (variant.packCount || variant.weightCorrection || variant.lastPriceVerifiedAt > variant.lastSeen) return false;
   if (product.platform === 'jsonld') return duplicateTastingSet(product, variant, variants);
   return product.platform === 'woocommerce' && product.platformProductId === '16631' && product.identityKey === tropicKey

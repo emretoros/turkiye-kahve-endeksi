@@ -209,6 +209,11 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
     return variantByKey.get(variantKey(record).key);
   }
 
+  function archiveAddon(variant) {
+    variant.excludedAsAddon = true;
+    historyOnly.set(variant.id, variant);
+  }
+
   function retireSupersededOffers(roaster, diagnostics, seenIds) {
     const paths = new Set(diagnostics?.supersededJsonLdPaths);
     const keys = new Set(diagnostics?.supersededJsonLdProductIds);
@@ -234,7 +239,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
 
   return {
     roasters, products, variants, scrapeRuns, roasterHealth,
-    isHistoryOnly: variant => historyOnly.has(variant.id),
+    archiveAddon, isHistoryOnly: variant => historyOnly.has(variant.id),
     upsertRoaster, upsertProduct, upsertVariant, existingVariant, storedSaleGrams, retireSupersededOffers, recordObservation, save,
     stats: () => ({ roasters: roasters.length, products: products.length, variants: variants.length })
   };

@@ -1,6 +1,6 @@
 import { variantKey } from './identity.mjs';
 import { applyPriceRules } from './price-rules.mjs';
-import { historicalOfferConflict } from './historical-offers.mjs';
+import { coffeeNutzAddonStatus, historicalOfferConflict } from './historical-offers.mjs';
 
 // Audit all offers against the state at the start of this source's collection.
 // A second offer in the same response must never become the first one's history.
@@ -26,10 +26,12 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
   for (const [key, offers] of groups) {
     const old = store.existingVariant(offers[0].record);
     if (old) seen.add(old.id);
+    const addon = coffeeNutzAddonStatus(key, old, offers);
     const values = new Set(offers.map(({ record: r }) =>
       JSON.stringify([r.price, r.listPrice, r.grams, r.packCount, r.inStock, r.currency])));
     for (const { record, flags } of offers) {
-      if (record.bundleConflict || (old && historicalOfferConflict(old, record, store.isHistoryOnly(old)))) {
+      if (addon === 'conflict') flags.push({ rule: 'CONFLICTING_ADDON', severity: 'quarantine' });
+      if (record.bundleConflict || (!addon && old && historicalOfferConflict(old, record, store.isHistoryOnly(old)))) {
         flags.push({ rule: 'CONFLICTING_BUNDLE', severity: 'quarantine' });
       }
       if (values.size > 1) flags.push({ rule: 'CONFLICTING_OFFERS', severity: 'quarantine' });
@@ -48,6 +50,11 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     }
     const { record } = offers[0];
     if (!(record.price > 0) && typeof record.inStock !== 'boolean') continue;
+    if (addon === 'confirmed') {
+      // Yeni kahve gözlemi üretme, önceki doğrulama günlerini kaybetme.
+      if (old) store.archiveAddon(old);
+      continue;
+    }
     const product = store.upsertProduct(roaster, record);
     const variant = store.upsertVariant(product, record);
     seen.add(variant.id);

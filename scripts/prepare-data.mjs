@@ -23,6 +23,8 @@ import path from 'node:path';
 import { isRateLimit } from './lib/source-status.mjs';
 import { storedWeights } from './lib/package-count.mjs';
 import { sameNetWeight } from './lib/net-weight.mjs';
+import { roundedPricePerKg } from './lib/price-per-kg.mjs';
+import { isStoredCoffeeNutzAddon } from './lib/historical-offers.mjs';
 import {
   catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey,
   guessOrigin, guessProductType, isWeightOnlyLabel
@@ -82,9 +84,12 @@ const latestRun = scrapeRuns.at(-1);
 const runDate = publishedCheckpoint?.date
   || (isDay(latestRun?.runDate) ? latestRun.runDate : dayFormat.format(new Date(latestRun?.finishedAt || Date.now())));
 const publishedRunId = publishedCheckpoint?.runId || latestRun?.runId || null;
-const previousDay = new Date(`${runDate}T00:00:00Z`);
-previousDay.setUTCDate(previousDay.getUTCDate() - 1);
-const previousDate = previousDay.toISOString().slice(0, 10);
+function dayBefore(date) {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 1);
+  return day.toISOString().slice(0, 10);
+}
+const previousDate = dayBefore(runDate);
 
 // Bir varyant en son koşudan çok önce görüldüyse (site değişmiş/ürün
 // kaldırılmış olabilir) listede eski fiyatla "canlıymış gibi" görünmesin.
@@ -135,6 +140,15 @@ function priceVerificationDate(variant) {
   const date = verificationDate(variant, 'lastPriceVerifiedAt', positivePrice(variant.lastPrice));
   return date && (!variant.priceHistorySince || date >= variant.priceHistorySince)
     && !trustedPriceHistory(variant).conflictedDays.has(date) ? date : null;
+}
+
+function trustedPreviousPrice(variant, date) {
+  const baseline = variant.previousDailyPrice;
+  return baseline?.date === date
+    && (!variant.priceHistorySince || date >= variant.priceHistorySince)
+    && !trustedPriceHistory(variant).conflictedDays.has(date)
+    && (baseline.packCount == null || baseline.packCount === variant.packCount)
+    && positivePrice(baseline.price) && sameNetWeight(variant, baseline, date) ? baseline.price : null;
 }
 
 function stockVerificationDate(variant) {
@@ -300,7 +314,8 @@ for (const roaster of roasters) {
       const choiceKey = coffeeVariantChoiceKey(variant.label);
       const label = choiceKey && variant.label && !isWeightOnlyLabel(variant.label)
         ? `${product.name} — ${variant.label}` : product.name;
-      const history = trustedPriceHistory(variant);
+      // Güncel fiyatı olmayan satırların da geçmişini hazırla.
+      trustedPriceHistory(variant);
       const priceVerifiedAt = priceVerificationDate(variant);
       const stockVerifiedAt = stockVerificationDate(variant);
       const price = isRecent(priceVerifiedAt) ? variant.lastPrice : null;
@@ -308,17 +323,12 @@ for (const roaster of roasters) {
       const stockStale = stockVerifiedAt !== null && (!sourceAvailable || stockVerifiedAt !== runDate);
       const stock = stockVerifiedAt && !stockStale
         ? variant.lastInStock === true ? 'Stokta' : 'Tükendi' : 'Belirsiz';
-      const baseline = variant.previousDailyPrice;
-      const previousPrice = price !== null && !priceStale && baseline?.date === previousDate
-        && (!variant.priceHistorySince || previousDate >= variant.priceHistorySince)
-        && !history.conflictedDays.has(previousDate)
-        && (baseline.packCount == null || baseline.packCount === variant.packCount)
-        && positivePrice(baseline.price) && sameNetWeight(variant, baseline, baseline.date) ? baseline.price : null;
+      const previousPrice = price !== null && !priceStale ? trustedPreviousPrice(variant, previousDate) : null;
 
       rows.push({
         business: roaster.name, city: roaster.city || null, businessStatus: roaster.status,
         product: label, origin, grams, price, previousPrice,
-        pricePerKg: grams && price ? Math.round((price / grams) * 100000) / 100 : null,
+        pricePerKg: roundedPricePerKg(price, grams),
         stock, priceVerifiedAt, stockVerifiedAt, priceStale, stockStale,
         productType, variantId: variant.id, url,
         sourceMethod: SOURCE_LABEL[product.platform] || product.platform || 'Bilinmiyor',
@@ -389,9 +399,18 @@ await fs.writeFile(path.join(publicData, 'metadata.json'), JSON.stringify(metada
 // Yayımdan ayrılan eski ölçümlerin doğrulanmış tarihçesi kendi kimliğinde
 // kalır. Son doğrulama günü her zaman ayrı bir fiyat gözlemi üretmez.
 const priceHistory = {};
-for (const variant of historyOnly.values()) {
+for (const variant of variants) {
+  // Kısmi yanıtta tek seçenek doğrulanabilir. Her iki seçeneğin geçmişi
+  // saklanır, yalnız teyit edilen seçenek görünümden ayrılır.
+  const addon = isStoredCoffeeNutzAddon(variant);
+  if (!addon && !historyOnly.has(variant.id)) continue;
   const prices = trustedPriceHistory(variant).prices;
   const date = priceVerificationDate(variant);
+  if (addon && date) {
+    const priorDate = dayBefore(date);
+    const priorPrice = trustedPreviousPrice(variant, priorDate);
+    if (priorPrice !== null) prices.set(priorDate, priorPrice);
+  }
   if (date) prices.set(date, variant.lastPrice);
   if (prices.size) priceHistory[variant.id] = [...prices].sort(([a], [b]) => a.localeCompare(b));
 }
