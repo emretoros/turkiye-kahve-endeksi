@@ -1,5 +1,6 @@
 import { hostOf, normalize, packageWeight } from './identity.mjs';
 import { GRAMS_MAX } from './price-rules.mjs';
+import { bundleWeight } from './bundle-weight.mjs';
 
 // Bu iki mağaza fiyatı adet seçeneğinin tamamı için, gramajı ürün
 // başlığında tek paket için veriyor. Diğer mağazalarda çıplak sayı
@@ -54,13 +55,16 @@ export function legacyPackCounts(products, variants) {
   for (const v of variants) {
     if (Object.hasOwn(v, 'packCount') || !v.isActive || !v.grams) continue;
     const product = byId.get(v.productId);
-    if (!['shopify', 'woocommerce'].includes(product?.platform)) continue;
+    if (!['shopify', 'woocommerce', 'jsonld'].includes(product?.platform)) continue;
     const host = hostOf(v.url);
-    if (host !== 'shazel.com.tr' && host !== 'coffeemamma.com.tr') continue;
     const pack = countedPackage({
       host, platform: product.platform, name: product.name,
       label: v.label, grams: v.grams, hasSingle: singles.get(v.productId) === v.grams, legacy: true
-    });
+    }) ?? bundleWeight({
+      host, platform: product.platform, platformProductId: product.platformProductId,
+      productName: product.name, urlPath: product.urlPath,
+      variantTitle: v.label, platformVariantId: v.platformVariantId, grams: v.grams
+    }, { legacy: true });
     if (pack?.packCount) counts.set(v.id, pack.packCount);
   }
   return counts;

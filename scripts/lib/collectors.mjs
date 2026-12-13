@@ -14,6 +14,12 @@ import { extractJsonLdNodes, productNodesFrom, productLocaleAlternates, offersOf
 import { collectKahhveBrand } from './kahhve.mjs';
 import { storefrontRequest as request } from './storefront-request.mjs';
 import { countedPackage } from './package-count.mjs';
+import { bundleWeight } from './bundle-weight.mjs';
+
+function withBundleWeight(record) {
+  const bundle = bundleWeight(record);
+  return bundle ? { ...record, ...bundle } : record;
+}
 
 const clean = (value) => String(value || '')
   .replace(/<[^>]+>/g, ' ')
@@ -345,7 +351,7 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
 
       for (const variant of variants) {
         const variantTitle = variant?.title && variant.title !== 'Default Title' ? variant.title : '';
-        records.push({
+        records.push(withBundleWeight({
           platform: 'shopify',
           host,
           platformProductId: String(product.id),
@@ -362,7 +368,7 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
           currency: 'TRY',
           productType: product.product_type || null,
           descriptionText: clean(product.body_html).slice(0, 400)
-        });
+        }));
       }
     }
     if (products.length < 250) break;
@@ -468,7 +474,7 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
 
     for (const product of otherProducts) {
       const context = `${product.name} ${(product.categories || []).map((c) => c.name).join(' ')}`;
-      records.push({
+      records.push(withBundleWeight({
         platform: 'woocommerce',
         host,
         platformProductId: String(product.id),
@@ -485,7 +491,7 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
         currency: product.prices?.currency_code || 'TRY',
         productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
         descriptionText: clean(product.short_description || product.description).slice(0, 400)
-      });
+      }));
     }
 
     // Her varyasyonun ham `attributes` dizisi (ör. [{name:'Gramaj', value:'500'}])
@@ -516,7 +522,7 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
         });
         packageInfo = pack || { ...packageInfo, packCount: null };
       }
-      records.push({
+      records.push(withBundleWeight({
         platform: 'woocommerce',
         host,
         platformProductId: String(product.id),
@@ -533,7 +539,7 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
         currency: v.prices?.currency_code || 'TRY',
         productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
         descriptionText: clean(product.short_description || product.description).slice(0, 400)
-      });
+      }));
     }
 
     if (payload.length < 100) break;
@@ -764,7 +770,7 @@ export async function collectJsonLdSite(origin, {
       if (prior && (prior.price !== record.price || prior.currency !== record.currency || prior.inStock !== record.inStock)) {
         conflicts.add(offerIdentity);
       }
-      byOffer.set(offerIdentity, record);
+      byOffer.set(offerIdentity, offers.length === 1 ? withBundleWeight(record) : record);
     }
     if (conflicts.size || missingPrices) {
       notePageFailure(diagnostics, page.url, 'JSON-LD tekliflerinde geçerli fiyat veya ayırt edici varyant eksik',
