@@ -1,6 +1,7 @@
 import { hostOf, normalize, packageWeight } from './identity.mjs';
 import { GRAMS_MAX } from './price-rules.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
+import { legacyNetGrams } from './net-weight.mjs';
 
 // Bu iki mağaza fiyatı adet seçeneğinin tamamı için, gramajı ürün
 // başlığında tek paket için veriyor. Diğer mağazalarda çıplak sayı
@@ -75,4 +76,21 @@ export function saleGrams(variant, legacyCounts) {
   if (!count || !variant.grams) return variant.grams;
   const total = variant.grams * count;
   return total <= GRAMS_MAX ? total : null;
+}
+
+// Depo ve yayın aynı eski kayıtları aynı satış ağırlığıyla değerlendirmeli.
+// Kargo ve yuvarlama hataları paket adedine dönüştürülemez.
+export function storedWeights(products, variants) {
+  const counts = legacyPackCounts(products, variants);
+  const byId = new Map(products.map(product => [product.id, product]));
+  const corrections = new Map();
+  for (const variant of variants) {
+    const product = byId.get(variant.productId);
+    const net = product && legacyNetGrams(product, variant);
+    if (net) corrections.set(variant.id, net);
+  }
+  return {
+    corrections,
+    storedSaleGrams: variant => corrections.get(variant.id) ?? saleGrams(variant, counts)
+  };
 }

@@ -21,7 +21,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isRateLimit } from './lib/source-status.mjs';
-import { legacyPackCounts, saleGrams } from './lib/package-count.mjs';
+import { storedWeights } from './lib/package-count.mjs';
+import { sameNetWeight } from './lib/net-weight.mjs';
 import {
   catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey,
   guessOrigin, guessProductType, isWeightOnlyLabel
@@ -43,7 +44,7 @@ async function readJson(name, fallback) {
 const roasters = await readJson('roasters', []);
 const products = await readJson('products', []);
 const variants = await readJson('variants', []);
-const legacyCounts = legacyPackCounts(products, variants);
+const { storedSaleGrams } = storedWeights(products, variants);
 const scrapeRuns = await readJson('scrape_runs', []);
 const checkpoint = await readJson('collection_checkpoint', null);
 
@@ -116,8 +117,8 @@ function trustedPriceHistory(variant) {
     .filter((obs) => !conflictedRuns.has(obs.runId)
       && (obs.packCount == null || obs.packCount === variant.packCount)
       && (historySince
-        ? obs.observedAt >= historySince && obs.grams === variant.grams
-        : obs.grams == null || obs.grams === variant.grams))
+        ? obs.observedAt >= historySince && sameNetWeight(variant, obs, obs.observedAt)
+        : obs.grams == null || sameNetWeight(variant, obs, obs.observedAt)))
     .map((obs) => [obs.observedAt, obs.price]));
   const trusted = { prices, conflictedDays };
   trustedHistoryByVariant.set(variant.id, trusted);
@@ -258,7 +259,7 @@ for (const roaster of roasters) {
     // anahtarı korunur ve başka kahvelerle birleşmez.
     const variantGroups = new Map();
     for (const variant of activeVariants) {
-      const total = saleGrams(variant, legacyCounts);
+      const total = storedSaleGrams(variant);
       const gramsKey = Number.isFinite(total) ? total : 'unknown';
       const key = `${gramsKey}::${coffeeVariantChoiceKey(variant.label)}`;
       if (!variantGroups.has(key)) variantGroups.set(key, []);
@@ -278,7 +279,7 @@ for (const roaster of roasters) {
     const productType = guessProductType(product.name, origin);
 
     for (const variant of productVariants) {
-      const total = saleGrams(variant, legacyCounts);
+      const total = storedSaleGrams(variant);
       const grams = Number.isFinite(total) && total > 0 ? total : null;
       const url = publishedVariantUrl(productUrl, product, variant);
 
@@ -312,7 +313,7 @@ for (const roaster of roasters) {
         && (!variant.priceHistorySince || previousDate >= variant.priceHistorySince)
         && !history.conflictedDays.has(previousDate)
         && (baseline.packCount == null || baseline.packCount === variant.packCount)
-        && positivePrice(baseline.price) && baseline.grams === variant.grams ? baseline.price : null;
+        && positivePrice(baseline.price) && sameNetWeight(variant, baseline, baseline.date) ? baseline.price : null;
 
       rows.push({
         business: roaster.name, city: roaster.city || null, businessStatus: roaster.status,

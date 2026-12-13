@@ -62,10 +62,14 @@ const MASS = '([0-9]+(?:[.,][0-9]+)?)\\s*(kg|kilo|gram|gr|g)\\b\\.?';
 const TIMES = '[x×*]';
 const COUNT = '(\\d{1,3})';
 const validPackage = (grams) => grams >= 50 && grams <= 6000 ? grams : null;
-const toGrams = (amount, unit) => {
+const toGrams = (amount, unit, count = 1) => {
   const normalized = /^(?:g|gr|gram)$/i.test(unit) && /^\d{1,3}\.\d{3}$/.test(amount)
     ? amount.replace('.', '') : amount.replace(',', '.');
-  return Math.round(Number(normalized) * (/^(?:kg|kilo)$/i.test(unit) ? 1000 : 1));
+  // 5,5 g × 10 = 55 g. Tam sayı ile çarpıp yalnız toplamı yuvarla.
+  // Böylece 4,1 × 15 de kayan nokta hatasıyla 61,5'in altına düşmez.
+  const [whole, fraction = ''] = normalized.split('.');
+  const scale = /^(?:kg|kilo)$/i.test(unit) ? 1000 : 1;
+  return Math.round(Number(whole + fraction) * scale * count / (10 ** fraction.length));
 };
 
 /** One explicit net package weight, or a reason to withhold it. */
@@ -76,15 +80,15 @@ export function packageWeight(value) {
   const unparsed = text.replace(new RegExp(
     '\\(\\s*' + MASS + '\\s*' + TIMES + '\\s*' + COUNT + '\\s*(?:adet|paket|kutu)?\\s*\\)\\s*' + TIMES + '\\s*' + COUNT + '\\b', 'g'
   ), (_, amount, unit, count, outer) => {
-    bundles.push(toGrams(amount, unit) * Number(count) * Number(outer));
+    bundles.push(toGrams(amount, unit, Number(count) * Number(outer)));
     return ' ';
   }).replace(new RegExp('\\b' + COUNT + '\\s*(?:' + TIMES + '|adet\\b)\\s*' + MASS, 'g'),
     (_, count, amount, unit) => {
-      bundles.push(Number(count) * toGrams(amount, unit));
+      bundles.push(toGrams(amount, unit, Number(count)));
       return ' ';
     }).replace(new RegExp('\\b' + MASS + '\\s*' + TIMES + '\\s*' + COUNT + '\\b', 'g'),
     (_, amount, unit, count) => {
-      bundles.push(toGrams(amount, unit) * Number(count));
+      bundles.push(toGrams(amount, unit, Number(count)));
       return ' ';
     });
   // Parent names can list multiple selectable weights with only one unit.

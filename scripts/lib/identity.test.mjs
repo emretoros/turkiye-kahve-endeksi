@@ -14,6 +14,18 @@ test('ambalaj gramajı noktalı birimleri ve belirsiz seçenekleri ayırır', ()
   assert.deepEqual(packageWeight('Daily Coffee Set (3 x 100/250 gr)'), { grams: null, gramsVerified: true });
 });
 
+test('ondalıklı kapsül gramajı tüm çarpanlardan sonra yuvarlanır', () => {
+  for (const label of ['5,5g x 10', '10 × 5,5 g', '10 adet 5.5gr', '(5,5 g * 5 adet) × 2', '5,5 g × 10 / 55 g']) {
+    assert.deepEqual(packageWeight(label), { grams: 55, gramsVerified: true }, label);
+  }
+  assert.deepEqual(packageWeight('5,5 g × 10 / 60 g'), { grams: null, gramsVerified: true });
+  assert.equal(packageWeight('4.1g x 15').grams, 62);
+  assert.equal(packageWeight('5,5 g').grams, null);
+  assert.equal(packageWeight('1.000 g × 2').grams, 2000);
+  assert.equal(packageWeight('0,25 kg × 2').grams, 500);
+  assert.equal(packageWeight('11 g × 12').grams, 132);
+});
+
 test('gramaj: normal ambalajlar', () => {
   assert.equal(parseGrams('250 gr'), 250);
   assert.equal(parseGrams('Brazil Mogiana ( 1 Kg )'), 1000);

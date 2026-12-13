@@ -15,6 +15,7 @@ import { collectKahhveBrand } from './kahhve.mjs';
 import { storefrontRequest as request } from './storefront-request.mjs';
 import { countedPackage } from './package-count.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
+import { kaaveCapsuleWeight, petraSetWeight } from './net-weight.mjs';
 
 function withBundleWeight(record) {
   const bundle = bundleWeight(record);
@@ -76,10 +77,15 @@ function variantUrl(productUrl, param, id) {
 const COFFEE_TYPE = /^(?:coffee|kahve|(?:filtre|cekirdek|ogutulmus|turk|nitelikli|kavrulmus) kahve|kahve cekirdegi|roasted coffee|coffee beans?)$/;
 const NON_COFFEE_TYPE = /\b(?:fincan\w*|kupa\w*|kavanoz\w*|tepsi\w*|lokumluk\w*|bardak\w*|ekipman|aksesuar|equipment|accessory|baklava|termos|machine|makine(?:si)?)\b/;
 
-function shopifyPackWeight(product, variant, variantTitle, host) {
+function shopifyPackWeight(product, variant, variantTitle, host, description) {
   const context = normalize(clean(product.title) + ' ' + clean(product.product_type));
-  if (NON_COFFEE_TYPE.test(context)) return { grams: null, gramsVerified: true };
-  const measured = firstPackageWeight(variantTitle, clean(product.title));
+  const measured = NON_COFFEE_TYPE.test(context)
+    ? { grams: null, gramsVerified: true }
+    : firstPackageWeight(variantTitle, clean(product.title));
+  if (host === 'petracoffee.com') {
+    const net = petraSetWeight(product, description, measured);
+    if (net) return net;
+  }
   if (measured.gramsVerified) {
     if (host !== 'shazel.com.tr' || !measured.grams || (variantTitle && !/^\d+$/.test(variantTitle))) return measured;
     if (variantTitle && variant.option1 != null && variant.option1 !== variantTitle) {
@@ -347,6 +353,7 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
       const urlPath = `/products/${product.handle}`;
       const url = `${origin}${urlPath}`;
       const context = `${product.title} ${product.product_type || ''} ${(product.tags || []).join(' ')}`;
+      const description = clean(product.body_html);
       const variants = product.variants?.length ? product.variants : [null];
 
       for (const variant of variants) {
@@ -360,14 +367,14 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
           url: variantUrl(url, 'variant', variant?.id),
           productName: clean(product.title),
           variantTitle: clean(variantTitle),
-          ...shopifyPackWeight(product, variant, variantTitle, host),
+          ...shopifyPackWeight(product, variant, variantTitle, host, description),
           optionSignature: optionSignature(`${variantTitle} ${context}`),
           price: variant ? toNumber(variant.price) : null,
           listPrice: variant ? toNumber(variant.compare_at_price) : null,
           inStock: stockBoolean(variant?.available),
           currency: 'TRY',
           productType: product.product_type || null,
-          descriptionText: clean(product.body_html).slice(0, 400)
+          descriptionText: description.slice(0, 400)
         }));
       }
     }
@@ -731,7 +738,9 @@ export async function collectJsonLdSite(origin, {
       const price = toNumber(offer.price);
       const offerName = clean(offer.name);
       const label = offerName.startsWith(name) ? offerName.slice(name.length).trim() : offerName;
-      const packageInfo = firstPackageWeight(label, name, description);
+      const measured = firstPackageWeight(label, name, description);
+      const packageInfo = host === 'kaave.com.tr' && offers.length === 1
+        ? kaaveCapsuleWeight(productId, name, measured) : measured;
       const sku = skus[index];
       const uniqueSku = sku && skus.indexOf(sku) === skus.lastIndexOf(sku);
       const platformVariantId = uniqueSku ? sku : offers.length > 1 && packageInfo.grams
