@@ -9,7 +9,7 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     const previous = store.existingVariant(record);
     return {
       business: roaster.name, product: record.productName, grams: record.grams, price: record.price,
-      previousPrice: previous?.grams === record.grams ? previous?.lastPrice : null,
+      previousPrice: previous && store.storedSaleGrams(previous) === record.grams ? previous.lastPrice : null,
       sourceMethod: platform
     };
   })).rows;
@@ -26,7 +26,7 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     const old = store.existingVariant(offers[0].record);
     if (old) seen.add(old.id);
     const values = new Set(offers.map(({ record: r }) =>
-      JSON.stringify([r.price, r.listPrice, r.grams, r.inStock, r.currency])));
+      JSON.stringify([r.price, r.listPrice, r.grams, r.packCount, r.inStock, r.currency])));
     for (const { record, flags } of offers) {
       if (values.size > 1) flags.push({ rule: 'CONFLICTING_OFFERS', severity: 'quarantine' });
       if (record.currency && !/^(TRY|TL)$/i.test(record.currency)) {

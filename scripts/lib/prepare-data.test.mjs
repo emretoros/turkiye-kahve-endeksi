@@ -37,6 +37,7 @@ test('yayın son doğrulanmış fiyatı ve stoku ayrı taşır, günlük kıyas�
     {},
     { priceHistorySince: publishedDay },
     { priceHistorySince: publishedDay, lastPriceVerifiedAt: null, lastPrice: null },
+    { packCount: 3, previousDailyPrice: { date: precedingDay, price: 250, grams: 250, packCount: 6 } },
   ].map((override, idx) => ({
     id: idx + 1, productId: idx + 1, isActive: true, grams: 250,
     lastPrice: 300, lastInStock: true, lastSeen: publishedDay,
@@ -74,6 +75,8 @@ test('yayın son doğrulanmış fiyatı ve stoku ayrı taşır, günlük kıyas�
     { variantId: 13, observedAt: precedingDay, runId: 'run-old-package', price: 250 },
     { variantId: 13, observedAt: publishedDay, runId: 'run-old-package-2', price: 260, grams: 500 },
     { variantId: 14, observedAt: publishedDay, runId: 'run-old-package-3', price: 260 },
+    { variantId: 15, observedAt: '2026-11-26', price: 230, grams: 250, packCount: 6 },
+    { variantId: 15, observedAt: precedingDay, price: 270, grams: 250, packCount: 3 },
   ].map((observation) => JSON.stringify(observation)).join('\n'));
 
   await run(process.execPath, [path.join(root, 'scripts', 'prepare-data.mjs')]);
@@ -108,6 +111,10 @@ test('yayın son doğrulanmış fiyatı ve stoku ayrı taşır, günlük kıyas�
   assert.equal(row(13).previousPrice, null);
   assert.deepEqual(history[13], [[publishedDay, 300]]);
   assert.equal(history[14], undefined);
+  assert.equal(row(15).grams, 750);
+  assert.equal(row(15).pricePerKg, 400);
+  assert.equal(row(15).previousPrice, null);
+  assert.deepEqual(history[15], [[precedingDay, 270], [publishedDay, 300]]);
   assert.equal(rows.find((value) => value.business === 'Son veri çok eski').catalogStatus, 'Katalog takip kaydı');
   const limited = rows.find((value) => value.business === 'İstek sınırı');
   assert.match(limited.note, /HTTP 429/);

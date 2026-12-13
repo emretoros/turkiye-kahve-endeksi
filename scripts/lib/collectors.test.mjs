@@ -25,6 +25,73 @@ test('Shopify multiplies explicit tasting packs, excludes shipping weight for ac
   assert.equal(records[0].url, 'https://example.com/products/tadim?variant=101');
 });
 
+test('Shazel tek paketin net gramajını seçilen adetle bir kez çarpar', async (t) => {
+  const product = (id, title, labels, option = 'Adet') => ({
+    id, title, handle: 'kahve-' + id, options: [{ name: option }],
+    variants: labels.map((label, i) => ({
+      id: id * 100 + i, title: label, price: '1549.00', available: true, grams: 4500, inventory_quantity: 40
+    }))
+  });
+  const products = [
+    product(1, 'Shazel Filtre Kahve Çekirdek - Flat Bottom 500 gr.- Adet', ['1', '3', '6']),
+    product(2, 'Shazel Hazır Sütlü Türk Kahvesi - 11gr x 12 ADET', ['1', '3', '12']),
+    product(3, 'Vending | Türk Kahvesi | Sade | 1000 gr | 6 Adet', ['Default Title']),
+    product(4, 'Shazel Espresso Kahve 1000 gr', ['1', '6', '12']),
+    product(5, 'Shazel Filtre Kahve 250 gr', ['1', '3'], 'Renk'),
+    product(6, 'Shazel Kahve 3 x 250 g', ['1', '3']),
+    product(7, 'Shazel Kahve 250 g', ['1', '750 g', '16 (1 Kutu)']),
+    product(8, 'Shazel Kahve 250 g', ['3']),
+    product(9, 'Shazel Kahve - Ofis Seti 10 ADET*1 KUTU', ['1', '3']),
+    product(10, 'Shazel Kahve Toplam 500 g', ['1', '2']),
+    { ...product(11, 'Shazel Kahve 500 g', ['1', '3']), options: [] },
+    { ...product(12, 'Shazel Kahve 500 g', ['1', '3']), options: [null] },
+    { ...product(13, 'Shazel Kahve', ['1', '3']), product_type: 'Kahve' },
+  ];
+  t.mock.method(globalThis, 'fetch', fakeFetch({ '/products.json?': { products } }));
+  const offers = await collectShopify('https://www.shazel.com.tr');
+  assert.deepEqual(offers.map(o => o.grams), [
+    500, 1500, 3000, 132, 396, 1584, 6000, 1000, 6000, null,
+    250, 250, 750, 750, 250, 750, null, 250, null, null, 500, 500,
+    500, 500, 500, 500, 4500, 4500
+  ]);
+  assert.equal(offers[1].price, 1549);
+  assert.equal(offers[1].gramsVerified, true);
+  assert.equal(offers[1].unitGrams, 500);
+  assert.equal(offers[1].packCount, 3);
+  assert.equal(offers.at(-1).gramsVerified, false);
+  assert.equal(offers[1].url, 'https://www.shazel.com.tr/products/kahve-1?variant=101');
+  const other = await collectShopify('https://example.com');
+  assert.equal(other[1].grams, 500);
+  assert.equal(other[6].grams, 1000);
+});
+
+test('Coffeemamma yalnızca açık ve tutarlı Adet seçeneklerinde ürün gramajını çarpar', async (t) => {
+  const values = ['5', '10', '20', '2', '3'];
+  const parent = {
+    id: 1554, name: 'Kahvem Geleneksel Türk Kahvesi 100g', type: 'variable',
+    permalink: 'https://coffeemamma.com.tr/kahvem/',
+    variations: values.map((value, i) => ({
+      id: i + 1, attributes: [{ name: 'Adet', value: i === 3 ? '5' : value }]
+    }))
+  };
+  const routes = { '/products?per_page=100': [parent] };
+  for (const { id } of parent.variations) {
+    routes['/products/' + id] = {
+      id, parent: parent.id, variation: id === 5 ? 'Ağırlık: 300 g' : 'Adet: ' + values[id - 1],
+      prices: { price: '451', currency_minor_unit: 0 }, is_in_stock: true
+    };
+  }
+  t.mock.method(globalThis, 'fetch', fakeFetch(routes));
+  const offers = await collectWoo('https://coffeemamma.com.tr');
+  assert.deepEqual(offers.map(o => o.grams), [500, 1000, 2000, 100, 300]);
+  assert.equal(offers[0].price, 451);
+  assert.equal(offers[0].platformVariantId, '1');
+  assert.equal(offers[0].gramsVerified, true);
+  assert.equal(offers[3].packCount, null);
+  assert.equal(offers[4].packCount, undefined);
+  assert.equal((await collectWoo('https://example.com'))[0].grams, 100);
+});
+
 test('Ticimax does not multiply an explicit total variant weight by the count in the parent title', () => {
   const records = ticimaxRecordsFromModel({
     productId: 1, productName: 'All Day Blend Filtre Kahve 4 x 250 g',

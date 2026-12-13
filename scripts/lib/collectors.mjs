@@ -13,6 +13,7 @@ import { hostOf, pathOf, normalize, firstPackageWeight, packageWeight, optionSig
 import { extractJsonLdNodes, productNodesFrom, productLocaleAlternates, offersOf, toNumber, availabilityToBool, NON_PRODUCT_PATH, NON_PAGE_EXT } from './jsonld.mjs';
 import { collectKahhveBrand } from './kahhve.mjs';
 import { storefrontRequest as request } from './storefront-request.mjs';
+import { countedPackage } from './package-count.mjs';
 
 const clean = (value) => String(value || '')
   .replace(/<[^>]+>/g, ' ')
@@ -69,11 +70,20 @@ function variantUrl(productUrl, param, id) {
 const COFFEE_TYPE = /^(?:coffee|kahve|(?:filtre|cekirdek|ogutulmus|turk|nitelikli|kavrulmus) kahve|kahve cekirdegi|roasted coffee|coffee beans?)$/;
 const NON_COFFEE_TYPE = /\b(?:fincan\w*|kupa\w*|kavanoz\w*|tepsi\w*|lokumluk\w*|bardak\w*|ekipman|aksesuar|equipment|accessory|baklava|termos|machine|makine(?:si)?)\b/;
 
-function shopifyPackWeight(product, variant, variantTitle) {
+function shopifyPackWeight(product, variant, variantTitle, host) {
   const context = normalize(clean(product.title) + ' ' + clean(product.product_type));
   if (NON_COFFEE_TYPE.test(context)) return { grams: null, gramsVerified: true };
   const measured = firstPackageWeight(variantTitle, clean(product.title));
-  if (measured.gramsVerified) return measured;
+  if (measured.gramsVerified) {
+    if (host !== 'shazel.com.tr' || !measured.grams || (variantTitle && !/^\d+$/.test(variantTitle))) return measured;
+    if (variantTitle && variant.option1 != null && variant.option1 !== variantTitle) {
+      return { ...measured, packCount: null };
+    }
+    return countedPackage({
+      host, platform: 'shopify', name: clean(product.title), label: variantTitle, grams: measured.grams,
+      hasSingle: product.variants?.some(v => v.title === '1'), options: product.options
+    }) ?? { ...measured, packCount: null };
+  }
   const shippingWeight = Number(variant?.grams);
   // Shipping weight is an estimate for clearly categorized coffee. It cannot
   // replace an already known net weight.
@@ -344,7 +354,7 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
           url: variantUrl(url, 'variant', variant?.id),
           productName: clean(product.title),
           variantTitle: clean(variantTitle),
-          ...shopifyPackWeight(product, variant, variantTitle),
+          ...shopifyPackWeight(product, variant, variantTitle, host),
           optionSignature: optionSignature(`${variantTitle} ${context}`),
           price: variant ? toNumber(variant.price) : null,
           listPrice: variant ? toNumber(variant.compare_at_price) : null,
@@ -495,11 +505,17 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
       // düşüyoruz (bkz. gramsFromWeightAttribute).
       const labelWeight = packageWeight(label);
       const attributeWeight = gramsFromWeightAttribute(rawAttributes);
-      const packageInfo = labelWeight.gramsVerified
+      let packageInfo = labelWeight.gramsVerified
         ? labelWeight
         : attributeWeight
           ? { grams: attributeWeight, gramsVerified: true }
           : packageWeight(product.name);
+      if (host === 'coffeemamma.com.tr' && /^adet\s*:/i.test(label.trim())) {
+        const pack = !labelWeight.gramsVerified && !attributeWeight && countedPackage({
+          host, platform: 'woocommerce', name: product.name, label, grams: packageInfo.grams, options: rawAttributes
+        });
+        packageInfo = pack || { ...packageInfo, packCount: null };
+      }
       records.push({
         platform: 'woocommerce',
         host,
