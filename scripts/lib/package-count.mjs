@@ -2,6 +2,7 @@ import { hostOf, normalize, packageWeight } from './identity.mjs';
 import { GRAMS_MAX } from './price-rules.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
 import { legacyNetGrams } from './net-weight.mjs';
+import { isHistoricalOffer } from './historical-offers.mjs';
 
 // Bu iki mağaza fiyatı adet seçeneğinin tamamı için, gramajı ürün
 // başlığında tek paket için veriyor. Diğer mağazalarda çıplak sayı
@@ -84,13 +85,22 @@ export function storedWeights(products, variants) {
   const counts = legacyPackCounts(products, variants);
   const byId = new Map(products.map(product => [product.id, product]));
   const corrections = new Map();
+  const historyOnly = new Map();
   for (const variant of variants) {
     const product = byId.get(variant.productId);
-    const net = product && legacyNetGrams(product, variant);
+    if (!product) continue;
+    if (isHistoricalOffer(product, variant, variants)) {
+      historyOnly.set(variant.id, variant);
+      // Yeniden doğrulanan 4 × 250 g teklifini 27 Kasım'daki aynı
+      // paketin geçmişiyle karşılaştır. Bu, eski satırı yayımlamaz.
+      if (product.platform === 'woocommerce') corrections.set(variant.id, packageWeight(variant.label).grams);
+      continue;
+    }
+    const net = legacyNetGrams(product, variant);
     if (net) corrections.set(variant.id, net);
   }
   return {
-    corrections,
+    corrections, historyOnly,
     storedSaleGrams: variant => corrections.get(variant.id) ?? saleGrams(variant, counts)
   };
 }

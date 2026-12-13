@@ -44,7 +44,7 @@ async function readJson(name, fallback) {
 const roasters = await readJson('roasters', []);
 const products = await readJson('products', []);
 const variants = await readJson('variants', []);
-const { storedSaleGrams } = storedWeights(products, variants);
+const { storedSaleGrams, historyOnly } = storedWeights(products, variants);
 const scrapeRuns = await readJson('scrape_runs', []);
 const checkpoint = await readJson('collection_checkpoint', null);
 
@@ -249,7 +249,7 @@ for (const roaster of roasters) {
     }
 
     const activeVariants = (variantsByProduct.get(product.id) || [])
-      .filter((v) => v.isActive && isRecent(v.lastSeen));
+      .filter((v) => v.isActive && isRecent(v.lastSeen) && !historyOnly.has(v.id));
     if (!activeVariants.length) continue;
 
     // Mağazalar aynı kahveyi Çekirdek, V60, Kağıt Filtre, Metal Filtre vb.
@@ -386,8 +386,15 @@ await fs.writeFile(path.join(publicData, 'metadata.json'), JSON.stringify(metada
 
 /* ------------------------------------------------------------ fiyat geçmişi */
 
-// Yalnızca yayımlanan varyantların doğrulanmış [tarih, fiyat] çiftleri.
+// Yayımdan ayrılan eski ölçümlerin doğrulanmış tarihçesi kendi kimliğinde
+// kalır. Son doğrulama günü her zaman ayrı bir fiyat gözlemi üretmez.
 const priceHistory = {};
+for (const variant of historyOnly.values()) {
+  const prices = trustedPriceHistory(variant).prices;
+  const date = priceVerificationDate(variant);
+  if (date) prices.set(date, variant.lastPrice);
+  if (prices.size) priceHistory[variant.id] = [...prices].sort(([a], [b]) => a.localeCompare(b));
+}
 for (const row of cleaned) {
   if (row.variantId == null) continue;
   const priceByDate = trustedHistoryByVariant.get(row.variantId)?.prices || new Map();

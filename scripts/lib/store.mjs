@@ -44,7 +44,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
   const roasterBySlug = new Map(roasters.map((r) => [r.slug, r]));
   const productByKey = new Map(products.map((p) => [p.identityKey, p]));
   const variantByKey = new Map(variants.map((v) => [v.identityKey, v]));
-  const { corrections, storedSaleGrams } = storedWeights(products, variants);
+  const { corrections, historyOnly, storedSaleGrams } = storedWeights(products, variants);
   const reweighed = new WeakSet();
 
   let nextRoasterId = 1 + Math.max(0, ...roasters.map((r) => r.id));
@@ -171,6 +171,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
     // Yeni doğrulanmış bir 3 × 100 g seti de eski kargo ölçümüyle aynı
     // sayıyı taşıyabilir. Sonraki açılışta eski kayıttan ayırt edilsin.
     if (record.gramsVerified && legacyNetGrams(product, variant)) variant.weightCorrection = null;
+    historyOnly.delete(variant.id);
     return variant;
   }
 
@@ -233,6 +234,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
 
   return {
     roasters, products, variants, scrapeRuns, roasterHealth,
+    isHistoryOnly: variant => historyOnly.has(variant.id),
     upsertRoaster, upsertProduct, upsertVariant, existingVariant, storedSaleGrams, retireSupersededOffers, recordObservation, save,
     stats: () => ({ roasters: roasters.length, products: products.length, variants: variants.length })
   };

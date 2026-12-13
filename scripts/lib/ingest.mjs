@@ -1,5 +1,6 @@
 import { variantKey } from './identity.mjs';
 import { applyPriceRules } from './price-rules.mjs';
+import { historicalOfferConflict } from './historical-offers.mjs';
 
 // Audit all offers against the state at the start of this source's collection.
 // A second offer in the same response must never become the first one's history.
@@ -28,7 +29,9 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     const values = new Set(offers.map(({ record: r }) =>
       JSON.stringify([r.price, r.listPrice, r.grams, r.packCount, r.inStock, r.currency])));
     for (const { record, flags } of offers) {
-      if (record.bundleConflict) flags.push({ rule: 'CONFLICTING_BUNDLE', severity: 'quarantine' });
+      if (record.bundleConflict || (old && historicalOfferConflict(old, record, store.isHistoryOnly(old)))) {
+        flags.push({ rule: 'CONFLICTING_BUNDLE', severity: 'quarantine' });
+      }
       if (values.size > 1) flags.push({ rule: 'CONFLICTING_OFFERS', severity: 'quarantine' });
       if (record.currency && !/^(TRY|TL)$/i.test(record.currency)) {
         flags.push({ rule: 'NON_TRY_PRICE', severity: 'quarantine' });
