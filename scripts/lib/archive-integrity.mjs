@@ -45,8 +45,11 @@ export function verifyArchive({ checkpoint, run, date, variants, observations })
     if (same && !checkpoint.dailyDigest && !variant.dailyObservations) continue;
     const [reading] = dailyObservations(variant, { from: date, through: date });
     const expectedPrice = variant.lastPriceVerifiedAt === date ? variant.lastPrice : null;
+    const expectedList = expectedPrice !== null && Number.isFinite(variant.lastListPrice) && variant.lastListPrice > 0
+      ? variant.lastListPrice : null;
     const expectedStock = variant.lastStockVerifiedAt === date ? variant.lastInStock : null;
     if (variant.dailyObservations?.at(-1)?.through > date ||
+        (reading?.listPrice ?? null) !== expectedList ||
         (reading?.price ?? null) !== expectedPrice || (reading?.inStock ?? null) !== expectedStock ||
         (reading && (reading.grams !== (variant.grams ?? null) || reading.packCount !== (variant.packCount ?? null)))) {
       throw new Error(`Günlük doğrulama kaynakla uyuşmuyor (${variant.id}).`);

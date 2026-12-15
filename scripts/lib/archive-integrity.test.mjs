@@ -40,6 +40,7 @@ test('aralık uzayabilir, önceki günün stoğu ve fiyatı kaybolamaz', () => {
   const audit = verifyArchive(today);
   assert.equal(audit.prices, 1);
   assert.equal(audit.stocks, 1);
+  assert.throws(() => verifyArchive({ ...today, variants: [{ ...v, lastListPrice: 550 }] }), /Günlük/);
   assert.throws(() => verifyArchive({ ...today, variants: [] }), /geçmişi/);
   for (const change of [{ price: 501 }, { grams: 251 }, { inStock: true }, { from: date }]) {
     const copy = { ...today, variants: structuredClone(today.variants) };
