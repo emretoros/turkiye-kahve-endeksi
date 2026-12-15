@@ -35,8 +35,18 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   };
 
-  const roasters = load('roasters', []);
+  const snapshot = load('roasters', []);
   const products = load('products', []);
+  // Only explicitly retired placeholders can leave the active roster. The
+  // accepted snapshot stays byte-for-byte intact until a normal store save.
+  const retired = load('retired_roasters', []);
+  const reserved = new Map(retired.map(r => [r.slug, r]));
+  const owners = new Set(products.map(p => p.roasterId));
+  const roasters = snapshot.filter(r => {
+    const old = reserved.get(r.slug);
+    return !old || old.id !== r.id || old.name !== r.name || r.dataStatus !== 'no_website'
+      || r.website || r.instagram || r.platform || owners.has(r.id);
+  });
   const variants = load('variants', []);
   const scrapeRuns = load('scrape_runs', []);
   const roasterHealth = load('roaster_health', []);
@@ -48,7 +58,7 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
   const { corrections, historyOnly, storedSaleGrams } = storedWeights(products, variants);
   const reweighed = new WeakSet();
 
-  let nextRoasterId = 1 + Math.max(0, ...roasters.map((r) => r.id));
+  let nextRoasterId = 1 + Math.max(0, ...snapshot.map(r => r.id), ...retired.map(r => r.id));
   let nextProductId = 1 + Math.max(0, ...products.map((p) => p.id));
   let nextVariantId = 1 + Math.max(0, ...variants.map((v) => v.id));
 
@@ -63,8 +73,11 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
     let slug = slugify(business);
     let roaster = roasterBySlug.get(slug);
     if (!roaster) {
+      const former = reserved.get(slug);
+      const reuse = former && former.name === business && website
+        && !roasters.some(r => r.id === former.id);
       roaster = {
-        id: nextRoasterId++, slug, name: business, city: city || null,
+        id: reuse ? former.id : nextRoasterId++, slug, name: business, city: city || null,
         status: businessStatus || null, website: website || null, instagram: instagram || null,
         platform: platform || null, firstSeen: today(), lastSeen: today()
       };

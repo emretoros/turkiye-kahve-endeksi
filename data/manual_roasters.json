@@ -1,5 +1,28 @@
 [
   {
+    "business": "Coffeeizim Coffee Roastery",
+    "website": "https://www.shopier.com/Coffeeizim",
+    "catalogUrl": "https://www.shopier.com/Coffeeizim",
+    "note": "Yalnız Coffeeizim mağazasının kendi stoklu paketleri. Ürün ve satıcı doğrulaması 15 Aralık 2026."
+  },
+  {
+    "business": "FUA Coffee",
+    "website": "https://www.shopier.com/fuacoffee",
+    "catalogUrl": "https://www.shopier.com/fuacoffee",
+    "note": "44250182 numaralı kahvenin satıcısı doğrulandı. Eğitimler hariç."
+  },
+  {
+    "business": "Arabica Coffee House",
+    "catalogUrl": "https://shop.arabicacoffee.com.tr",
+    "catalogPlatform": "shopify",
+    "note": "Paketli kahve satışı markanın ayrı mağazasında. Kaynak erişimi ve fiyat her toplamada doğrulanmalı."
+  },
+  {
+    "business": "The Whirl Roastery",
+    "catalogUrl": "https://shop.thewhirl.com.tr/alisveris",
+    "note": "Satış fiyatı ve toplam gramaj ürün sayfasında yer alıyor. Stok teyidi olmadan endekse katılmaz."
+  },
+  {
     "business": "Coffeerem Roastery",
     "website": "https://coffeerem.com",
     "catalogUrl": "https://kahhve.com/coffeerem",

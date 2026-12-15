@@ -13,6 +13,10 @@ import { hostOf } from './identity.mjs';
 
 const MANUAL_HOST_WEIGHT = 1000;
 const DEFAULT_MANUAL_STATUS = 'Kapsam doğrulaması bekliyor';
+const verifiedShopier = new Map([
+  ['Coffeeizim Coffee Roastery', 'https://www.shopier.com/Coffeeizim'],
+  ['FUA Coffee', 'https://www.shopier.com/fuacoffee']
+]);
 
 export function buildBusinessList(rows, manualEntries = []) {
   const byBusiness = new Map();
@@ -70,7 +74,11 @@ export function buildBusinessList(rows, manualEntries = []) {
     const topHost = [...entry.hostCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
     let website = entry.website || (topHost ? `https://${topHost}` : null);
     const host = hostOf(website);
-    const trackingOnly = host === 'instagram.com' || host === 'shopier.com';
+    const verifiedStore = verifiedShopier.has(entry.business)
+      && verifiedShopier.get(entry.business) === website && entry.catalogUrl === website;
+    const catalogHost = hostOf(entry.catalogUrl);
+    const trackingOnly = host === 'instagram.com' || catalogHost === 'instagram.com'
+      || ((host === 'shopier.com' || catalogHost === 'shopier.com') && !verifiedStore);
     if (trackingOnly && !entry.website) {
       const source = [...(entry.sourceUrls || [])].find(url => hostOf(url) === host);
       if (source) {
