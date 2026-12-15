@@ -20,7 +20,7 @@ import { productStore, isStoreProduct, storeProductRecords } from './storefront-
 import { coffeePageRecords } from './coffee-pages.mjs';
 import { retailPageRecords } from './retail-pages.mjs';
 import { retailStockRecords } from './retail-stock.mjs';
-import { shopifyNetWeight, oldJavaWeight, whirlProductUrls, whirlPageRecords } from './merchant-weight.mjs';
+import { shopifyNetWeight, zumrutPageWeight, oldJavaWeight, whirlProductUrls, whirlPageRecords } from './merchant-weight.mjs';
 import { collectShopierCoffee, isShopierCoffeeCatalog } from './shopier-coffee.mjs';
 import { collectOctagon } from './octagon.mjs';
 import { homesteadWeight, mocWeight, ikasSalePrice, offerPackages, fugaOptions, probadorStock } from './merchant-options.mjs';
@@ -377,9 +377,35 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
       const context = `${product.title} ${product.product_type || ''} ${(product.tags || []).join(' ')}`;
       const description = clean(product.body_html);
       const variants = product.variants?.length ? product.variants : [null];
+      let detail;
+      let missingWeight = false;
 
       for (const variant of variants) {
         const variantTitle = variant?.title && variant.title !== 'Default Title' ? variant.title : '';
+        let weight = shopifyPackWeight(product, variant, variantTitle, host, description);
+        if (host === 'zumrutkaraca.com' && !weight.grams && variant
+            && /^[a-z0-9-]+$/.test(product.handle) && product.options?.length === 1
+            && normalize(product.options[0]?.name) === 'ogutum') {
+          // The label is outside the catalog description. Fetch once per product,
+          // and never write an observation against an unverified package.
+          const pageUrl = 'https://www.zumrutkaraca.com' + urlPath;
+          if (detail === undefined) {
+            diagnostics.attemptedPages++;
+            try {
+              detail = await requestHtml(pageUrl);
+            } catch (error) {
+              if (deniesAccess(error) || deferRequests(error)) throw error;
+              notePageFailure(diagnostics, pageUrl, error);
+              break;
+            }
+          }
+          weight = zumrutPageWeight(detail, product, variant);
+          if (!weight) {
+            if (!missingWeight) notePageFailure(diagnostics, pageUrl, new Error('Seçili kahvenin gramajı doğrulanamadı'));
+            missingWeight = true;
+            continue;
+          }
+        }
         records.push(withBundleWeight({
           platform: 'shopify',
           host,
@@ -389,7 +415,7 @@ export async function collectShopify(origin, { maxPages = 20, diagnostics = coll
           url: variantUrl(url, 'variant', variant?.id),
           productName: clean(product.title),
           variantTitle: clean(variantTitle),
-          ...shopifyPackWeight(product, variant, variantTitle, host, description),
+          ...weight,
           optionSignature: optionSignature(`${variantTitle} ${context}`),
           price: variant ? toNumber(variant.price) : null,
           listPrice: variant ? toNumber(variant.compare_at_price) : null,
@@ -429,8 +455,10 @@ async function wooVariations(origin, tasks, diagnostics, concurrency) {
     }
     result.set(task.variationId, variation);
   };
-  for (let offset = 0; offset < tasks.length; offset += 50) {
-    const group = tasks.slice(offset, offset + 50);
+  // Punta rejects the long variation query with HTTP 414.
+  const batchSize = hostOf(origin) === 'puntacoffee.com' ? 5 : 50;
+  for (let offset = 0; offset < tasks.length; offset += batchSize) {
+    const group = tasks.slice(offset, offset + batchSize);
     if (!individual && !stopped) {
       const url = new URL(api);
       url.searchParams.set('type', 'variation');
