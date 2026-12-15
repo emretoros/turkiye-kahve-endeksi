@@ -1,0 +1,78 @@
+/* Katalogda paket bedeli ve 100 g tutarı aynı sırada okunur. */
+.explorer .filters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.filters label { min-width: 0; }
+.filters label span { color: #cbc4b9; }
+.filters input, .filters select { min-width: 0; font-size: 14px; line-height: 22px; height: 25px; }
+.filters input::placeholder { color: #d3cdc3; opacity: 1; }
+.filters :is(input,select):focus-visible { outline: none; }
+.explorer .active-bar { color: #c8c1b6; gap: 12px; }
+.active-bar button { padding: 5px 0; flex-shrink: 0; }
+.active-bar .advisor-launch {
+  position: static; padding: 11px 17px; background: #ef8c65; color: #211d18;
+  font-size: 13px; box-shadow: none;
+}
+.active-bar .advisor-launch:hover { background: #ffae88; }
+.active-bar .advisor-launch span { display: inline; }
+.advisor-panel { bottom: 20px; max-height: min(720px, calc(100dvh - 40px)); }
+.explorer .table-wrap table { min-width: 0; width: 100%; }
+.explorer th, .explorer td { padding: 16px 10px; line-height: 1.45; }
+.explorer :is(th,td):first-child { padding-left: 18px; }
+.explorer :is(th,td):last-child { padding-right: 18px; }
+.explorer th { white-space: nowrap; }
+.explorer td:nth-child(1) { width: 16%; }
+.explorer td:nth-child(2) { width: 23%; overflow-wrap: anywhere; }
+.explorer td:nth-child(3) { width: 13%; }
+.explorer td:nth-child(5) { width: 15%; }
+.explorer td:nth-child(6), .explorer td:nth-child(4) { white-space: nowrap; }
+.explorer td:nth-child(5), .unit-cell { font-variant-numeric: tabular-nums; }
+.explorer .source-link { white-space: nowrap; color: #a34121; }
+.unit-cell { font-weight: 700; color: #28553e; }
+.origin-pill { display: inline-block; max-width: 100%; white-space: normal; }
+td small { line-height: 1.4; font-size: 11px; }
+td .in-stock, td .deal { color: #236344; font-weight: 700; }
+td .in-stock::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: #37835a; vertical-align: 1px; }
+.explorer td.loading { width: 100%; padding: 48px 22px; }
+.empty-action { display: block; border: none; border-radius: 24px; padding: 12px 20px; margin: 18px auto 0; cursor: pointer; background: #26241e; color: white; font-weight: 600; }
+.history-windows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.history-windows section { background: #34302a; border-radius: 10px; padding: 14px; display: grid; gap: 5px; font-size: 13px; }
+.history-windows strong { color: #f5a886; }
+.history-windows p { grid-column: 1 / -1; margin: 0; color: #c6bfb2; font-size: 12px; line-height: 1.5; }
+.advisor-result strong + p { margin-top: 7px; color: #dfd9d1; }
+.advisor-result > small { color: #c1b9ad; }
+
+@media (max-width: 1030px) {
+  .explorer .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 14px 14px 0 0; }
+  .explorer .active-bar { border-radius: 0 0 14px 14px; }
+  .filters label:last-child { grid-column: 1 / -1; }
+  .explorer .table-wrap { background: transparent; box-shadow: none; overflow: visible; margin-top: 12px; }
+  .explorer table, .explorer tbody { display: block; }
+  .explorer thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .explorer tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .explorer tr { background: white; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: start; border-radius: 14px; padding: 18px; }
+  .explorer tbody tr td:nth-child(n) { width: auto; padding: 0; border: none; }
+  .explorer td:first-child, .explorer td:nth-child(2) { grid-column: span 2; }
+  .explorer td:first-child strong { color: #6a5d51; font-size: 12px; }
+  .explorer td:first-child small { display: none; }
+  .explorer td:nth-child(2) { font-size: 17px; font-weight: 600; }
+  .explorer td:nth-child(4), .explorer td:nth-child(8) { text-align: right; align-self: center; }
+  .explorer tbody tr td[data-label] { padding-top: 10px; border-top: 1px solid #eee7df; font-size: 16px; }
+  .explorer td[data-label]::before { display: block; content: attr(data-label); font-weight: 500; font-size: 12px; color: #665e55; margin-bottom: 4px; }
+  .explorer .history-btn, .explorer .source-link { display: inline-block; padding: 11px 15px; }
+  .explorer tr:has(.loading) { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  .explorer tbody { grid-template-columns: minmax(0, 1fr); }
+  .explorer .filters { padding: 9px; gap: 7px; }
+  .explorer .filters label { padding: 8px; }
+  .filters label span { font-size: 9px; letter-spacing: .03em; }
+  .explorer .active-bar { flex-wrap: wrap; gap: 12px 6px; justify-content: space-between; }
+  .active-bar .advisor-launch { padding: 11px 12px; font-size: 12px; }
+  .active-bar #price-update-summary { display: block; line-height: 1.5; font-size: 11px; order: 1; flex-basis: 100%; }
+  .history-overlay { padding: 12px; }
+  .history-card { min-width: 0; padding: 24px 16px; }
+  .history-windows { gap: 6px; }
+  .history-windows section { padding: 10px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .explorer .filters { grid-template-columns: 1fr; }
+}

@@ -3,7 +3,11 @@ const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY
 const number = new Intl.NumberFormat('tr-TR');
 const date = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('tr-TR');
-const els = Object.fromEntries(['search','origin','business','price-change','weight-range','sort','product-rows','result-summary','prev','next','page-label','clear','stat-last-control','price-update-summary','footer-update','origin-guide','origin-guide-title','origin-guide-copy','advisor-launch','advisor-panel','advisor-close','advisor-messages','advisor-actions'].map(id => [id, document.getElementById(id)]));
+const filterIds = ['search','origin','business','availability','product-type','max-price','max-unit','price-change','weight-range','sort'];
+const els = Object.fromEntries([...filterIds,'product-rows','result-summary','prev','next','page-label','clear','stat-last-control','price-update-summary','footer-update','origin-guide','origin-guide-title','origin-guide-copy','advisor-launch','advisor-panel','advisor-close','advisor-messages','advisor-actions'].map(id => [id, document.getElementById(id)]));
+const unitPrices = new Map(), searchIndex = new Map();
+const normalizeQuery = value => String(value).normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/ı/g,'i');
+let publishedDate = null;
 let all = [], filtered = [], page = 1, history = {}, dailyComparisonDate = null, originGuides = {};
 const pageSize = 30;
 const priceChangeCounts = new Map();
@@ -102,7 +106,15 @@ function orderByPriceChanges(rows) {
 
 function sortProducts(rows, sort) {
   if (sort === 'changes-desc') return orderByPriceChanges(rows);
-  return rows.sort((a,b) => sort === 'price-asc' ? (a.price ?? Infinity) - (b.price ?? Infinity) : a.business.localeCompare(b.business, 'tr'));
+  const price = row => sort.startsWith('unit-') ? unitPrices.get(row) : row.price;
+  return rows.sort((a,b) => {
+    if (sort !== 'business') {
+      const x = price(a), y = price(b);
+      if ((x == null) !== (y == null)) return x == null ? 1 : -1;
+      if (x != null && x !== y) return sort.endsWith('desc') ? y - x : x - y;
+    }
+    return a.business.localeCompare(b.business, 'tr');
+  });
 }
 
 /* ------------------------------------------------------ fiyat geçmişi grafiği */
@@ -216,6 +228,7 @@ function createHistoryOverlay() {
     <p class="history-eyebrow"></p>
     <h3 id="history-title"></h3>
     <div class="history-stats"></div>
+    <div class="history-windows"></div>
     <div class="history-chart-wrap"></div>
     <ul class="history-list"></ul>
   </div>`;
@@ -232,6 +245,24 @@ function closeHistoryModal() {
   lastHistoryTrigger?.focus();
 }
 
+function periodSummary(row, points) {
+  const windows = row.priceWindows;
+  const summaries = [30, 90].map(days => {
+    const daily = windows?.[days];
+    const start = new Date(Date.parse(publishedDate) - days * 86400000).toISOString().slice(0, 10);
+    const observed = points.filter(([day]) => day >= start && day < publishedDate);
+    const count = daily?.days ?? observed.length;
+    const min = daily?.min ?? (count ? Math.min(...observed.map(point => point[1])) : null);
+    const coverage = daily ? `${count}/${days} gün doğrulandı` : `${count} kayıtlı gün`;
+    return `<section><strong>Önceki ${days} gün</strong><span>${coverage}</span>
+      <span>${count ? 'En düşük ' + money.format(min) : 'Fiyat kaydı yok'}</span>
+      ${daily ? '<span>Medyan ' + money.format(daily.median) + '</span>' : ''}</section>`;
+  });
+  return summaries.join('') + `<p>${shortDate.format(asDate(publishedDate))} öncesindeki kayıtlar kullanılır.
+    Eksik günler doldurulmaz. İndirim etiketi için stok ve fiyatın 30 gün boyunca doğrulanması
+    ve bugünkü fiyatın bu dönemin en düşük fiyatından az olması gerekir.</p>`;
+}
+
 function openHistoryModal(row, trigger) {
   const rawPoints = row.variantId == null ? [] : historyFor(row);
   const points = observedHistory(rawPoints);
@@ -243,6 +274,7 @@ function openHistoryModal(row, trigger) {
   const statsEl = historyOverlay.querySelector('.history-stats');
   const chartWrap = historyOverlay.querySelector('.history-chart-wrap');
   const listEl = historyOverlay.querySelector('.history-list');
+  historyOverlay.querySelector('.history-windows').innerHTML = periodSummary(row, points);
 
   if (!points.length) {
     statsEl.innerHTML = '';
@@ -292,6 +324,8 @@ function weightMatches(row, range) {
   if (row.grams == null) return false;
   if (range === 'lt250') return row.grams < 250;
   if (range === 'eq250') return row.grams === 250;
+  if (range === 'eq500') return row.grams === 500;
+  if (range === 'eq1000') return row.grams === 1000;
   if (range === 'gt250') return row.grams > 250;
   return true;
 }
@@ -355,15 +389,23 @@ function advisorSelect(options, buttonLabel, onSelect) {
   return select;
 }
 
+function advisorPool() {
+  const today = todayInIstanbul();
+  return all.filter(row => showOffer(row, today, 'current') && globalThis.CoffeeRecommender.eligibleCoffee(row)
+    && globalThis.CoffeeRecommender.brewScore(row, advisorState.prefs.brew) >= 0
+    && (!advisorState.prefs.origin || advisorState.prefs.origin === 'any' || advisorState.prefs.origin === row.origin)
+    && (!advisorState.prefs.budget || advisorState.prefs.budget === 'any' || row.price <= Number(advisorState.prefs.budget)));
+}
+
 function askAdvisorOrigin() {
   advisorBubble('Hangi menşeyi tercih edersiniz? Emin değilseniz “Fark etmez” diyebilirsiniz.');
-  const origins = [...new Set(all.map((row) => row.origin))]
+  const origins = [...new Set(advisorPool().map((row) => row.origin))]
     .filter((origin) => origin && origin !== 'Erişilemedi' && !origin.includes(' | '))
     .sort((a, b) => a.localeCompare(b, 'tr'));
   const select = advisorSelect([['any', 'Fark etmez'], ...origins.map((origin) => [origin, origin])], 'Devam et', (value, label) => {
     advisorState.prefs.origin = value;
     advisorBubble(label, 'user');
-    if (value !== 'any') advisorBubble(`${label} hakkında: ${originGuideCopy(value)}`);
+    if (value !== 'any') advisorBubble(originGuideCopy(value));
     askAdvisorBudget();
   });
   const guide = document.createElement('aside');
@@ -391,10 +433,7 @@ function askAdvisorBudget() {
 
 function askAdvisorGrams() {
   advisorBubble('Hangi paket gramajını istersiniz?');
-  const counts = new Map();
-  all.forEach((row) => { if (row.grams) counts.set(row.grams, (counts.get(row.grams) || 0) + 1); });
-  const grams = [...counts.entries()].filter(([, count]) => count >= 5)
-    .sort((a, b) => b[1] - a[1]).slice(0, 7).map(([value]) => value).sort((a, b) => a - b);
+  const grams = [...new Set(advisorPool().map(row => row.grams).filter(value => value > 0))].sort((a,b) => a - b);
   advisorSelect([['any', 'Fark etmez'], ...grams.map((value) => [String(value), `${number.format(value)} g`])], 'Önerileri göster', (value, label) => {
     advisorState.prefs.grams = value; advisorBubble(label, 'user'); showAdvisorResults();
   });
@@ -411,24 +450,34 @@ function showAdvisorResults() {
     return;
   }
   advisorBubble(result.recommendations.length >= 5
-    ? `Stokta olduğu doğrulanan ${number.format(result.matches.length)} eşleşme arasından beş seçenek buldum. İlk kart en ucuz, son kart en pahalı eşleşmedir.`
-    : `Bu tercihlere uyan ve stokta olduğu doğrulanan ${number.format(result.recommendations.length)} ürün buldum; mevcut eşleşmelerin tamamını gösteriyorum.`);
+    ? `${number.format(result.matches.length)} eşleşmeden beşini seçtim. İlk ve son kart paket fiyatı aralığını gösteriyor. Diğer seçimlerde demleme yöntemini, farklı satıcıları ve 100 g fiyatını dikkate aldım.`
+    : `Tercihlerinize uyan ${number.format(result.recommendations.length)} ürün buldum. Her birinin fiyatı ve stoğu bugün doğrulandı.`);
 
   const list = document.createElement('div'); list.className = 'advisor-results';
   result.recommendations.forEach((row, index) => {
     const card = document.createElement('article'); card.className = 'advisor-result';
-    const badge = index === 0 ? 'En ucuz' : index === result.recommendations.length - 1 ? 'En pahalı' : 'Alternatif';
-    card.innerHTML = `<span>${badge}</span><span class="advisor-stock">● Stokta</span><h3>${esc(row.product)}</h3><p>${esc(row.business)} · ${esc(row.origin)} · ${number.format(row.grams)} g</p><strong>${money.format(row.price)}</strong><small>Son stok kontrolü ${shortDate.format(asDate(row.stockVerifiedAt))}</small><a href="${esc(row.url)}" target="_blank" rel="noopener">Ürüne git ↗</a>`;
+    const badge = result.recommendations.length === 1 ? 'Eşleşme' : index === 0 ? 'En düşük paket fiyatı' : index === result.recommendations.length - 1 ? 'En yüksek paket fiyatı' : 'Alternatif';
+    const why = globalThis.CoffeeRecommender.explain(row, advisorState.prefs);
+    card.innerHTML = `<span>${badge}</span><span class="advisor-stock">● Stokta</span><h3>${esc(row.product)}</h3>
+      <p>${esc(row.business)} · ${esc(row.origin)} · ${number.format(row.grams)} g</p>
+      <strong>${money.format(row.price)} · ${money.format(unitPrices.get(row))} / 100 g</strong>
+      <p>${esc(why)}</p><small>Son stok kontrolü ${shortDate.format(asDate(row.stockVerifiedAt))}</small>
+      <a href="${esc(row.url)}" target="_blank" rel="noopener">Ürüne git ↗</a>`;
     list.appendChild(card);
   });
   els['advisor-messages'].appendChild(list);
-  els['advisor-messages'].scrollTop = els['advisor-messages'].scrollHeight;
+  els['advisor-messages'].scrollTop += list.getBoundingClientRect().top - els['advisor-messages'].getBoundingClientRect().top - 12;
   advisorButtons([['restart', 'Yeniden başla'], ['close', 'Kapat']], (value) => value === 'close' ? closeAdvisor() : resetAdvisor());
 }
 
 function resetAdvisor() {
   advisorState.prefs = {}; advisorState.started = true;
   els['advisor-messages'].innerHTML = '';
+  if (publishedDate !== todayInIstanbul()) {
+    advisorBubble('Bugünün fiyat ve stok bilgileri henüz yayımlanmadı. Yeni tarama geldiğinde tekrar deneyebilirsiniz.');
+    advisorButtons([['close', 'Kapat']], closeAdvisor);
+    return;
+  }
   advisorBubble('Merhaba! Birkaç kısa seçimle size uygun kahveleri bulacağım. Hangi ekipmanla demliyorsunuz?');
   advisorButtons(brewOptions, (value, label) => {
     advisorState.prefs.brew = value; advisorBubble(label, 'user'); askAdvisorOrigin();
@@ -448,16 +497,48 @@ function closeAdvisor() {
   els['advisor-launch'].focus();
 }
 
+function availableToday(row, today) {
+  return row.variantId != null && publishedDate === today && row.priceVerifiedAt === today
+    && row.priceStale === false && Number.isFinite(row.price) && row.price > 0;
+}
+
+function verifiedStock(row, today) {
+  if (publishedDate !== today || row.stockVerifiedAt !== today || row.stockStale !== false) return null;
+  return ['Stokta', 'Tükendi'].includes(row.stock) ? row.stock : null;
+}
+
+function showOffer(row, today, mode) {
+  const stock = verifiedStock(row, today);
+  if (mode === 'all') return true;
+  if (mode === 'unknown') return !stock && row.variantId != null;
+  if (mode === 'sold') return stock === 'Tükendi';
+  return availableToday(row, today) && (mode === 'priced' || stock === 'Stokta');
+}
+
+function hasDiscount(row, today) {
+  return row.priceWindows?.discount === true && row.priceWindows[30]?.days === 30
+    && row.price < row.priceWindows[30].min && showOffer(row, today, 'current');
+}
+
 function applyFilters() {
-  const q = els.search.value.trim().toLocaleLowerCase('tr');
-  filtered = (els.sort.value === 'changes-desc' ? priceChangeOrder : all).filter(row => {
-    const text = `${row.business} ${row.product} ${row.origin} ${(row.aliases || []).join(' ')} ${row.instagram || ''}`.toLocaleLowerCase('tr');
-    const weightRange = els['weight-range'].value;
-    const change = els['price-change'].value;
-    return (!q || text.includes(q)) && (!els.origin.value || row.origin === els.origin.value) && (!els.business.value || row.business === els.business.value)
-      && (!change || priceChangeStatus(row) === change)
-      && weightMatches(row, weightRange);
-  });
+  const terms = normalizeQuery(els.search.value.trim()).split(/\s+/).filter(Boolean);
+  const today = todayInIstanbul();
+  if (publishedDate && publishedDate < today) {
+    dailyComparisonDate = null;
+    els['price-update-summary'].textContent = 'Bugünün taraması henüz yayımlanmadı.';
+  }
+  const change = els['price-change'].value;
+  const maxPrice = els['max-price'].value, maxUnit = els['max-unit'].value;
+  const within = (value, cap) => !cap || (value != null && value <= Number(cap));
+  filtered = (els.sort.value === 'changes-desc' ? priceChangeOrder : all).filter(row =>
+    showOffer(row, today, els.availability.value)
+    && (!els.origin.value || row.origin === els.origin.value)
+    && (!els.business.value || row.business === els.business.value)
+    && (!els['product-type'].value || row.productType === els['product-type'].value)
+    && (change === 'discount' ? hasDiscount(row, today) : !change || priceChangeStatus(row) === change)
+    && within(row.price, maxPrice) && within(unitPrices.get(row), maxUnit)
+    && weightMatches(row, els['weight-range'].value)
+    && terms.every(term => searchIndex.get(row).includes(term)));
   filtered = sortProducts(filtered, els.sort.value);
   updateOriginGuide();
   page = 1; render();
@@ -469,14 +550,43 @@ function historyCell(row) {
   return `<button type="button" class="history-btn" data-variant="${row.variantId}">Geçmiş</button>`;
 }
 
+function productLine(row, today) {
+  const unit = unitPrices.get(row);
+  const stock = verifiedStock(row, today);
+  const state = row.variantId == null ? 'Takip kaydı' : stock || 'Stok belirsiz';
+  return `<tr>
+    <td><strong>${esc(row.business)}</strong><small>${esc(row.businessStatus)}</small></td>
+    <td>${esc(row.product)}<small class="stock-label${stock === 'Stokta' ? ' in-stock' : ''}">${state}</small></td>
+    <td><span class="origin-pill">${esc(row.origin)}</span></td>
+    <td>${available(row.grams, v => number.format(v) + ' g')}</td>
+    <td data-label="Paket fiyatı">${priceCell(row, today)}</td>
+    <td data-label="100 g fiyatı" class="unit-cell">${unit == null ? '—' : money.format(unit)}</td>
+    <td class="history-cell">${historyCell(row)}</td>
+    <td>${row.url ? '<a class="source-link" href="' + esc(row.url) + '" target="_blank" rel="noopener">Siteye git ↗</a>' : ''}</td>
+  </tr>`;
+}
+
+function emptyResults(today) {
+  const current = els.availability.value === 'current';
+  const message = current && publishedDate !== today
+    ? 'Bugünün taraması henüz yayımlanmadı. Son tarama ' + shortDate.format(asDate(publishedDate)) + '.'
+    : els['price-change'].value === 'discount'
+      ? 'Önceki 30 gün boyunca stokta ve fiyatı doğrulanmış, bugün daha ucuz bir eşleşme bulunamadı.'
+      : 'Bu filtrelerle eşleşen kayıt bulunamadı.';
+  return `<tr><td colspan="8" class="loading">${message}
+    <button type="button" class="empty-action">${current ? 'Tüm kayıtları göster' : 'Filtreleri sıfırla'}</button></td></tr>`;
+}
+
 function render() {
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
   const rows = filtered.slice((page-1)*pageSize, page*pageSize);
   const today = todayInIstanbul();
-  els['product-rows'].innerHTML = rows.length ? rows.map(row => `<tr><td><strong>${esc(row.business)}</strong><small>${esc(row.businessStatus)}</small></td><td>${esc(row.product)}</td><td><span class="origin-pill">${esc(row.origin)}</span></td><td>${available(row.grams, v => `${number.format(v)} g`)}</td><td>${priceCell(row, today)}</td><td class="history-cell">${historyCell(row)}</td><td>${row.url ? `<a class="source-link" href="${esc(row.url)}" target="_blank" rel="noopener">Web sitesine git ↗</a>` : ''}</td></tr>`).join('') : '<tr><td colspan="7" class="loading">Bu filtrelerle eşleşen kayıt bulunamadı.</td></tr>';
+  els['product-rows'].innerHTML = rows.length ? rows.map(row => productLine(row, today)).join('') : emptyResults(today);
   const products = filtered.filter(row => row.catalogStatus === 'Ürün kaydı').length;
   const tracking = filtered.length - products;
-  els['result-summary'].textContent = `${number.format(filtered.length)} toplam kayıt: ${number.format(products)} ürün + ${number.format(tracking)} takip kaydı`;
+  els['result-summary'].textContent = `${number.format(products)} ürün` +
+    (tracking ? ` · ${number.format(tracking)} takip kaydı` : '') +
+    (filtered.length ? ` · ${number.format(new Set(filtered.map(row => row.business)).size)} işletme` : '');
   els['page-label'].textContent = `${page} / ${pages}`;
   els.prev.disabled = page === 1; els.next.disabled = page === pages;
 }
@@ -485,17 +595,24 @@ function priceCell(row, today) {
   const value = available(row.price, money.format);
   if (row.variantId == null) return value;
   const priceDate = row.price != null && row.priceVerifiedAt
-    ? `<small>${row.priceStale || row.priceVerifiedAt !== today ? 'Son doğrulanan fiyat' : 'Fiyat doğrulandı'} · ${shortDate.format(asDate(row.priceVerifiedAt))}</small>`
+    ? `<small>${availableToday(row, today) ? 'Fiyat doğrulandı' : 'Son doğrulanan fiyat'} · ${shortDate.format(asDate(row.priceVerifiedAt))}</small>`
     : '';
   const stockDate = row.stockVerifiedAt && (row.stockStale || row.stockVerifiedAt !== today)
     ? `<small>Son stok kontrolü · ${shortDate.format(asDate(row.stockVerifiedAt))}</small>` : '';
-  return `${value}${priceDate}${stockDate}`;
+  const deal = hasDiscount(row, today) ? '<small class="deal">30 günün en düşüğünden ucuz</small>' : '';
+  return `<strong>${value}</strong>${deal}${priceDate}${stockDate}`;
 }
 
 Promise.all([fetch(`${base}data/products.json`).then(r=>r.json()), fetch(`${base}data/metadata.json`).then(r=>r.json()), fetch(`${base}data/price_history.json`).then(r=>r.json()).catch(() => ({})), fetch(`${base}origin-guides.json`).then(r=>r.json())]).then(([products, meta, priceHistory, guides]) => {
   // Veri üretimindeki kaynak filtresine ek savunma: eski/önbelleklenmiş bir
   // veri dosyası gelse bile bağlantısız satırı kullanıcıya gösterme.
   all = products.filter((row) => row.url); filtered = all; history = priceHistory; originGuides = guides;
+  publishedDate = meta.checkedAt;
+  for (const row of all) {
+    unitPrices.set(row, globalThis.CoffeeRecommender.pricePer100g(row));
+    searchIndex.set(row, normalizeQuery([row.business, row.product, row.origin, row.productType,
+      ...(row.aliases || []), row.instagram].join(' ')));
+  }
   const today = todayInIstanbul();
   dailyComparisonDate = meta.priceComparisonFrom && meta.priceComparisonCheckedAt === today
     ? meta.priceComparisonCheckedAt : null;
@@ -504,6 +621,7 @@ Promise.all([fetch(`${base}data/products.json`).then(r=>r.json()), fetch(`${base
   priceChangeOrder = shuffleRows(all);
   shuffleRows([...new Set(all.map(row => row.business))]).forEach((business, index) => businessOrder.set(business, index));
   fillSelect(els.origin, [...new Set(all.map(r=>r.origin))]); fillSelect(els.business, [...new Set(all.map(r=>r.business))]);
+  fillSelect(els['product-type'], [...new Set(all.map(r=>r.productType).filter(Boolean))]);
   document.getElementById('stat-businesses').textContent = number.format(meta.businesses); document.getElementById('stat-products').textContent = number.format(meta.namedProducts); document.getElementById('stat-origins').textContent = number.format(meta.origins);
   document.getElementById('nav-count').textContent = meta.freshPriceBusinesses == null
     ? `${number.format(meta.businesses)} işletme · ${number.format(meta.namedProducts)} ürün`
@@ -516,9 +634,22 @@ Promise.all([fetch(`${base}data/products.json`).then(r=>r.json()), fetch(`${base
   els['footer-update'].textContent = `Son yayımlanan tarama · ${date.format(asDate(meta.checkedAt))}`;
   els['advisor-launch'].hidden = false;
   applyFilters();
-}).catch(() => { els['product-rows'].innerHTML = '<tr><td colspan="7" class="loading">Veri yüklenemedi.</td></tr>'; });
+  // Açık bırakılan sekmede İstanbul günü değişince dünkü satışları bugünün
+  // fiyatı ve stoğu olarak göstermeyi bırak. Yeni veri veya tarama isteme.
+  if (typeof window !== 'undefined' && publishedDate === today) {
+    const expire = () => {
+      if (todayInIstanbul() === today) return;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', expire);
+      applyFilters();
+      if (advisorState.started) resetAdvisor();
+    };
+    const interval = window.setInterval(expire, 30000);
+    document.addEventListener('visibilitychange', expire);
+  }
+}).catch(() => { els['product-rows'].innerHTML = '<tr><td colspan="8" class="loading">Veri yüklenemedi.</td></tr>'; });
 
-['search','origin','business','price-change','weight-range','sort'].forEach(id => els[id].addEventListener(id === 'search' ? 'input' : 'change', () => {
+filterIds.forEach(id => els[id].addEventListener(id === 'search' || id.startsWith('max-') ? 'input' : 'change', () => {
   if (id === 'price-change') {
     if (['up', 'down'].includes(els[id].value)) els.sort.value = 'changes-desc';
     else if (els.sort.value === 'changes-desc') els.sort.value = 'business';
@@ -526,8 +657,20 @@ Promise.all([fetch(`${base}data/products.json`).then(r=>r.json()), fetch(`${base
   applyFilters();
 }));
 els.prev.addEventListener('click', () => { page--; render(); }); els.next.addEventListener('click', () => { page++; render(); });
-els.clear.addEventListener('click', () => { ['search','origin','business','price-change','weight-range'].forEach(id => els[id].value=''); els.sort.value='business'; applyFilters(); });
+function resetFilters(availability = 'current') {
+  filterIds.forEach(id => els[id].value = '');
+  els.sort.value = 'business';
+  els.availability.value = availability;
+  applyFilters();
+}
+els.clear.addEventListener('click', () => resetFilters());
 els['product-rows'].addEventListener('click', (e) => {
+  if (e.target.closest('.empty-action')) {
+    const mode = els.availability.value === 'current' ? 'all' : 'current';
+    resetFilters(mode);
+    els.availability.focus();
+    return;
+  }
   const btn = e.target.closest('.history-btn');
   if (!btn) return;
   const row = filtered.find((r) => String(r.variantId) === btn.dataset.variant);
