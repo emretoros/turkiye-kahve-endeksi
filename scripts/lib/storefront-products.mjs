@@ -5,7 +5,7 @@ import { extractJsonLdNodes, productNodesFrom } from './jsonld.mjs';
 // shipping threshold, aggregate low price or an unrelated seller's copy.
 const paths = new Map([
   ['keobs.com.tr', /^\/urun\/[a-z0-9-]+$/],
-  ['kahvedunyasi.com', /^\/urun\/[a-z0-9-]*(?:espresso|kahve)[a-z0-9-]*-\d+-?(?:kg|gr|g)-p-\d+$/],
+  ['kahvedunyasi.com', /^\/urun\/[a-z0-9-]*(?:espresso|kahve)[a-z0-9-]*-\d+-?(?:kg|gr|g)(?:cekirdek|kagit-filtre)?-p-\d+$/],
   ['chocoffeeroastery.com', /^\/tr\/[a-z0-9]+-[a-z0-9-]+$/]
 ]);
 
@@ -88,18 +88,31 @@ function kahveDunyasi(html, url) {
       || p.slug !== pathOf(url) || !p.slug.endsWith('-p-' + p.id) || !/^GM\d+$/.test(p.productCode)
       || !['turk kahvesi', 'espresso', 'filtre kahve'].includes(category)
       || p.breadcrumbs?.[1]?.href !== '/kahve-c-40' || p.isCustomizable !== false
-      || !Array.isArray(p.variants) || p.variants.length || !Number.isInteger(p.stock) || p.stock < 0
+      || !Array.isArray(p.variants) || !Number.isInteger(p.stock) || p.stock < 0
       || price?.currencyCode !== 'TRY' || !Number.isSafeInteger(price.original) || price.original <= 0
       || price.original !== price.discountedPrice || price.discountAmount !== 0) return [];
   const name = html.match(/<h1>([^<]+)<\/h1>/)?.[1].replaceAll('&#x27;', "'").trim();
   if (!name || typeof p.productName !== 'string' || name !== p.productName.trim()
       || /[+&]|\b(?:set\w*|paket\w*|kapsul\w*|hediye\w*|adet)\b/.test(normalize(name))) return [];
-  const m = /^(?:(12'li|4'lü) )?[^\d]+ (\d+\s*(?:g|gr|kg))\.?$/i.exec(name);
+  // Each grind has its own URL, id, price and inventory. Read only the selected one.
+  const grind = p.slug.match(/(?:kg|gr|g)(cekirdek|kagit-filtre)-p-\d+$/)?.[1];
+  let packageName = name;
+  if (grind) {
+    const selected = p.variants.filter(v => v?.id === p.id || v?.slug === p.slug || v?.productCode === p.productCode);
+    const v = selected[0], label = v?.variationOption?.name;
+    if (selected.length !== 1 || v.id !== p.id || v.slug !== p.slug || v.productCode !== p.productCode
+        || v.productName !== p.productName || v.variationType !== 'GrindingType'
+        || v.stock !== p.stock || v.price?.original !== price.original || v.price.currencyCode !== 'TRY'
+        || v.price.discountedPrice !== price.discountedPrice || v.price.discountAmount !== 0
+        || normalize(label).replaceAll(' ', '-') !== grind || !name.endsWith('-' + label)) return [];
+    packageName = name.slice(0, -label.length - 1);
+  } else if (p.variants.length) return [];
+  const m = /^(?:(12'li|4'lü) )?[^\d]+ (\d+\s*(?:g|gr|kg))\.?$/i.exec(packageName);
   const prefix = p.slug.match(/^\/urun\/(\d+l[iu])-/)?.[1];
   if (!m || prefix !== (m[1] ? normalize(m[1]).replace("'", '') : undefined)) return [];
   const packCount = m[1] ? Number.parseInt(m[1], 10) : 1;
   const { grams } = packageWeight(packCount + 'x' + m[2]);
-  const slugWeight = p.slug.match(/-(\d+-?(?:kg|gr|g))-p-\d+$/)?.[1].replace('-', '');
+  const slugWeight = p.slug.match(/-(\d+-?(?:kg|gr|g))(?:cekirdek|kagit-filtre)?-p-\d+$/)?.[1].replace('-', '');
   if (packageWeight(slugWeight).grams * packCount !== grams) return [];
   const visible = html.match(/<div class="[^"]*_price_container"><span class="[^"]*_normal_price">([\d.,]+) TL<\/span><\/div>/);
   if (!grams || !visible || tlCents(visible[1]) !== price.original || price.originalStr !== visible[1] + ' TL') return [];

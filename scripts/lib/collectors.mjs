@@ -17,6 +17,9 @@ import { countedPackage } from './package-count.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
 import { kaaveCapsuleWeight, petraSetWeight } from './net-weight.mjs';
 import { productStore, isStoreProduct, storeProductRecords } from './storefront-products.mjs';
+import { coffeePageRecords } from './coffee-pages.mjs';
+import { retailPageRecords } from './retail-pages.mjs';
+import { homesteadWeight, mocWeight, ikasSalePrice, offerPackages, fugaOptions, probadorStock } from './merchant-options.mjs';
 
 function withBundleWeight(record) {
   const bundle = bundleWeight(record);
@@ -97,6 +100,7 @@ function shopifyPackWeight(product, variant, variantTitle, host, description) {
       hasSingle: product.variants?.some(v => v.title === '1'), options: product.options
     }) ?? { ...measured, packCount: null };
   }
+  if (host === 'homestead.coffee') return homesteadWeight(product, variant);
   const shippingWeight = Number(variant?.grams);
   // Shipping weight is an estimate for clearly categorized coffee. It cannot
   // replace an already known net weight.
@@ -205,11 +209,15 @@ const metaContent = (html, key) => {
  * alandan alınır; HTML gövdesindeki rastgele TL sayıları asla kullanılmaz.
  */
 export function productFromHtmlMeta(html, pageUrl) {
+  return htmlMetaRecordsFromPage(html, pageUrl)[0] ?? null;
+}
+
+export function htmlMetaRecordsFromPage(html, pageUrl) {
   const price = toNumber(metaContent(html, 'product:price:amount') || metaContent(html, 'price'));
-  if (price === null) return null;
+  if (price === null) return [];
   const name = metaContent(html, 'og:title')
     || clean(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
-  if (!name) return null;
+  if (!name) return [];
   const description = metaContent(html, 'og:description') || metaContent(html, 'description');
   const attributeWeights = [...String(html).matchAll(/(?:value|data-value|aria-label)=["']([^"']*(?:\d{2,4}\s*(?:g|gr|gram)|\d+(?:[.,]\d+)?\s*kg)[^"']*)["']/gi)]
     .map((match) => match[1]).join(' ');
@@ -222,7 +230,7 @@ export function productFromHtmlMeta(html, pageUrl) {
     `\\\\?"slug(?:Tr|En)?\\\\?":\\\\?"${escapedSlug}\\\\?"[\\s\\S]{0,8000}?\\\\?"gram\\\\?":\\\\?"([^"\\\\]+)`, 'i'
   ))?.[1] || '';
   const weightOptions = `${attributeWeights} ${embeddedWeight}`;
-  return {
+  const record = {
     platform: 'html-meta', host: hostOf(pageUrl),
     platformProductId: metaContent(html, 'product:retailer_item_id') || null,
     platformVariantId: null, urlPath: pathOf(pageUrl), url: pageUrl,
@@ -234,6 +242,7 @@ export function productFromHtmlMeta(html, pageUrl) {
     currency: metaContent(html, 'product:price:currency') || 'TRY',
     productType: null, descriptionText: description.slice(0, 400)
   };
+  return record.host === 'fugacoffee.co' ? fugaOptions(html, record) : [record];
 }
 
 /* ------------------------------------------------------------------ Ticimax */
@@ -328,7 +337,13 @@ export async function collectTicimax(origin, {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
       const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
-      if (html) records.push(...ticimaxRecordsFromModel(extractTicimaxModel(html), pageUrl));
+      if (!html) continue;
+      const model = extractTicimaxModel(html);
+      if (hostOf(pageUrl) === 'artukbey.com' && model?.product && !model.products) {
+        records.push(...coffeePageRecords(html, pageUrl, { extractTicimaxModel, ticimaxRecordsFromModel }));
+      } else {
+        records.push(...ticimaxRecordsFromModel(model, pageUrl));
+      }
     }
   }));
   return records;
@@ -602,13 +617,19 @@ function findProduct(node, depth = 0) {
 
 export async function collectIkasProduct(pageUrl, { retry = false } = {}) {
   const html = await request(pageUrl, { type: 'html', retry });
+  return ikasRecordsFromHtml(html, pageUrl);
+}
+
+export function ikasRecordsFromHtml(html, pageUrl) {
   const product = findProduct(nextData(html)?.props);
   if (!product) return [];
 
   const host = hostOf(pageUrl);
   const urlPath = pathOf(pageUrl);
+  const fallback = host === 'moc.com.tr' ? mocWeight(clean(product.description)) : null;
   return (product.variants || []).map((variant) => {
     const values = (variant.variantValues || []).map((value) => value.name).join(' ');
+    const measured = firstPackageWeight(values, product.name);
     const acrossStores = Array.isArray(variant.stocks) && variant.stocks.length
       && variant.stocks.every((item) => stockQuantity(item.stockCount) !== null)
       ? variant.stocks.reduce((sum, item) => sum + Number(item.stockCount), 0) : null;
@@ -621,10 +642,11 @@ export async function collectIkasProduct(pageUrl, { retry = false } = {}) {
       url: variantUrl(pageUrl, 'vid', variant.id),
       productName: clean(product.name),
       variantTitle: clean(values),
-      ...firstPackageWeight(values, product.name),
+      ...(fallback && !measured.gramsVerified ? fallback : measured),
       optionSignature: optionSignature(`${values} ${product.name}`),
       price: num(variant.prices?.[0]?.sellPrice ?? variant.price),
       listPrice: num(variant.prices?.[0]?.buyPrice ?? null),
+      ...(['twentysixcoffeeworks.com', 'wholebeancoffee.co'].includes(host) ? ikasSalePrice(variant) : {}),
       inStock: variant.isActive === false ? false : stockQuantity(variant.stock ?? acrossStores),
       currency: 'TRY',
       productType: (product.categories || []).map((c) => c.name).join(' / ') || null,
@@ -635,7 +657,9 @@ export async function collectIkasProduct(pageUrl, { retry = false } = {}) {
 
 export async function collectIkas(origin, { maxProducts = 400, diagnostics = collectDiagnostics() } = {}) {
   const xml = await request(`${origin}/products.xml`, { type: 'html' });
-  const candidates = sitemapLocs(xml);
+  const host = hostOf(origin);
+  const candidates = sitemapLocs(xml).filter(url =>
+    !['twentysixcoffeeworks.com', 'wholebeancoffee.co'].includes(host) || sameShop(host, url));
   const urls = candidates.slice(0, maxProducts);
   diagnostics.truncated ||= candidates.length > maxProducts;
 
@@ -694,7 +718,10 @@ export async function collectJsonLdSite(origin, {
       // The first Product is the main item. Later blocks may describe widgets.
       const [product] = productNodesFrom(extractJsonLdNodes(html));
       if (product && clean(product.name)) pages[index] = {
-        url: pageUrl, path: pathOf(pageUrl), product, alternateUrls: productLocaleAlternates(html, pageUrl)
+        url: pageUrl, path: pathOf(pageUrl), product, alternateUrls: productLocaleAlternates(html, pageUrl),
+        packages: offerPackages(host, html, pageUrl, product),
+        retail: host === 'fabriekcoffee.com' && /^\/tr\/products\//.test(pathOf(pageUrl))
+          ? retailPageRecords(html, pageUrl) : []
       };
     }
   }));
@@ -725,6 +752,10 @@ export async function collectJsonLdSite(origin, {
   const knownCollisions = new Set(knownJsonLdProductIds);
   const resolvedPathsByProductId = new Map();
   for (const page of primaryPages) {
+    if (page.retail.length) {
+      records.push(...page.retail);
+      continue;
+    }
     const productId = jsonLdProductId(page.product);
     const reusedProductId = knownCollisions.has(productId) || productIds.get(productId)?.size > 1;
     const offers = offersOf(page.product);
@@ -739,7 +770,8 @@ export async function collectJsonLdSite(origin, {
       const price = toNumber(offer.price);
       const offerName = clean(offer.name);
       const label = offerName.startsWith(name) ? offerName.slice(name.length).trim() : offerName;
-      const measured = firstPackageWeight(label, name, description);
+      const primary = firstPackageWeight(label, name);
+      const measured = primary.gramsVerified ? primary : page.packages?.[index] ?? packageWeight(description);
       const packageInfo = host === 'kaave.com.tr' && offers.length === 1
         ? kaaveCapsuleWeight(productId, name, measured) : measured;
       const sku = skus[index];
@@ -828,7 +860,13 @@ export async function collectHtmlMetaSite(origin, {
   maxPages = 150, concurrency = 5, diagnostics = collectDiagnostics(),
   loadHtml = requestHtml, discover = discoverCatalogUrls
 } = {}) {
-  const candidates = await discover(origin, { diagnostics, loadHtml });
+  const discovered = await discover(origin, { diagnostics, loadHtml });
+  // The sitemap lists only the parent. The shop also publishes this specific
+  // selection with its own stock, SKU, weight and price.
+  const parent = '/urun/kuru-kahve-ogutulmus-arabica-turk-kahvesi';
+  const candidates = hostOf(origin) === 'sanalbaharat.com' && discovered.some(u => pathOf(u) === parent)
+    ? [...new Set(['https://www.sanalbaharat.com' + parent + '-cekirdek-koyu-kavrum-250-gr', ...discovered])]
+    : discovered;
   const urls = candidates.slice(0, maxPages);
   diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
@@ -837,8 +875,11 @@ export async function collectHtmlMetaSite(origin, {
     while (cursor < urls.length) {
       const pageUrl = urls[cursor++];
       const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
-      const record = html ? productFromHtmlMeta(html, pageUrl) : null;
-      if (record) records.push(record);
+      if (!html) continue;
+      const host = hostOf(pageUrl);
+      const selected = host === 'coffeemanifesto.com' ? coffeePageRecords(html, pageUrl)
+        : host === 'sanalbaharat.com' ? retailPageRecords(html, pageUrl) : [];
+      records.push(...(selected.length ? selected : htmlMetaRecordsFromPage(html, pageUrl)));
     }
   }));
   return records;
@@ -891,12 +932,30 @@ function wixFixedPackageGrams(product) {
 
 export function wixRecordsFromProducts(products, origin) {
   const host = hostOf(origin);
+  const byAmount = host === 'lagetomcoffee.com' || host === 'oldschooltr.com';
   const records = [];
   for (const product of products) {
     const name = clean(product.name);
     if (!name) continue;
-    const weightOption = product.options.find((option) =>
-      /ağırlık|agirlik|gramaj|paket|size|weight/i.test(`${option.title || ''} ${option.key || ''}`));
+    const weightOption = product.options.find((option) => byAmount
+      ? normalize(option.title) === 'miktar' && normalize(option.key) === 'miktar'
+      : /ağırlık|agirlik|gramaj|paket|size|weight/i.test(`${option.title || ''} ${option.key || ''}`));
+    if (byAmount && (!weightOption || !Array.isArray(weightOption.selections)
+        || product.isVisible !== true || product.currency !== 'TRY')) continue;
+    if (byAmount) {
+      const ids = weightOption.selections.map(s => String(s?.id));
+      // Miktar can also mean piece count. Every size must carry its own unit,
+      // and the option IDs must not collide with a grind selector.
+      if (new Set(ids).size !== ids.length
+          || product.options.some(o => o !== weightOption && o.selections?.some(s => ids.includes(String(s?.id))))
+          || weightOption.selections.some(s => {
+            const g = packageWeight(s?.value).grams;
+            return !g || s.id == null || [s.description, s.key].some(t => {
+              const other = packageWeight(t);
+              return other.gramsVerified && other.grams !== g;
+            });
+          })) continue;
+    }
     const weightBySelection = new Map((weightOption?.selections || [])
       .map((selection) => [String(selection.id), firstPackageWeight(selection.value, selection.description, selection.key).grams])
       .filter(([, grams]) => grams));
@@ -919,6 +978,7 @@ export function wixRecordsFromProducts(products, origin) {
     for (const item of product.productItems) {
       if (item.isVisible === false) continue;
       const selections = (item.optionsSelections || []).map(String);
+      if (byAmount && (item.isVisible !== true || !item.id || selections.filter(id => weightBySelection.has(id)).length !== 1)) continue;
       const weightId = selections.find((id) => weightBySelection.has(id));
       const grams = weightBySelection.get(weightId) ?? fixedGrams;
       const price = num(item.price);
@@ -952,7 +1012,7 @@ export function wixRecordsFromProducts(products, origin) {
     // Ana fiyatı yalnızca ilk gramaj seçimi henüz üretilmediyse ekliyoruz.
     const firstWeight = [...weightBySelection.entries()][0];
     const representedGrams = new Set([...grouped.values()].map(({ record }) => record.grams));
-    if (firstWeight && !representedGrams.has(firstWeight[1])) {
+    if (!byAmount && firstWeight && !representedGrams.has(firstWeight[1])) {
       const [selectionId, grams] = firstWeight;
       const price = num(product.price);
       if (grams && price) records.push({
@@ -1018,7 +1078,16 @@ export function enjekteRecordsFromHtml(html, pageUrl) {
 
     const url = new URL(href.replace(/&amp;/g, '&'), pageUrl).href;
     const priceByVariant = new Map();
-    for (const match of chunk.matchAll(/<div class=["']variantprice(?:\s+active)?["'][^>]*id=["']variantprice(\d+)["'][^>]*>[\s\S]*?<div class=["']price["']>[\s\S]*?<span>([^<]+)<\/span>[\s\S]*?<samp>([^<]+)<\/samp>/gi)) {
+    const stockByVariant = new Map();
+    // Missing price markup must not borrow the next variant's price and combine
+    // it with this variant's stock. Probador places both on the same card.
+    const cards = host === 'probadorcolectiva.com'
+      ? /<div class=["']variantprice(?:\s+active)?["'][^>]*id=["']variantprice(\d+)["'][^>]*>\s*<div class=["']price["']>\s*(?:<small>₺<\/small>\s*)?<span>([^<]+)<\/span>\s*<samp>([^<]+)<\/samp>/gi
+      : /<div class=["']variantprice(?:\s+active)?["'][^>]*id=["']variantprice(\d+)["'][^>]*>[\s\S]*?<div class=["']price["']>[\s\S]*?<span>([^<]+)<\/span>[\s\S]*?<samp>([^<]+)<\/samp>/gi;
+    for (const match of chunk.matchAll(cards)) {
+      if (host === 'probadorcolectiva.com') {
+        stockByVariant.set(match[1], stockByVariant.has(match[1]) ? null : probadorStock(match[0]));
+      }
       const major = num(match[2]);
       const cents = Number(clean(match[3]));
       const price = major && Number.isFinite(cents) ? major + cents / 100 : major;
@@ -1036,7 +1105,7 @@ export function enjekteRecordsFromHtml(html, pageUrl) {
         platformProductId: productId, platformVariantId: option.id,
         urlPath: pathOf(url), url, productName: name, variantTitle: option.label,
         grams, gramsVerified: true, optionSignature: optionSignature(option.label), price, listPrice: null,
-        inStock: null, currency: 'TRY', productType: null, descriptionText: ''
+        inStock: stockByVariant.get(option.id) ?? null, currency: 'TRY', productType: null, descriptionText: ''
       });
     }
   }
@@ -1159,9 +1228,36 @@ function sharedStorefrontPages(origin, byteLimit) {
   return { loadHtml, discover, accessDenied: () => denied };
 }
 
-// These three sites publish structured data in product pages, without a
-// standalone pricing API. Use the store's own sitemap and no other probes.
-async function collectStoreProducts(origin, host) {
+// These stores publish per-option data in the product page itself. Read the
+// declared product sitemap, never a second storefront after an access refusal.
+const productPageCatalogs = new Map([
+  ['lagetomcoffee.com', { child: /^\/store-products-sitemap\.xml$/, path: /^\/product-page\/[^/]+$/ }],
+  ['oldschooltr.com', { child: /^\/store-products-sitemap\.xml$/, path: /^\/product-page\/[^/]+$/ }],
+  ['online.mehmetefendi.com', { child: /^\/sitemap\/products\/\d+\.xml$/, path: /^\/[^/]+$/ }],
+  ['kahvefabrikasi.com', { child: /^\/sitemap\/products\/\d+\.xml$/, path: /^\/[^/]/ }],
+  ['sezycoffee.com', { child: /^\/product-sitemap\d*\.xml$/, path: /^\/urun\/[^/]+$/ }],
+  ['magaza.castorcoffee.com.tr', { child: /^\/wp-sitemap-posts-product-\d+\.xml$/, path: /^\/urun\/[^/]+$/ }],
+  ['milestonescoffee.com', { path: /^\/urun\/[^/]+$/ }]
+]);
+
+function sameShop(host, url) {
+  return (url.startsWith('https://' + host + '/') || url.startsWith('https://www.' + host + '/'))
+    && !/[?#\\]/.test(url) && hostOf(url) === host;
+}
+
+function productPageOffers(host, html, url) {
+  if (host === 'oldschooltr.com' || host === 'lagetomcoffee.com') {
+    const products = extractWixProducts(html).filter(product =>
+      typeof product.urlPart === 'string' && pathOf(url) === '/product-page/' + product.urlPart.toLowerCase());
+    return products.length === 1 ? wixRecordsFromProducts(products, url) : [];
+  }
+  if (host === 'online.mehmetefendi.com') {
+    return coffeePageRecords(html, url, { extractTicimaxModel, ticimaxRecordsFromModel });
+  }
+  return retailPageRecords(html, url);
+}
+
+async function collectStoreProducts(origin, host, catalog) {
   const platform = 'storefront-products';
   const records = [];
   const diagnostics = collectDiagnostics();
@@ -1171,14 +1267,26 @@ async function collectStoreProducts(origin, host) {
     await requestHtml(origin);
     current = origin + sitemap;
     const xml = await requestHtml(current);
-    const urls = rankCatalogUrls(sitemapLocs(xml).filter(url => isStoreProduct(host, url)));
-    const limit = 100;
-    diagnostics.truncated = urls.length > limit;
+    let links = sitemapLocs(xml);
+    if (catalog?.child) {
+      const children = [...new Set(links.filter(url => sameShop(host, url) && catalog.child.test(pathOf(url))))];
+      if (!children.length) throw new Error('Doğrulanmış ürün haritası bulunamadı');
+      diagnostics.truncated = children.length > 12;
+      links = [];
+      for (current of children.slice(0, 12)) {
+        links.push(...sitemapLocs(await requestHtml(current)));
+      }
+    }
+    const urls = rankCatalogUrls(links.filter(url => catalog
+      ? sameShop(host, url) && catalog.path.test(pathOf(url)) : isStoreProduct(host, url)));
+    const limit = catalog ? 400 : 100;
+    diagnostics.truncated ||= urls.length > limit;
     let consecutiveFailures = 0;
     for (current of urls.slice(0, limit)) {
       diagnostics.attemptedPages++;
       try {
-        records.push(...storeProductRecords(await requestHtml(current), current));
+        const html = await requestHtml(current);
+        records.push(...(catalog ? productPageOffers(host, html, current) : storeProductRecords(html, current)));
         consecutiveFailures = 0;
       } catch (error) {
         if (deniesAccess(error) || deferRequests(error) || ++consecutiveFailures >= 3) throw error;
@@ -1201,6 +1309,11 @@ export async function collectSite(origin, {
 } = {}) {
   const host = productStore(origin);
   if (host) return collectStoreProducts(origin, host);
+  const shop = hostOf(origin);
+  const catalog = productPageCatalogs.get(shop);
+  if (catalog && sameShop(shop, origin + '/') && new URL(origin).pathname === '/') {
+    return collectStoreProducts(origin.replace(/\/$/, ''), shop, catalog);
+  }
   if (hostOf(origin) === 'kahhve.com') {
     const diagnostics = collectDiagnostics();
     try {

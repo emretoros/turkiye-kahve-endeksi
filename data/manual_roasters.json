@@ -55,7 +55,38 @@
   {
     "business": "Lagetom Coffee",
     "website": "https://www.lagetomcoffee.com",
-    "note": "Resmî Wix mağazası doğrulandı; ürün ve fiyatlar erişilebilir, ancak gramaj bilgisinin özel Wix alanından çıkarılması gerekiyor — 2026-08-20."
+    "note": "Wix mağazasındaki Miktar seçenekleri 15 Aralık 2026 tarihinde doğrulandı."
+  },
+  {
+    "business": "Old School Roastery",
+    "website": "https://www.oldschooltr.com",
+    "note": "15 Aralık 2026 · Las Moras Colombia paketleri, https://www.oldschooltr.com/product-page/las-moras-colombia"
+  },
+  {
+    "business": "ROR Cafe & Roastery",
+    "website": "https://www.rorcafe.com.tr",
+    "catalogUrl": "https://www.rorcafe.com.tr",
+    "catalogPlatform": "jsonld",
+    "note": "15 Aralık 2026 · Burundi Rumanda, https://www.rorcafe.com.tr/urun/burundi-rumanda-kayanza-250g"
+  },
+  {
+    "business": "Twentysix Coffee",
+    "website": "https://twentysixcoffeeworks.com",
+    "catalogUrl": "https://twentysixcoffeeworks.com",
+    "catalogPlatform": "ikas",
+    "note": "15 Aralık 2026 · Guatemala Huehuetenango, https://twentysixcoffeeworks.com/guatemala-huehuetenango"
+  },
+  {
+    "business": "Whole Bean Coffee",
+    "website": "https://wholebeancoffee.co",
+    "catalogUrl": "https://wholebeancoffee.co",
+    "catalogPlatform": "ikas",
+    "note": "15 Aralık 2026 · NITE, https://wholebeancoffee.co/nite"
+  },
+  {
+    "business": "Kurukahveci Mehmet Efendi",
+    "catalogUrl": "https://online.mehmetefendi.com",
+    "note": "15 Aralık 2026 · Resmî mağaza, https://online.mehmetefendi.com/colombia-cekirdek-kahve-250g"
   },
   {
     "business": "Mona Coffee",
@@ -87,6 +118,7 @@
   {
     "business": "Castor Coffee Roaster",
     "website": "https://castorcoffee.com.tr",
+    "catalogUrl": "https://magaza.castorcoffee.com.tr",
     "businessStatus": "Doğrulandı",
     "note": "Resmî mağaza, Yalova'daki kavurma atölyesi ve haftalık taze kavrum faaliyeti doğrulandı — 2026-09-05."
   },

@@ -19,9 +19,12 @@ export function buildBusinessList(rows, manualEntries = []) {
 
   for (const row of rows) {
     if (!row || !row.business) continue;
-    if (!byBusiness.has(row.business)) {
-      byBusiness.set(row.business, {
-        business: row.business,
+    // The two historical spellings point to the same store and roaster ID.
+    const business = row.business === 'RoasterLab' && hostOf(row.url) === 'roasterlab.com.tr'
+      ? 'Roasterlab' : row.business;
+    if (!byBusiness.has(business)) {
+      byBusiness.set(business, {
+        business,
         city: row.city ?? null,
         businessStatus: row.businessStatus ?? null,
         instagram: row.instagram ?? null,
@@ -31,7 +34,7 @@ export function buildBusinessList(rows, manualEntries = []) {
     if (row.url) {
       const host = hostOf(row.url);
       if (host) {
-        const entry = byBusiness.get(row.business);
+        const entry = byBusiness.get(business);
         entry.hostCounts.set(host, (entry.hostCounts.get(host) || 0) + 1);
         (entry.sourceUrls ??= new Set()).add(row.url);
       }
