@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { assertPublishable, assessCollection, assessPublication, istanbulDate, publicationPlan } from './lib/collection-health.mjs';
+import { assertCatalogIntegrity } from './lib/catalog-integrity.mjs';
 
 const reportPath = 'data/run_report_latest.json';
 const checkpointPath = 'data/collection_checkpoint.json';
@@ -30,8 +31,15 @@ async function fileDigests() {
   return Object.fromEntries(digests);
 }
 
+function verifyCatalogVersion(metadata) {
+  if (metadata && metadata.catalogVersion !== checkpoint.catalogVersion) {
+    throw new Error('Katalog sürümü kabul edilen veriyle eşleşmiyor.');
+  }
+}
+
 async function verifySnapshot(metadata = null) {
   assertPublishable({ checkpoint, report: readJson(reportPath), metadata });
+  verifyCatalogVersion(metadata);
   const actual = await fileDigests();
   for (const file of collectionFiles) {
     if (actual[file] !== checkpoint.digests?.[file]) throw new Error(`Kabul edilen koşudan sonra ${file} değişmiş.`);
@@ -69,6 +77,9 @@ if (command === 'date') {
   writeFileSync(diagnosticPath, JSON.stringify(diagnostic, null, 2));
   console.log(JSON.stringify(diagnostic, null, 2));
   if (audit.accepted) {
+    // Önceki kabul kaydı eski kurallarla tekrar derlenebilir. Yeni kuralları
+    // ilk kez kapsam denetiminden geçen yeni veriyle birlikte etkinleştir.
+    nextCheckpoint.catalogVersion = 2;
     nextCheckpoint.digests = await fileDigests();
     writeFileSync(checkpointPath, `${JSON.stringify(nextCheckpoint, null, 2)}\n`);
   }
@@ -78,11 +89,30 @@ if (command === 'date') {
   const metadata = outputDir ? readJson(`${outputDir}/metadata.json`) : null;
   await verifySnapshot(metadata);
   if (metadata) {
-    const audit = assessPublication(checkpoint, readJson(`${outputDir}/products.json`), metadata);
+    const rows = readJson(`${outputDir}/products.json`);
+    const audit = assessPublication(checkpoint, rows, metadata);
     const { visiblePriceRows, visiblePriceBusinesses } = audit;
     const latest = checkpoint.history.at(-1);
     if (diagnosticFile) writeFileSync(diagnosticFile, JSON.stringify(audit, null, 2));
     if (!audit.accepted) throw new Error(audit.problems.join(' '));
+    if (checkpoint.catalogVersion === 2) {
+      assertCatalogIntegrity({
+        rows, metadata, history: readJson(`${outputDir}/price_history.json`),
+        mixedSets: readJson(`${outputDir}/mixed_sets.json`),
+        products: readJson('data/products.json'), variants: readJson('data/variants.json'),
+        roasters: readJson('data/roasters.json'), observations: readFileSync('data/price_observations.ndjson', 'utf8')
+      });
+      // Eşit satır sayıları, farklı kimliklere ait geçmiş kaybını gizleyebilir.
+      // Sadece ön denetimi geçen çıktının özetlerini yeni kabul kaydına bağla.
+      const digests = {};
+      for (const file of ['products.json', 'metadata.json', 'price_history.json', 'mixed_sets.json']) {
+        digests[file] = createHash('sha256').update(readFileSync(`${outputDir}/${file}`)).digest('hex');
+        if (command === 'verify' && digests[file] !== checkpoint.catalogDigests?.[file]) {
+          throw new Error(`Katalog dosyası yayın öncesi doğrulamayla eşleşmiyor: ${file}`);
+        }
+      }
+      if (command === 'preflight') checkpoint.catalogDigests = digests;
+    }
     if (command === 'preflight') {
       Object.assign(latest, { visiblePriceRows, visiblePriceBusinesses });
       writeFileSync(checkpointPath, `${JSON.stringify(checkpoint, null, 2)}\n`);
@@ -94,7 +124,9 @@ if (command === 'date') {
   const [site] = args;
   const response = await fetch(`${site}/data/metadata.json?check=${Date.now()}`, { signal: AbortSignal.timeout(8_000) });
   if (!response.ok) throw new Error(`Pages verisi okunamadı: HTTP ${response.status}`);
-  assertPublishable({ checkpoint, report: readJson(reportPath), metadata: await response.json() });
+  const metadata = await response.json();
+  assertPublishable({ checkpoint, report: readJson(reportPath), metadata });
+  verifyCatalogVersion(metadata);
 } else {
   throw new Error(`Bilinmeyen yayın işlemi: ${command || '(boş)'}`);
 }

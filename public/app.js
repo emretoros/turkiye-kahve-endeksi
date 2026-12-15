@@ -26,8 +26,25 @@ function priceChangeStatus(row) {
   return 'same';
 }
 
+// Birleştirilmiş görünümde dahi iki kaynak serisini değiştirme. Önbellekte
+// farklı yayınlardan dosyalar varsa çelişen fiyatları aynı grafiğe taşıma.
+function historyFor(row) {
+  const own = history[row.variantId] || [];
+  const ids = row.historyVariantIds;
+  if (!Array.isArray(ids) || !ids.includes(row.variantId)) return own;
+  const days = new Map();
+  for (const id of ids) {
+    if (!Number.isSafeInteger(id) || !Array.isArray(history[id])) return own;
+    for (const [day, price] of history[id]) {
+      if (days.has(day) && days.get(day) !== price) return own;
+      days.set(day, price);
+    }
+  }
+  return [...days].sort(([a], [b]) => a.localeCompare(b));
+}
+
 function countPriceChanges(row) {
-  const points = (history[row.variantId] || [])
+  const points = historyFor(row)
     .filter(point => Array.isArray(point) && typeof point[0] === 'string' && Number.isFinite(point[1]) && point[1] > 0)
     .slice().sort((a, b) => a[0].localeCompare(b[0]));
   let changes = 0;
@@ -216,7 +233,7 @@ function closeHistoryModal() {
 }
 
 function openHistoryModal(row, trigger) {
-  const rawPoints = row.variantId == null ? [] : (history[row.variantId] || []);
+  const rawPoints = row.variantId == null ? [] : historyFor(row);
   const points = observedHistory(rawPoints);
   if (!historyOverlay) historyOverlay = createHistoryOverlay();
   lastHistoryTrigger = trigger || null;
@@ -447,7 +464,7 @@ function applyFilters() {
 }
 
 function historyCell(row) {
-  const points = row.variantId == null ? null : history[row.variantId];
+  const points = row.variantId == null ? null : historyFor(row);
   if (!points || !points.length) return '<span class="missing">—</span>';
   return `<button type="button" class="history-btn" data-variant="${row.variantId}">Geçmiş</button>`;
 }
