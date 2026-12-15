@@ -19,6 +19,10 @@ import { kaaveCapsuleWeight, petraSetWeight } from './net-weight.mjs';
 import { productStore, isStoreProduct, storeProductRecords } from './storefront-products.mjs';
 import { coffeePageRecords } from './coffee-pages.mjs';
 import { retailPageRecords } from './retail-pages.mjs';
+import { retailStockRecords } from './retail-stock.mjs';
+import { shopifyNetWeight, oldJavaWeight, whirlProductUrls, whirlPageRecords } from './merchant-weight.mjs';
+import { collectShopierCoffee, isShopierCoffeeCatalog } from './shopier-coffee.mjs';
+import { collectOctagon } from './octagon.mjs';
 import { homesteadWeight, mocWeight, ikasSalePrice, offerPackages, fugaOptions, probadorStock } from './merchant-options.mjs';
 
 function withBundleWeight(record) {
@@ -90,6 +94,8 @@ function shopifyPackWeight(product, variant, variantTitle, host, description) {
     const net = petraSetWeight(product, description, measured);
     if (net) return net;
   }
+  const declared = shopifyNetWeight(host, product, variant, measured);
+  if (declared) return declared;
   if (measured.gramsVerified) {
     if (host !== 'shazel.com.tr' || !measured.grams || (variantTitle && !/^\d+$/.test(variantTitle))) return measured;
     if (variantTitle && variant.option1 != null && variant.option1 !== variantTitle) {
@@ -539,6 +545,9 @@ export async function collectWoo(origin, { maxPages = 20, variationConcurrency =
         : attributeWeight
           ? { grams: attributeWeight, gramsVerified: true }
           : packageWeight(product.name);
+      if (host === 'oldjavacoffee.com' && !packageInfo.gramsVerified && !packageInfo.grams) {
+        packageInfo = oldJavaWeight(product, v, variationId);
+      }
       if (host === 'coffeemamma.com.tr' && /^adet\s*:/i.test(label.trim())) {
         const pack = !labelWeight.gramsVerified && !attributeWeight && countedPackage({
           host, platform: 'woocommerce', name: product.name, label, grams: packageInfo.grams, options: rawAttributes
@@ -864,9 +873,18 @@ export async function collectHtmlMetaSite(origin, {
   // The sitemap lists only the parent. The shop also publishes this specific
   // selection with its own stock, SKU, weight and price.
   const parent = '/urun/kuru-kahve-ogutulmus-arabica-turk-kahvesi';
-  const candidates = hostOf(origin) === 'sanalbaharat.com' && discovered.some(u => pathOf(u) === parent)
-    ? [...new Set(['https://www.sanalbaharat.com' + parent + '-cekirdek-koyu-kavrum-250-gr', ...discovered])]
-    : discovered;
+  const site = hostOf(origin);
+  const prefix = [];
+  if (site === 'sanalbaharat.com' && discovered.some(u => pathOf(u) === parent)) {
+    prefix.push('https://www.sanalbaharat.com' + parent + '-cekirdek-koyu-kavrum-250-gr');
+  }
+  if (site === 'espressoperfetto.com' && discovered.some(u => pathOf(u) === '/urun/rocky-mountains-blend')) {
+    prefix.push('https://www.espressoperfetto.com/urun/rocky-mountains-blend-250-gr');
+  }
+  if (site === 'kahve.com') {
+    prefix.push(...discovered.filter(u => pathOf(u).startsWith('/urun/moliendo-')));
+  }
+  const candidates = prefix.length ? [...new Set([...prefix, ...discovered])] : discovered;
   const urls = candidates.slice(0, maxPages);
   diagnostics.truncated ||= candidates.length > maxPages;
   const records = [];
@@ -877,6 +895,12 @@ export async function collectHtmlMetaSite(origin, {
       const html = await enumeratedPage(diagnostics, pageUrl, (url) => loadHtml(url, { retry: true }));
       if (!html) continue;
       const host = hostOf(pageUrl);
+      if (host === 'kahve.com' || host === 'espressoperfetto.com') {
+        const base = htmlMetaRecordsFromPage(html, pageUrl);
+        const verified = retailStockRecords(html, pageUrl, base[0]);
+        records.push(...(verified.length ? verified : base.map(record => ({ ...record, inStock: null }))));
+        continue;
+      }
       const selected = host === 'coffeemanifesto.com' ? coffeePageRecords(html, pageUrl)
         : host === 'sanalbaharat.com' ? retailPageRecords(html, pageUrl) : [];
       records.push(...(selected.length ? selected : htmlMetaRecordsFromPage(html, pageUrl)));
@@ -1303,12 +1327,50 @@ async function collectStoreProducts(origin, host, catalog) {
     partial: diagnostics.failedPages > 0 || diagnostics.truncated, diagnostics };
 }
 
+// One seller's listing is not a platform-wide storefront. Stay on the
+// verified catalog, including when that seller is closed or access is denied.
+async function collectSellerListing(origin, platform, collect) {
+  const diagnostics = collectDiagnostics();
+  try {
+    const records = await collect(origin, { diagnostics, loadHtml: requestHtml });
+    const error = records.length ? null : 'Satıcıya ait paketli ürün doğrulanamadı';
+    return { platform, records, diagnostics, error, errors: error ? [error] : [],
+      partial: diagnostics.failedPages > 0 || diagnostics.truncated };
+  } catch (err) {
+    notePageFailure(diagnostics, origin, err);
+    diagnostics.accessDenied = deniesAccess(err);
+    return { platform, records: [], diagnostics, error: err.message, errors: [err.message], partial: true };
+  }
+}
+
+async function collectWhirl(origin, { loadHtml, diagnostics }) {
+  const links = whirlProductUrls(await loadHtml(origin));
+  diagnostics.truncated = links.length > 100;
+  const records = [];
+  for (const url of links.slice(0, 100)) {
+    diagnostics.attemptedPages++;
+    try {
+      records.push(...whirlPageRecords(await loadHtml(url), url));
+    } catch (err) {
+      if (deniesAccess(err) || deferRequests(err)) throw err;
+      notePageFailure(diagnostics, url, err);
+      if (diagnostics.failedPages >= 3) break;
+    }
+  }
+  return records;
+}
+
 /** Siteyi yoklar, hangi platformda olduğunu tespit eder ve uygun toplayıcıyı çalıştırır. */
 export async function collectSite(origin, {
   knownJsonLdProductIds = [], preferredPlatform = null, htmlCacheByteLimit = 12 * 1024 * 1024
 } = {}) {
   const host = productStore(origin);
   if (host) return collectStoreProducts(origin, host);
+  if (isShopierCoffeeCatalog(origin)) return collectSellerListing(origin, 'shopier', collectShopierCoffee);
+  if (origin === 'https://octagonroastery.com') return collectSellerListing(origin, 'octagon', collectOctagon);
+  if (origin === 'https://shop.thewhirl.com.tr/alisveris') {
+    return collectSellerListing(origin, 'html-meta', collectWhirl);
+  }
   const shop = hostOf(origin);
   const catalog = productPageCatalogs.get(shop);
   if (catalog && sameShop(shop, origin + '/') && new URL(origin).pathname === '/') {
