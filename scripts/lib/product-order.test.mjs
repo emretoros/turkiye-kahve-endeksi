@@ -56,6 +56,21 @@ async function application(products, extraHistory = {}, seed = 123, now = '2026-
   };
 }
 
+test('ortak fiyat grafiği iki özgün seriyi değiştirmeden altı günü sıralar', async () => {
+  const old = [['2026-09-28', 275], ['2026-11-29', 275]];
+  const recent = [['2026-11-24', 275], ['2026-12-01', 275], ['2026-12-14', 275], ['2026-12-15', 275]];
+  const product = row(29782, 'HAD Coffee Roaster', [275], { historyVariantIds: [24356,29782] });
+  const app = await application([product], { 24356: old, 29782: recent });
+  const actual = JSON.parse(app.evaluate('JSON.stringify(historyFor(all[0]))'));
+  assert.deepEqual(actual, [...old, ...recent].sort(([a],[b]) => a.localeCompare(b)));
+  assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(history[24356])')), old);
+  assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(history[29782])')), recent);
+  app.evaluate("history[24356].push(['2026-12-14', 275])");
+  assert.equal(app.evaluate('historyFor(all[0]).length'), 6);
+  app.evaluate('history[24356][2][1] = 100');
+  assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(historyFor(all[0]))')), recent);
+});
+
 test('counts increases and decreases, excluding the baseline and unchanged observations', async () => {
   const app = await application([
     row(1, 'A', [100, 100, 120, 90, 90, 100]), row(2, 'B', [100, 100]), row(3, 'C', [100])

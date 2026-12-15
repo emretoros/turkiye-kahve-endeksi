@@ -3,11 +3,8 @@
  * price_observations.ndjson) public/data/products.json ve metadata.json
  * üretir. site build zincirinin bir parçası ("npm run data").
  *
- * Eski prepare-data.mjs source/broad_products.json (tek seferlik, düz liste)
- * okuyordu. Bu sürüm kalıcı kimlik deposunu okur:
- *   - Ürün/varyant kimliği zaten collect-identity.mjs'te sabitlendi, burada
- *     TEKRAR dedupe/eşleştirme YAPILMIYOR (eski identityGroups mantığı
- *     kaldırıldı — artık gereksiz, hatta zararlı olurdu).
+ *   - Kaynak kimlikler sabit kalır. Doğrulanmış eski teklif yalnızca
+ *     gösterimde güncel teklife bağlanabilir.
  *   - Günlük fiyat karşılaştırması ardışık iki günün doğrulanmış
  *     fiyatlarını aynı gramajdaki varyant için karşılaştırır.
  *   - Tarama başarısız olduğunda yakın tarihli katalog korunur ve
@@ -20,6 +17,10 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { scopeDecision } from './lib/catalog-scope.mjs';
+import { optionGroups } from './lib/catalog-options.mjs';
+import { linkRiominas, riominasPair } from './lib/riominas.mjs';
+import { assertCatalogIntegrity } from './lib/catalog-integrity.mjs';
 import { isRateLimit } from './lib/source-status.mjs';
 import { storedWeights } from './lib/package-count.mjs';
 import { sameNetWeight } from './lib/net-weight.mjs';
@@ -32,7 +33,9 @@ import {
 
 const root = path.resolve(import.meta.dirname, '..');
 const dataDir = path.join(root, 'data');
-const publicData = path.join(root, 'public', 'data');
+// Önizleme, kabul edilen yayının dosyalarını ve kontrol noktasını değiştirmez.
+const preview = process.argv.includes('--preview');
+const publicData = preview ? path.join(root, '.astro', 'catalog-preview') : path.join(root, 'public', 'data');
 await fs.mkdir(publicData, { recursive: true });
 
 async function readJson(name, fallback) {
@@ -49,6 +52,11 @@ const variants = await readJson('variants', []);
 const { storedSaleGrams, historyOnly } = storedWeights(products, variants);
 const scrapeRuns = await readJson('scrape_runs', []);
 const checkpoint = await readJson('collection_checkpoint', null);
+// Eski bir kabul kaydını aynı içerikle yeniden derle. Yalnızca yeni bir
+// doğrulanmış veri kümesi katalog sürümünü ilerletebilir.
+const revised = preview || checkpoint?.catalogVersion === 2;
+const riominas = revised ? riominasPair(products, variants, roasters) : null;
+const archived = new Set(riominas ? [riominas.former.id] : []);
 
 if (!roasters.length) {
   console.error('data/roasters.json boş ya da bulunamadı — önce scripts/collect-identity.mjs çalıştırılmalı.');
@@ -222,6 +230,26 @@ const DATA_STATUS_NOTE = {
 
 /* -------------------------------------------------------------------- satırlar */
 
+function originalGroups(activeVariants) {
+  const variantGroups = new Map();
+  for (const variant of activeVariants) {
+    const total = storedSaleGrams(variant);
+    const gramsKey = Number.isFinite(total) ? total : 'unknown';
+    const key = `${gramsKey}::${coffeeVariantChoiceKey(variant.label)}`;
+    if (!variantGroups.has(key)) variantGroups.set(key, []);
+    variantGroups.get(key).push(variant);
+  }
+  return Array.from(variantGroups.values(), variants => ({ variants }));
+}
+
+function representative(group, sourceAvailable) {
+  if (!sourceAvailable) return chooseRepresentativeVariant(group);
+  const priced = group.filter(v => priceVerificationDate(v) === runDate);
+  const current = priced.filter(v => stockVerificationDate(v) === runDate);
+  return chooseRepresentativeVariant(current.length ? current : priced.length ? priced : group);
+}
+
+const mixedSets = [];
 const excluded = [];
 const rows = [];
 const placeholderSeen = new Set();
@@ -257,42 +285,46 @@ for (const roaster of roasters) {
     const productUrl = product.url
       || (roaster.website && product.urlPath ? `${roaster.website}${product.urlPath}` : (roaster.website || null));
     const reason = catalogExclusion(product, roaster, productUrl);
-    if (reason) {
+    const activeVariants = [];
+    const sets = [];
+    for (const variant of variantsByProduct.get(product.id) || []) {
+      const decision = revised ? scopeDecision(product, variant, roaster) : null;
+      const separate = decision === 'mixed' || decision === 'exclude';
+      if (separate) archived.add(variant.id);
+      if (!variant.isActive || !isRecent(variant.lastSeen) || historyOnly.has(variant.id)) continue;
+      if (reason && decision !== 'coffee') continue;
+      if (separate) {
+        if (decision === 'mixed') sets.push(variant);
+        excluded.push({ business: roaster.name, product: product.name,
+          exclusionReason: decision === 'mixed' ? 'Karma set' : 'Kahve dışı seçenek' });
+      } else {
+        activeVariants.push(variant);
+      }
+    }
+    if (reason && !activeVariants.length) {
       excluded.push({ business: roaster.name, product: product.name, exclusionReason: reason });
       continue;
     }
 
-    const activeVariants = (variantsByProduct.get(product.id) || [])
-      .filter((v) => v.isActive && isRecent(v.lastSeen) && !historyOnly.has(v.id));
-    if (!activeVariants.length) continue;
-
-    // Mağazalar aynı kahveyi Çekirdek, V60, Kağıt Filtre, Metal Filtre vb.
-    // öğütme seçenekleriyle ayrı varyantlar halinde yayınlayabiliyor. Ürün ve
-    // gramaj aynıysa bu seçenekleri tek satıra indir; varsa Çekirdek varyantını
-    // kullan. Etikette gerçek bir kahve seçimi varsa (örn. Kenya / V60) seçim
-    // anahtarı korunur ve başka kahvelerle birleşmez.
-    const variantGroups = new Map();
-    for (const variant of activeVariants) {
-      const total = storedSaleGrams(variant);
-      const gramsKey = Number.isFinite(total) ? total : 'unknown';
-      const key = `${gramsKey}::${coffeeVariantChoiceKey(variant.label)}`;
-      if (!variantGroups.has(key)) variantGroups.set(key, []);
-      variantGroups.get(key).push(variant);
+    // Set bedeli diğer kalemleri de kapsar. Kilogram karşılaştırmasına katma.
+    for (const group of originalGroups(sets)) {
+      const v = representative(group.variants, sourceAvailable);
+      const date = priceVerificationDate(v);
+      mixedSets.push({ business: roaster.name, product: product.name, variantId: v.id,
+        variantIds: group.variants.map(item => item.id), label: v.label, url: publishedVariantUrl(productUrl, product, v),
+        price: isRecent(date) ? v.lastPrice : null, priceVerifiedAt: date,
+        priceStale: !sourceAvailable || date !== runDate });
     }
-    const productVariants = [...variantGroups.values()]
-      .map((group) => {
-        if (!sourceAvailable) return chooseRepresentativeVariant(group);
-        const currentPrices = group.filter((v) => priceVerificationDate(v) === runDate);
-        const currentPriceAndStock = currentPrices.filter((v) => stockVerificationDate(v) === runDate);
-        if (currentPriceAndStock.length) return chooseRepresentativeVariant(currentPriceAndStock);
-        return chooseRepresentativeVariant(currentPrices.length ? currentPrices : group);
-      })
-      .filter(Boolean);
+    if (!activeVariants.length) continue;
+    const groups = revised
+      ? optionGroups(product, roaster, activeVariants, storedSaleGrams, runDate)
+      : originalGroups(activeVariants);
 
     const origin = guessOrigin(product.name);
     const productType = guessProductType(product.name, origin);
 
-    for (const variant of productVariants) {
+    for (const group of groups) {
+      const variant = representative(group.variants, sourceAvailable);
       const total = storedSaleGrams(variant);
       const grams = Number.isFinite(total) && total > 0 ? total : null;
       const url = publishedVariantUrl(productUrl, product, variant);
@@ -312,8 +344,9 @@ for (const roaster of roasters) {
       }
 
       const choiceKey = coffeeVariantChoiceKey(variant.label);
-      const label = choiceKey && variant.label && !isWeightOnlyLabel(variant.label)
-        ? `${product.name} — ${variant.label}` : product.name;
+      const suffix = group.label ?? (choiceKey && variant.label && !isWeightOnlyLabel(variant.label)
+        ? variant.label : '');
+      const label = suffix ? `${product.name} — ${suffix}` : product.name;
       // Güncel fiyatı olmayan satırların da geçmişini hazırla.
       trustedPriceHistory(variant);
       const priceVerifiedAt = priceVerificationDate(variant);
@@ -352,9 +385,39 @@ for (const roaster of roasters) {
 // Kaynak bağlantısı olmayan kayıtları yayına hiç alma. Bu satırlar tabloda
 // "Kaynak: Erişilemedi" olarak görünmek yerine bütünüyle gizlenir; sıra
 // numaraları ve özet sayaçları yalnızca gerçekten yayımlanan satırlardan oluşur.
-const cleaned = rows
-  .filter((row) => typeof row.url === 'string' && row.url.trim())
-  .map((row, index) => ({ id: index + 1, ...row }));
+const linkedRows = rows.filter(row => typeof row.url === 'string' && row.url.trim());
+
+/* ------------------------------------------------------------ fiyat geçmişi */
+
+// Yayımdan ayrılan eski ölçümlerin doğrulanmış tarihçesi kendi kimliğinde
+// kalır. Son doğrulama günü her zaman ayrı bir fiyat gözlemi üretmez.
+const priceHistory = {};
+for (const variant of variants) {
+  // Kısmi yanıtta tek seçenek doğrulanabilir. Her iki seçeneğin geçmişi
+  // saklanır, yalnız teyit edilen seçenek görünümden ayrılır.
+  const addon = isStoredCoffeeNutzAddon(variant);
+  if (!addon && !archived.has(variant.id) && !historyOnly.has(variant.id)) continue;
+  const prices = trustedPriceHistory(variant).prices;
+  const date = priceVerificationDate(variant);
+  if ((addon || archived.has(variant.id)) && date) {
+    const priorDate = dayBefore(date);
+    const priorPrice = trustedPreviousPrice(variant, priorDate);
+    if (priorPrice !== null) prices.set(priorDate, priorPrice);
+  }
+  if (date) prices.set(date, variant.lastPrice);
+  if (prices.size) priceHistory[variant.id] = [...prices].sort(([a], [b]) => a.localeCompare(b));
+}
+for (const row of linkedRows) {
+  if (row.variantId == null) continue;
+  const priceByDate = trustedHistoryByVariant.get(row.variantId)?.prices || new Map();
+  if (row.previousPrice !== null) priceByDate.set(previousDate, row.previousPrice);
+  if (row.price !== null && row.priceVerifiedAt !== null) priceByDate.set(row.priceVerifiedAt, row.price);
+  const points = [...priceByDate].sort(([a], [b]) => a.localeCompare(b));
+  if (points.length) priceHistory[row.variantId] = points;
+}
+
+const duplicateRowsRemoved = linkRiominas(riominas, linkedRows, priceHistory);
+const cleaned = linkedRows.map((row, index) => ({ id: index + 1, ...row }));
 
 /* ------------------------------------------------------------------ metadata */
 
@@ -374,10 +437,8 @@ const metadata = {
   priceComparedRows: priceCompared.length,
   priceComparedBusinesses: new Set(priceCompared.map((row) => row.business)).size,
   priceChanges,
-  // Yeni modelde kimlik toplama anında (variantKey) sabitleniyor; burada
-  // ayrıca bir dedupe adımı yok, o yüzden bu her zaman 0 — alan yalnızca
-  // eski metadata şemasıyla uyum için tutuluyor.
-  duplicateRowsRemoved: 0,
+  duplicateRowsRemoved,
+  ...(revised ? { catalogVersion: 2, mixedSets: mixedSets.length } : {}),
   totalRows: cleaned.length,
   excludedRows: excluded.length,
   exclusions: excluded.reduce((counts, row) => {
@@ -391,37 +452,13 @@ const metadata = {
   origins: new Set(cleaned.map((row) => row.origin)).size
 };
 
+if (revised) {
+  assertCatalogIntegrity({ rows: cleaned, metadata, history: priceHistory, mixedSets, products, variants,
+    roasters, observations: observationsRaw });
+  await fs.writeFile(path.join(publicData, 'mixed_sets.json'), JSON.stringify(mixedSets));
+}
 await fs.writeFile(path.join(publicData, 'products.json'), JSON.stringify(cleaned));
 await fs.writeFile(path.join(publicData, 'metadata.json'), JSON.stringify(metadata, null, 2));
-
-/* ------------------------------------------------------------ fiyat geçmişi */
-
-// Yayımdan ayrılan eski ölçümlerin doğrulanmış tarihçesi kendi kimliğinde
-// kalır. Son doğrulama günü her zaman ayrı bir fiyat gözlemi üretmez.
-const priceHistory = {};
-for (const variant of variants) {
-  // Kısmi yanıtta tek seçenek doğrulanabilir. Her iki seçeneğin geçmişi
-  // saklanır, yalnız teyit edilen seçenek görünümden ayrılır.
-  const addon = isStoredCoffeeNutzAddon(variant);
-  if (!addon && !historyOnly.has(variant.id)) continue;
-  const prices = trustedPriceHistory(variant).prices;
-  const date = priceVerificationDate(variant);
-  if (addon && date) {
-    const priorDate = dayBefore(date);
-    const priorPrice = trustedPreviousPrice(variant, priorDate);
-    if (priorPrice !== null) prices.set(priorDate, priorPrice);
-  }
-  if (date) prices.set(date, variant.lastPrice);
-  if (prices.size) priceHistory[variant.id] = [...prices].sort(([a], [b]) => a.localeCompare(b));
-}
-for (const row of cleaned) {
-  if (row.variantId == null) continue;
-  const priceByDate = trustedHistoryByVariant.get(row.variantId)?.prices || new Map();
-  if (row.previousPrice !== null) priceByDate.set(previousDate, row.previousPrice);
-  if (row.price !== null && row.priceVerifiedAt !== null) priceByDate.set(row.priceVerifiedAt, row.price);
-  const points = [...priceByDate].sort(([a], [b]) => a.localeCompare(b));
-  if (points.length) priceHistory[row.variantId] = points;
-}
 await fs.writeFile(path.join(publicData, 'price_history.json'), JSON.stringify(priceHistory));
 
 console.log(JSON.stringify(metadata, null, 2));
