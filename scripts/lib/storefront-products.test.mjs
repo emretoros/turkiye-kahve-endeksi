@@ -80,6 +80,22 @@ test('Kahve Dünyası ignores unrelated products, invalid price units and unveri
   }
 });
 
+test('Kahve Dünyası uses only the matching grinding variant on its own URL', () => {
+  const url = 'https://www.kahvedunyasi.com/urun/antigua-yoresel-filtre-kahve-200gcekirdek-p-59';
+  const selected = { id: 59, slug: new URL(url).pathname, productName: 'Antigua Yöresel Filtre Kahve 200g-Çekirdek',
+    productCode: 'GM0041000297', stock: 1000, variationType: 'GrindingType', variationOption: { name: 'Çekirdek' },
+    price: { original: 29000, originalStr: '290,00 TL', currencyCode: 'TRY', discountedPrice: 29000, discountAmount: 0 } };
+  const other = { id: 297, slug: '/urun/antigua-yoresel-filtre-kahve-200gkagit-filtre-p-297',
+    productCode: 'GM0041000295', stock: 0, price: { original: 30000 } };
+  const page = variants => kd({ ...selected, categoryName: 'FİLTRE KAHVE', variants }).replace('1.200,00 TL', '290,00 TL');
+  const [r] = storeProductRecords(page([other, selected]), url);
+  assert.deepEqual([r.platformVariantId, r.grams, r.price, r.inStock], ['GM0041000297', 200, 290, true]);
+  for (const variants of [[], [other], [selected, selected], [{ ...selected, price: other.price }],
+    [{ ...selected, stock: 0 }], [{ ...selected, variationOption: { name: 'Kağıt Filtre' } }]]) {
+    assert.deepEqual(storeProductRecords(page(variants), url), []);
+  }
+});
+
 test('Cho reads each explicit size surcharge, preserving identity and leaving shared stock unknown', () => {
   const rows = storeProductRecords(cho, choUrl);
   assert.deepEqual(rows.map(r => [r.platformVariantId, r.grams, r.price, r.inStock]),
