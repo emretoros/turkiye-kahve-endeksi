@@ -4,10 +4,12 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../../public/app.js', import.meta.url), 'utf8');
+const recommender = await readFile(new URL('../../public/recommender.js', import.meta.url), 'utf8');
 const row = (id, business, prices, extra = {}) => ({
   id, variantId: id, business, product: `Coffee ${id}`, origin: 'Kenya', grams: 250,
   price: prices.at(-1), previousPrice: prices.at(-2) ?? null,
   priceVerifiedAt: '2026-10-03', priceStale: false,
+  stock: 'Stokta', stockVerifiedAt: '2026-10-03', stockStale: false, productType: 'Tek köken',
   url: `https://example.com/${id}`, catalogStatus: 'Ürün kaydı', prices, ...extra
 });
 
@@ -15,7 +17,7 @@ async function application(products, extraHistory = {}, seed = 123, now = '2026-
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      value: id === 'sort' ? 'business' : '', innerHTML: '', textContent: '', handlers: {},
+      value: id === 'sort' ? 'business' : id === 'availability' ? 'current' : '', innerHTML: '', textContent: '', handlers: {},
       addEventListener(type, handler) { this.handlers[type] = handler; },
       insertAdjacentHTML() {},
     });
@@ -45,16 +47,81 @@ async function application(products, extraHistory = {}, seed = 123, now = '2026-
     document: { body: { dataset: { base: '/' } }, getElementById: element, addEventListener() {} },
     fetch: async url => ({ json: async () => data[url] }),
   });
+  vm.runInContext(recommender, context);
   vm.runInContext(source, context);
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(!element('product-rows').innerHTML.includes('Veri yüklenemedi'));
   return {
     element,
-    change(id, value) { element(id).value = value; element(id).handlers[id === 'search' ? 'input' : 'change'](); },
+    change(id, value) { element(id).value = value; element(id).handlers[id === 'search' || id.startsWith('max-') ? 'input' : 'change'](); },
     evaluate(expression) { return vm.runInContext(expression, context); },
     ids() { return Array.from(vm.runInContext('filtered.map(row => row.id)', context)); },
   };
 }
+
+test('varsayılan görünüm bugün stokta ve fiyatı doğrulanmış satırlardan oluşur', async () => {
+  const app = await application([
+    row(1, 'A', [5]), row(2, 'B', [3], { stock: 'Tükendi' }),
+    row(3, 'C', [5], { stockStale: true }), row(4, 'D', [5], { stockVerifiedAt: '2026-10-02' }),
+    row(5, 'E', [null]), row(6, 'F', [3], { stock: 'Belirsiz' }),
+    row(7, 'G', [4], { priceStale: true }),
+  ]);
+  assert.deepEqual(app.ids(), [1]);
+  app.change('availability', 'priced');
+  assert.deepEqual(app.ids(), [1, 2, 3, 4, 6]);
+  app.change('availability', 'unknown');
+  assert.deepEqual(app.ids(), [3, 4, 6]);
+  app.change('availability', 'sold');
+  assert.deepEqual(app.ids(), [2]);
+  app.change('availability', 'all');
+  assert.equal(app.ids().length, 7);
+  app.element('clear').handlers.click();
+  assert.deepEqual(app.ids(), [1]);
+});
+
+test('100 g başına sıralama ile iki üst sınır paket fiyatını karıştırmaz', async () => {
+  const app = await application([
+    row(1, 'A', [300], { grams: 250 }), row(2, 'B', [400], { grams: 500 }),
+    row(3, 'C', [700], { grams: 1000 }), row(4, 'D', [50], { grams: null }),
+  ]);
+  app.change('sort', 'unit-asc');
+  assert.deepEqual(app.ids(), [3, 2, 1, 4]);
+  app.change('sort', 'unit-desc');
+  assert.deepEqual(app.ids(), [1, 2, 3, 4]);
+  app.change('max-unit', '80');
+  app.change('max-price', '400');
+  app.change('weight-range', 'eq500');
+  assert.deepEqual(app.ids(), [2]);
+  app.change('max-price', '399.99');
+  assert.deepEqual(app.ids(), []);
+});
+
+test('arama Türkçe etiketleri ve ayrı sözcükleri ürün türüyle birlikte bulur', async () => {
+  const app = await application([
+    row(1, 'İÇİM', [10], { product: 'Çekirdek', productType: 'Harman' }),
+    row(2, 'İçim', [12], { product: 'Çekirdek' })
+  ]);
+  app.change('search', 'cekirdek ICIM');
+  assert.deepEqual(new Set(app.ids()), new Set([1, 2]));
+  app.change('product-type', 'Harman');
+  assert.deepEqual(app.ids(), [1]);
+});
+
+test('seyrek kayıtlar dönem medyanına veya doğrulanmış indirime dönüşmez', async () => {
+  const windows = { 30: { min: 125, days: 30, median: 130 }, 90: { min: 99, days: 34, median: 128 }, discount: true };
+  const app = await application([
+    row(1, 'A', [120, 100]), row(2, 'B', [125, 100], { priceWindows: windows }),
+    row(3, 'C', [125, 130], { priceWindows: windows }),
+    row(4, 'D', [125, 99], { priceWindows: windows, stockStale: true }),
+  ]);
+  const sparse = app.evaluate("periodSummary(all[0], [['2026-09-28',120],['2026-10-03',100]])");
+  assert.match(sparse, /1 kayıtlı gün/);
+  assert.doesNotMatch(sparse, /Medyan|100,00/);
+  assert.match(app.evaluate('periodSummary(all[1], [])'), /Medyan/);
+  app.change('availability', 'all');
+  app.change('price-change', 'discount');
+  assert.deepEqual(app.ids(), [2]);
+});
 
 test('ortak fiyat grafiği iki özgün seriyi değiştirmeden altı günü sıralar', async () => {
   const old = [['2026-09-28', 275], ['2026-11-29', 275]];
@@ -103,6 +170,8 @@ test('tarama sırasında doğrulanmamış fiyat ve uydurma günler günlük fiya
     row(1, 'A', [100, 125]),
     row(2, 'B', [100, 130], { priceVerifiedAt: '2026-10-02', priceStale: true }),
   ]);
+  assert.deepEqual(app.ids(), [1]);
+  app.change('availability', 'all');
   assert.match(app.element('product-rows').innerHTML, /Son doğrulanan fiyat · 02.10.2026/);
   app.change('price-change', 'up');
   assert.deepEqual(app.ids(), [1]);

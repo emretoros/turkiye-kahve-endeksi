@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from 'node:util';
 import { storedWeights } from './package-count.mjs';
+import { priceWindows } from './price-windows.mjs';
 import { sameNetWeight } from './net-weight.mjs';
 import { isStoredCoffeeNutzAddon } from './historical-offers.mjs';
 import { scopeDecision } from './catalog-scope.mjs';
@@ -71,9 +73,8 @@ function seriesById(history, sources, today) {
 const sampleMatches = (v, sample, day) => (!v.priceHistorySince || day >= v.priceHistorySince)
   && (sample.packCount == null || sample.packCount === v.packCount) && sameNetWeight(v, sample, day);
 
-// Arşive ayrılan tekliflerde de ilk gözlem, doğrulanmış son fiyat ve uygun
-// tekliflerin önceki gün fiyatı kalmalı. Çelişkili koşular kanıt sayılmaz.
-function checkArchived(v, records, today, series, keepPrior) {
+// Aynı koşudaki çelişkili fiyatlar arşiv ve dönem hesabında kanıt sayılmaz.
+function auditSamples(records, today) {
   const samples = records.filter(x => !x.quarantined && positive(x.price)
     && isDate(x.observedAt) && x.observedAt <= today);
   const byRun = new Map();
@@ -83,11 +84,18 @@ function checkArchived(v, records, today, series, keepPrior) {
     if (byRun.has(sample.runId) && byRun.get(sample.runId) !== sample.price) conflicts.add(sample.runId);
     byRun.set(sample.runId, sample.price);
   }
-  const conflictedDays = new Set();
+  const conflictedDays = new Set(samples.filter(x => conflicts.has(x.runId)).map(x => x.observedAt));
+  return { samples, conflicts, conflictedDays };
+}
+
+// Arşive ayrılan tekliflerde de ilk gözlem, doğrulanmış son fiyat ve uygun
+// tekliflerin önceki gün fiyatı kalmalı.
+function checkArchived(v, records, today, series, keepPrior) {
+  const { samples, conflicts, conflictedDays } = auditSamples(records, today);
   const expected = new Map();
   for (const x of samples) {
-    if (conflicts.has(x.runId)) conflictedDays.add(x.observedAt);
-    else if (sampleMatches(v, x, x.observedAt)
+    if (conflicts.has(x.runId)) continue;
+    if (sampleMatches(v, x, x.observedAt)
       || (!v.priceHistorySince && x.grams == null && (x.packCount == null || x.packCount === v.packCount))) {
       expected.set(x.observedAt, x.price);
     }
@@ -138,11 +146,14 @@ export function assertCatalogIntegrity({ rows, metadata, history, products, vari
     if (pair) keepPrior.add(pair.former.id);
   }
   const archived = new Map([...hidden, ...keepPrior].map(id => [id, []]));
+  const measured = new Map(rows.filter(row => sources.get(row.variantId)?.dailyObservations?.length)
+    .map(row => [row.variantId, []]));
   for (const [i, line] of observations.split('\n').entries()) {
     if (!line.trim()) continue;
     const obs = JSON.parse(line);
     check(sources.has(obs.variantId), 'Ham gözlemin varyantı bulunamadı', i + 1);
     archived.get(obs.variantId)?.push(obs);
+    measured.get(obs.variantId)?.push(obs);
   }
   for (const [id, records] of archived) {
     checkArchived(sources.get(id), records, today, series.get(id), keepPrior.has(id));
@@ -153,6 +164,7 @@ export function assertCatalogIntegrity({ rows, metadata, history, products, vari
     const members = new Set();
     for (const row of mixedSets) {
       const id = row.variantId;
+      check(!Object.hasOwn(row, 'priceWindows'), 'Karma sette dönem fiyatı', id);
       const v = sources.get(id);
       const product = items.get(v?.productId);
       check(product && sellers.get(product.roasterId).name === row.business && row.product === product.name
@@ -176,6 +188,7 @@ export function assertCatalogIntegrity({ rows, metadata, history, products, vari
     const id = row.variantId;
     check(URL.canParse(row.url) && ['http:', 'https:'].includes(new URL(row.url).protocol), 'Geçersiz kaynak adresi', id ?? row.business);
     if (id === null) {
+      check(!Object.hasOwn(row, 'priceWindows'), 'Takip kaydında dönem fiyatı', row.business);
       check([row.price, row.previousPrice, row.pricePerKg, row.grams].every(x => x === null),
         'Takip kaydında fiyat veya gramaj', row.business);
       continue;
@@ -197,6 +210,17 @@ export function assertCatalogIntegrity({ rows, metadata, history, products, vari
     check(row.business === seller.name, 'Varyantın işletmesi uyuşmuyor', id);
     check(positive(row.grams) && row.grams === storedSaleGrams(v), 'Satış gramajı uyuşmuyor', id);
     const available = !seller.dataStatus || ['active', 'partial'].includes(seller.dataStatus);
+    // Yayın dosyasındaki sayıları, günlük ölçümler ve ham fiyatlardaki
+    // çelişkilerle tekrar doğrula. Eksik istatistik de hata sayılır.
+    const expected = metadata.catalogVersion === 2 && available && row.price !== null
+      && row.priceVerifiedAt === today && measured.has(id)
+      ? priceWindows(v, today, auditSamples(measured.get(id), today).conflictedDays) : null;
+    check(expected ? isDeepStrictEqual(row.priceWindows, expected) : !Object.hasOwn(row, 'priceWindows'),
+      'Dönem fiyatı veya indirim uyuşmuyor', id);
+    if (expected?.discount) {
+      check(row.stock === 'Stokta' && row.checkedAt === today && row.stockVerifiedAt === today,
+        'İndirimin doğrulanmış güncel stoku yok', id);
+    }
     if (row.stock !== 'Belirsiz') {
       const date = Object.hasOwn(v, 'lastStockVerifiedAt') ? v.lastStockVerifiedAt : v.lastSeen;
       check(available && date === today && row.stockVerifiedAt === today && row.stockStale === false

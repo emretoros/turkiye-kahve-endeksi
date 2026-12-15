@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/fancy.css';
+import '../styles/explorer.css';
 import '../styles/access.css';
 import metadata from '../../public/data/metadata.json';
 const rawBase = import.meta.env.BASE_URL;
@@ -63,15 +64,25 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
       <section class="explorer shell" id="urunler">
         <div class="section-heading">
           <div><p class="eyebrow dark">Kahve kataloğu</p><h2>Çekirdekleri keşfedin</h2></div>
-          <p id="result-summary">Veriler hazırlanıyor…</p>
+          <p id="result-summary" role="status">Veriler hazırlanıyor…</p>
         </div>
         <div class="filters">
-          <label class="search-field"><span>Arama</span><input id="search" type="search" placeholder="Ürün veya işletme ara…" /></label>
+          <label class="search-field"><span>Arama</span><input id="search" type="search" placeholder="Ürün veya işletme" /></label>
+          <label><span>Göster</span><select id="availability">
+            <option value="current" selected>Güncel ve stokta</option>
+            <option value="priced">Bugün fiyatı doğrulananlar</option>
+            <option value="sold">Stokta olmayanlar</option>
+            <option value="unknown">Stok bilgisi belirsiz</option>
+            <option value="all">Tüm kayıtlar</option>
+          </select></label>
           <label><span>Menşe</span><select id="origin"><option value="">Tüm menşeler</option></select></label>
           <label><span>İşletme</span><select id="business"><option value="">Tüm işletmeler</option></select></label>
-          <label><span>Günlük fiyat değişimi</span><select id="price-change"><option value="">Tüm değişimler</option><option value="up">😟 Fiyatı arttı</option><option value="same">😐 Aynı kaldı</option><option value="down">😊 Fiyatı düştü</option><option value="unknown">Günlük karşılaştırma yok</option></select></label>
-          <label><span>Gramaj</span><select id="weight-range"><option value="">Tüm gramajlar</option><option value="lt250">250 g’dan küçük</option><option value="eq250">Tam 250 g</option><option value="gt250">250 g’dan büyük</option><option value="unknown">Gramaj bilgisi yok</option></select></label>
-          <label><span>Sıralama</span><select id="sort"><option value="business">İşletme A–Z</option><option value="price-asc">Fiyat artan</option><option value="changes-desc">En çok fiyat değişikliği · karma işletme</option></select></label>
+          <label><span>Ürün türü</span><select id="product-type"><option value="">Tüm türler</option></select></label>
+          <label><span>Gramaj</span><select id="weight-range"><option value="">Tüm gramajlar</option><option value="lt250">250 g’dan küçük</option><option value="eq250">Tam 250 g</option><option value="gt250">250 g’dan büyük</option><option value="eq500">Tam 500 g</option><option value="eq1000">Tam 1 kg</option><option value="unknown">Gramaj bilgisi yok</option></select></label>
+          <label><span>Paket üst sınırı (TL)</span><input id="max-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sınırsız" /></label>
+          <label><span>100 g üst sınırı (TL)</span><input id="max-unit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sınırsız" /></label>
+          <label><span>Fiyat hareketi</span><select id="price-change"><option value="">Tüm değişimler</option><option value="up">Düne göre arttı</option><option value="same">Dünle aynı</option><option value="down">Düne göre düştü</option><option value="discount">30 günün altında</option><option value="unknown">Günlük kıyas yok</option></select></label>
+          <label><span>Sıralama</span><select id="sort"><option value="business">İşletme A–Z</option><option value="unit-asc">100 g fiyatı artan</option><option value="unit-desc">100 g fiyatı azalan</option><option value="price-asc">Paket fiyatı artan</option><option value="price-desc">Paket fiyatı azalan</option><option value="changes-desc">En çok fiyat değişikliği</option></select></label>
         </div>
         <aside class="origin-guide" id="origin-guide" aria-live="polite" hidden>
           <div class="origin-guide-mark" aria-hidden="true">◎</div>
@@ -82,20 +93,23 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
             <small>Bu bilgiler genel yönlendirmedir; gerçek tat profili bölgeye, çeşide, işleme ve kavurmaya göre değişebilir.</small>
           </div>
         </aside>
-        <div class="active-bar"><button id="clear" type="button">Filtreleri temizle</button><span id="price-update-summary">Her fiyat, ilgili kaynakta görülen kontrol tarihli değerdir.</span></div>
+        <div class="active-bar">
+          <button id="clear" type="button">Filtreleri sıfırla</button>
+          <span id="price-update-summary">Fiyat ve stok ayrı ayrı doğrulanır.</span>
+          <button class="advisor-launch" id="advisor-launch" type="button" aria-haspopup="dialog" aria-controls="advisor-panel" hidden>
+            <span aria-hidden="true">☕</span> Kahve seçmeme yardım et
+          </button>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>İşletme</th><th>Ürün</th><th>Menşe</th><th>Gramaj</th><th>Son fiyat</th><th>Fiyat geçmişi</th><th>Web</th></tr></thead>
-            <tbody id="product-rows"><tr><td colspan="7" class="loading">Veri yükleniyor…</td></tr></tbody>
+            <thead><tr><th>İşletme</th><th>Ürün</th><th>Menşe</th><th>Gramaj</th><th>Paket fiyatı</th><th>100 g fiyatı</th><th>Geçmiş</th><th>Kaynak</th></tr></thead>
+            <tbody id="product-rows"><tr><td colspan="8" class="loading">Veri yükleniyor…</td></tr></tbody>
           </table>
         </div>
         <div class="pagination"><button id="prev" type="button">← Önceki</button><span id="page-label">1 / 1</span><button id="next" type="button">Sonraki →</button></div>
       </section>
 
     </main>
-    <button class="advisor-launch" id="advisor-launch" type="button" aria-haspopup="dialog" aria-controls="advisor-panel" hidden>
-      <span aria-hidden="true">☕</span> Kahve seçmeme yardım et
-    </button>
     <section class="advisor-panel" id="advisor-panel" role="dialog" aria-modal="false" aria-labelledby="advisor-title" hidden>
       <header class="advisor-header">
         <div><small>Ücretsiz seçim asistanı</small><h2 id="advisor-title">Çekirdeğini birlikte bulalım</h2></div>
@@ -105,7 +119,7 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
       <div class="advisor-actions" id="advisor-actions"></div>
     </section>
     <footer><div class="shell"><span>Çekirdek Bul</span><span id="footer-update">Son yayımlanan tarama · {checkedLong}</span></div></footer>
-    <script src={`${base}recommender.js?v=20261129-1`} defer></script>
-    <script src={`${base}access.js?v=20261215-1`} defer></script>
+    <script src={`${base}recommender.js?v=20261215-3`} defer></script>
+    <script src={`${base}access.js?v=20261215-3`} defer></script>
   </body>
 </html>

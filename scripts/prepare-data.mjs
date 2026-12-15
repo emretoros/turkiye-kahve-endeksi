@@ -25,6 +25,7 @@ import { isRateLimit } from './lib/source-status.mjs';
 import { storedWeights } from './lib/package-count.mjs';
 import { sameNetWeight } from './lib/net-weight.mjs';
 import { roundedPricePerKg } from './lib/price-per-kg.mjs';
+import { priceWindows } from './lib/price-windows.mjs';
 import { isStoredCoffeeNutzAddon } from './lib/historical-offers.mjs';
 import {
   catalogExclusion, chooseRepresentativeVariant, coffeeVariantChoiceKey,
@@ -348,7 +349,7 @@ for (const roaster of roasters) {
         ? variant.label : '');
       const label = suffix ? `${product.name} — ${suffix}` : product.name;
       // Güncel fiyatı olmayan satırların da geçmişini hazırla.
-      trustedPriceHistory(variant);
+      const { conflictedDays } = trustedPriceHistory(variant);
       const priceVerifiedAt = priceVerificationDate(variant);
       const stockVerifiedAt = stockVerificationDate(variant);
       const price = isRecent(priceVerifiedAt) ? variant.lastPrice : null;
@@ -357,10 +358,15 @@ for (const roaster of roasters) {
       const stock = stockVerifiedAt && !stockStale
         ? variant.lastInStock === true ? 'Stokta' : 'Tükendi' : 'Belirsiz';
       const previousPrice = price !== null && !priceStale ? trustedPreviousPrice(variant, previousDate) : null;
+      // Geçmişi seyrek değişim kaydından doldurma. Önceki günlerin
+      // istatistiklerini yalnız güncel fiyatı olan satırlara ekle.
+      const windows = revised && price !== null && !priceStale
+        ? priceWindows(variant, runDate, conflictedDays) : null;
 
       rows.push({
         business: roaster.name, city: roaster.city || null, businessStatus: roaster.status,
         product: label, origin, grams, price, previousPrice,
+        ...(windows ? { priceWindows: windows } : {}),
         pricePerKg: roundedPricePerKg(price, grams),
         stock, priceVerifiedAt, stockVerifiedAt, priceStale, stockStale,
         productType, variantId: variant.id, url,
