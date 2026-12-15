@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { collectWoo } from './collectors.mjs';
 
-async function fixture(t, batchResponse, count = 8) {
+async function fixture(t, batchResponse, count = 8, origin = 'https://example.org') {
   const ids = Array.from({ length: count }, (_, i) => i + 101);
   const product = { id: 20, type: 'variable', name: 'Filtre Kahve', permalink: 'https://example.org/filtre',
     variations: ids.map(id => ({ id, attributes: [{ name: 'Gramaj', value: '250' }] })) };
@@ -16,7 +16,7 @@ async function fixture(t, batchResponse, count = 8) {
     return Response.json(offers.find(v => String(v.id) === url.pathname.split('/').pop()));
   });
   const diagnostics = { attemptedPages: 0, failedPages: 0, errors: [] };
-  const rows = await collectWoo('https://example.org', { diagnostics });
+  const rows = await collectWoo(origin, { diagnostics });
   return { rows, diagnostics, calls };
 }
 
@@ -30,6 +30,16 @@ test('bulk variations match parent and ID regardless of response order; omission
   assert.deepEqual(rows.map(v => [v.platformVariantId, v.price, v.grams]), [103,104,105,106,107,108].map(id => [String(id), id, 250]));
   assert.equal(diagnostics.attemptedPages, 9);
   assert.equal(diagnostics.failedPages, 2);
+});
+
+test('Punta reads 31 selections with short queries and preserves IDs and order', async t => {
+  const { rows, calls, diagnostics } = await fixture(t, (offers, url) => {
+    const ids = url.searchParams.get('include').split(',').map(Number);
+    return Response.json(offers.filter(o => ids.includes(o.id)).reverse());
+  }, 31, 'https://puntacoffee.com');
+  assert.deepEqual(calls.slice(1).map(u => Number(u.searchParams.get('per_page'))), [5,5,5,5,5,5,1]);
+  assert.deepEqual(rows.map(v => v.platformVariantId), Array.from({ length: 31 }, (_, i) => String(i + 101)));
+  assert.equal(diagnostics.failedPages, 0);
 });
 
 test('unsupported batch query uses published single variation endpoint', async t => {

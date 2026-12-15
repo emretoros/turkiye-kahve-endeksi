@@ -34,6 +34,61 @@ export function shopifyNetWeight(host, product, variant, measured) {
   return weight.grams && packageWeight(plain(body)).grams === weight.grams ? weight : unknown;
 }
 
+// The store renders the package label outside body_html. It applies to all
+// grinds only if the selected offer matches the same product in both feeds.
+export function zumrutPageWeight(html, product, variant) {
+  if (typeof html !== 'string' || !Number.isSafeInteger(product?.id) || product.id <= 0
+      || !Number.isSafeInteger(variant?.id) || variant.id <= 0 || variant.product_id !== product.id
+      || !product.title || !/^[a-z0-9-]+$/.test(product.handle || '') || typeof variant.available !== 'boolean'
+      || !Array.isArray(product.options) || !Array.isArray(product.variants)) return null;
+  const axis = single(product.options);
+  const choices = axis?.values;
+  const grind = /^(?:cekirdek|mokapot|filtre \/ v60|chemex \/ frenchpress|mokapot ogutum|filtre makina ogutum|frenchpress ogutum)$/;
+  if (normalize(axis?.name) !== 'ogutum' || !Array.isArray(choices) || !choices.includes(variant.title)
+      || !choices.every(label => grind.test(normalize(label))) || variant.option1 !== variant.title
+      || variant.option2 != null || variant.option3 != null || choices.length !== product.variants.length
+      || new Set(choices).size !== choices.length) return null;
+  const selected = single(product.variants.filter(v => v?.id === variant.id));
+  if (!selected || selected.title !== variant.title || selected.price !== variant.price
+      || selected.available !== variant.available || !/^\d+(?:\.\d{1,2})?$/.test(variant.price)
+      || !(Number(variant.price) > 0)) return null;
+
+  const path = `/products/${product.handle}`;
+  const url = `https://www.zumrutkaraca.com${path}`;
+  const canonical = single([...html.matchAll(/<link\b[^>]*\srel="canonical"[^>]*\shref="([^"]+)"/gi)]);
+  const main = single([...html.matchAll(/<product-info\b([^>]*)>([\s\S]*?)<\/product-info>/gi)]);
+  if (canonical?.[1] !== url || !main || !main[1].includes(`data-product-id="${product.id}"`)
+      || !main[1].includes(`data-url="${path}"`)) return null;
+  const structured = single([...main[2].matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]);
+  if (!structured) return null;
+  let group;
+  try { group = JSON.parse(structured[1]); } catch { return null; }
+  if (group?.['@type'] !== 'ProductGroup' || group.productGroupID !== String(product.id)
+      || group.url !== url || group.name !== product.title || !Array.isArray(group.hasVariant)
+      || group.hasVariant.length !== choices.length) return null;
+  const suffix = `?variant=${variant.id}`;
+  const item = single(group.hasVariant.filter(v => v?.['@id'] === path + suffix + '#variant'));
+  const offer = item?.offers;
+  const stock = variant.available ? 'InStock' : 'OutOfStock';
+  if (item?.['@type'] !== 'Product' || item.name !== `${product.title} - ${variant.title}`
+      || offer?.['@type'] !== 'Offer' || offer['@id'] !== path + suffix + '#offer'
+      || offer.url !== url + suffix || offer.priceCurrency !== 'TRY' || offer.price !== variant.price
+      || ![`https://schema.org/${stock}`, `http://schema.org/${stock}`].includes(offer.availability)) return null;
+
+  const content = main[2].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const selector = single([...content.matchAll(/<select\b[^>]*name="options\[([^"]+)\]"[^>]*>([\s\S]*?)<\/select>/gi)]);
+  if (selector?.[1] !== axis.name) return null;
+  const labels = [...selector[2].matchAll(/<option\b[^>]*\svalue="([^"]*)"/gi)].map(m => m[1]);
+  if (labels.length !== choices.length || !choices.every(label => labels.includes(label))) return null;
+  const field = single([...content.matchAll(/<p\b[^>]*class="product__text\b[^"]*"[^>]*>([^<]*)<\/p>/gi)]
+    .map(m => plain(m[1])).filter(text => /^gramaj\s*:/.test(text)));
+  if (!/^gramaj\s*:\s*250\s*g$/.test(field || '')
+      || packageWeight(plain([product.title, group.description, content].join(' '))).grams !== 250) return null;
+  const declared = shopifyNetWeight('zumrutkaraca.com',
+    { ...product, body_html: `${product.body_html || ''}\n${field}` }, variant, { gramsVerified: false });
+  return declared.grams === 250 ? declared : null;
+}
+
 // Woo's unitless selector is only corroboration. Do not generalize "1000"
 // to other coffees or to other stores. Match the existing seller/product/option
 // and a unit-bearing package declaration on the current response.
