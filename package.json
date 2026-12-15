@@ -5,6 +5,7 @@
   "packageManager": "pnpm@11.16.0",
   "scripts": {
     "test": "node --test \"scripts/lib/*.test.mjs\"",
+    "audit:collection": "node scripts/collection-publication.mjs audit",
     "catalog:preview": "node scripts/prepare-data.mjs --preview",
     "data": "node scripts/prepare-data.mjs",
     "dev": "astro dev",

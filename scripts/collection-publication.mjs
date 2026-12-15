@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { assertPublishable, assessCollection, assessPublication, istanbulDate, publicationPlan } from './lib/collection-health.mjs';
 import { assertCatalogIntegrity } from './lib/catalog-integrity.mjs';
+import { continuity, scheduleStatus } from './lib/continuity.mjs';
+import { verifyArchive } from './lib/archive-integrity.mjs';
 
 const reportPath = 'data/run_report_latest.json';
 const checkpointPath = 'data/collection_checkpoint.json';
@@ -64,11 +66,31 @@ if (command === 'date') {
   const plan = publicationPlan({ date, checkpoint, live });
   appendFileSync(process.env.GITHUB_OUTPUT, `plan=${plan}\n`);
   console.log(`${date} yayın planı: ${plan}`);
+} else if (command === 'audit') {
+  await verifySnapshot();
+  const workflow = readFileSync('.github/workflows/update-prices.yml', 'utf8');
+  const review = continuity(readJson('data/scrape_runs.json'), readJson('data/roaster_health.json'), checkpoint.date);
+  console.log(JSON.stringify({ schedule: scheduleStatus(workflow, checkpoint), ...review }, null, 2));
 } else if (command === 'validate') {
   const [date, diagnosticPath] = args;
+  const scrapeRuns = readJson('data/scrape_runs.json');
   const audit = assessCollection({ date, checkpoint, report: readJson(reportPath),
-    scrapeRuns: readJson('data/scrape_runs.json'), historicalReports: checkpoint ? [] : historicalReports() });
+    scrapeRuns, historicalReports: checkpoint ? [] : historicalReports() });
   const { checkpoint: nextCheckpoint, reference, ...diagnostic } = audit;
+  if (audit.metrics) {
+    diagnostic.continuity = continuity(scrapeRuns, readJson('data/roaster_health.json'), date);
+  }
+  if (audit.accepted) {
+    try {
+      const { prices, stocks, digest } = verifyArchive({ checkpoint, date, run: scrapeRuns.at(-1),
+        variants: readJson('data/variants.json'), observations: readFileSync('data/price_observations.ndjson') });
+      diagnostic.daily = { prices, stocks };
+      if (prices || stocks || checkpoint?.dailyDigest) nextCheckpoint.dailyDigest = digest;
+    } catch (error) {
+      diagnostic.accepted = false;
+      diagnostic.problems.push(error.message);
+    }
+  }
   if (diagnostic.metrics) {
     const { sources, ...counts } = diagnostic.metrics;
     diagnostic.metrics = counts;
@@ -76,7 +98,7 @@ if (command === 'date') {
   diagnostic.referenceDates = reference?.map((sample) => sample.date) || [];
   writeFileSync(diagnosticPath, JSON.stringify(diagnostic, null, 2));
   console.log(JSON.stringify(diagnostic, null, 2));
-  if (audit.accepted) {
+  if (diagnostic.accepted) {
     // Önceki kabul kaydı eski kurallarla tekrar derlenebilir. Yeni kuralları
     // ilk kez kapsam denetiminden geçen yeni veriyle birlikte etkinleştir.
     nextCheckpoint.catalogVersion = 2;

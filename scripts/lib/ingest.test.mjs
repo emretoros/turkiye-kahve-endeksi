@@ -8,6 +8,7 @@ import { openStore } from './store.mjs';
 import { countedPackage } from './package-count.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
 import { legacyNetGrams, sameNetWeight } from './net-weight.mjs';
+import { dailyObservations } from './daily-observations.mjs';
 
 const offer = { platform: 'shopify', host: 'coffee.example', platformProductId: '1', platformVariantId: '2',
   productName: 'Filtre kahve', url: 'https://coffee.example/p/1', price: 500, grams: 250, inStock: true, currency: 'TRY' };
@@ -30,6 +31,89 @@ const petraOffer = {
   url: 'https://petracoffee.com/products/3lu-kenya-tadim-paketi?variant=47119914500236',
   productName: "3'lü Kenya Tadım Paketi", variantTitle: 'Çekirdek Kahve', price: 880, grams: 300
 };
+
+test('sabit fiyat ve stok yalnız aralıksız doğrulama günlerinde kalıcı olur', t => {
+  const { dir, collect } = setup(t);
+  const raw = () => readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8');
+  const first = collect('2028-02-28', [offer, offer]);
+  const original = raw();
+  assert.equal(first.changed, 1);
+  assert.equal(collect('2028-02-28T21:00:00Z', [offer]).changed, 0); // İstanbul'da 29 Şubat
+  assert.equal(collect('2028-02-29', [offer, offer]).changed, 0);
+  collect('2028-03-01', []);
+  assert.equal(collect('2028-03-02', [{ ...offer, price: 1 }]).quarantined, 1);
+  assert.equal(collect('2028-03-03', [offer, { ...offer, inStock: false }]).quarantined, 2);
+  const { variant } = collect('2028-03-04', [offer]);
+  assert.equal(variant.dailyObservations.length, 2);
+  assert.equal(raw(), original);
+  const persisted = openStore(dir).variants[0];
+  const expected = ['2028-02-28', '2028-02-29', '2028-03-04'].map(observedAt => ({
+    variantId: persisted.id, observedAt, price: 500, listPrice: null, inStock: true, grams: 250, packCount: null
+  }));
+  assert.deepEqual(dailyObservations(persisted), expected);
+  assert.deepEqual(dailyObservations(persisted, { from: '2028-02-29', through: '2028-03-03' }), [expected[1]]);
+  assert.deepEqual(dailyObservations(persisted, { through: '2028-02-26' }), []);
+});
+
+test('stok ve fiyat bağımsızdır, teyit edilmeyen alanlar önceki günden taşınmaz', t => {
+  const { collect } = setup(t);
+  collect('2026-12-28', [offer]);
+  collect('2026-12-29', [{ ...offer, inStock: null, listPrice: 620 }]);
+  const stock = collect('2026-12-30', [{ ...offer, price: null, inStock: false }]);
+  assert.equal(stock.acceptedRows, 0);
+  collect('2026-12-31', [{ ...offer, price: null, inStock: null }]);
+  collect('2027-01-01', [{ ...offer, price: '500', inStock: undefined }]);
+  const unknown = collect('2027-01-02', [{ ...offer, inStock: 'false' }]);
+  assert.deepEqual(dailyObservations(unknown.variant).map(r => [r.observedAt, r.price, r.listPrice, r.inStock]), [
+    ['2026-12-28', 500, null, true],
+    ['2026-12-29', 500, 620, null],
+    ['2026-12-30', null, null, false],
+    ['2027-01-02', 500, null, null]
+  ]);
+});
+
+test('aynı gün tekrarlanan taramalar son geçerli alanları tek güne birleştirir', t => {
+  const { collect } = setup(t);
+  const date = '2026-12-19';
+  collect('2026-12-18', [offer]);
+  collect(date, [offer]);
+  collect(date, [{ ...offer, price: 550, inStock: null, listPrice: 625 }]);
+  const stock = collect(date, [{ ...offer, price: null, inStock: false }]);
+  assert.deepEqual(dailyObservations(stock.variant).map(r => [r.observedAt, r.price, r.listPrice, r.inStock]), [
+    ['2026-12-18', 500, null, true],
+    [date, 550, 625, false]
+  ]);
+  const same = collect(date, [offer]);
+  assert.equal(same.variant.dailyObservations.length, 1);
+  assert.deepEqual(dailyObservations(same.variant).map(r => r.price), [500, 500]);
+  const resized = collect(date, [{ ...offer, grams: 750, unitGrams: 250, packCount: 3, gramsVerified: true, price: null }]);
+  assert.deepEqual(dailyObservations(resized.variant).map(r => [r.grams, r.packCount, r.price]), [
+    [250, null, 500], [250, 3, null]
+  ]);
+});
+
+test('günlük kayıt öncesi tarihçe aynen kalır, geçmiş gün uydurulmaz', t => {
+  const { collect, dir } = setup(t);
+  const { variant } = collect('2026-12-15', [offer]);
+  delete variant.dailyObservations;
+  writeFileSync(path.join(dir, 'variants.json'), JSON.stringify([variant]));
+  const raw = () => readFileSync(path.join(dir, 'price_observations.ndjson'), 'utf8');
+  const initial = raw();
+  assert.deepEqual(dailyObservations(variant), []);
+  const verified = collect('2026-12-16', [{ ...offer, inStock: null }]);
+  assert.equal(verified.changed, 0);
+  assert.equal(raw(), initial);
+  const rows = dailyObservations(verified.variant);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].observedAt, '2026-12-16');
+  assert.equal(rows[0].inStock, null);
+  assert.throws(() => collect('2026-12-14', [offer]), /tarih sırası/);
+  assert.deepEqual(dailyObservations(openStore(dir).variants[0]), rows);
+  const span = verified.variant.dailyObservations[0];
+  for (const invalid of [[span, span], [{ ...span, from: '2026-02-31' }], [{ ...span, price: null }]]) {
+    assert.throws(() => dailyObservations({ ...variant, dailyObservations: invalid }), /Geçersiz günlük/);
+  }
+});
 
 test('kargo ölçümü düzeltilirken seri sürer, gerçek 300 g paket gelince yeni seri açılır', t => {
   const { dir, collect } = setup(t);

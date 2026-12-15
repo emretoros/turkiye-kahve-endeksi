@@ -16,6 +16,7 @@ import { storefrontRequest as request } from './storefront-request.mjs';
 import { countedPackage } from './package-count.mjs';
 import { bundleWeight } from './bundle-weight.mjs';
 import { kaaveCapsuleWeight, petraSetWeight } from './net-weight.mjs';
+import { productStore, isStoreProduct, storeProductRecords } from './storefront-products.mjs';
 
 function withBundleWeight(record) {
   const bundle = bundleWeight(record);
@@ -1158,10 +1159,48 @@ function sharedStorefrontPages(origin, byteLimit) {
   return { loadHtml, discover, accessDenied: () => denied };
 }
 
+// These three sites publish structured data in product pages, without a
+// standalone pricing API. Use the store's own sitemap and no other probes.
+async function collectStoreProducts(origin, host) {
+  const platform = 'storefront-products';
+  const records = [];
+  const diagnostics = collectDiagnostics();
+  const sitemap = host === 'kahvedunyasi.com' ? '/sitemaps/products.xml' : '/sitemap.xml';
+  let current = origin;
+  try {
+    await requestHtml(origin);
+    current = origin + sitemap;
+    const xml = await requestHtml(current);
+    const urls = rankCatalogUrls(sitemapLocs(xml).filter(url => isStoreProduct(host, url)));
+    const limit = 100;
+    diagnostics.truncated = urls.length > limit;
+    let consecutiveFailures = 0;
+    for (current of urls.slice(0, limit)) {
+      diagnostics.attemptedPages++;
+      try {
+        records.push(...storeProductRecords(await requestHtml(current), current));
+        consecutiveFailures = 0;
+      } catch (error) {
+        if (deniesAccess(error) || deferRequests(error) || ++consecutiveFailures >= 3) throw error;
+        notePageFailure(diagnostics, current, error);
+      }
+    }
+  } catch (error) {
+    notePageFailure(diagnostics, current, error);
+    diagnostics.accessDenied = deniesAccess(error);
+    diagnostics.truncated = true;
+  }
+  const error = records.length ? null : diagnostics.errors[0]?.error || 'Ürün bilgileri doğrulanamadı';
+  return { platform, records, error, errors: error ? [error] : [],
+    partial: diagnostics.failedPages > 0 || diagnostics.truncated, diagnostics };
+}
+
 /** Siteyi yoklar, hangi platformda olduğunu tespit eder ve uygun toplayıcıyı çalıştırır. */
 export async function collectSite(origin, {
   knownJsonLdProductIds = [], preferredPlatform = null, htmlCacheByteLimit = 12 * 1024 * 1024
 } = {}) {
+  const host = productStore(origin);
+  if (host) return collectStoreProducts(origin, host);
   if (hostOf(origin) === 'kahhve.com') {
     const diagnostics = collectDiagnostics();
     try {

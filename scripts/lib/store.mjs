@@ -12,7 +12,7 @@
  * Dosyalar:
  *   data/roasters.json           — işletmeler
  *   data/products.json           — ürünler (roasterId'ye bağlı)
- *   data/variants.json           — varyantlar (productId'ye bağlı)
+ *   data/variants.json           — varyantlar ve doğrulanmış günlük fiyat/stok aralıkları
  *   data/price_observations.ndjson — yalnızca DEĞİŞİMDE satır eklenir
  *   data/scrape_runs.json        — her koşunun özeti
  *   data/roaster_health.json     — koşu başına işletme sağlık durumu
@@ -22,6 +22,7 @@ import path from 'node:path';
 import { variantKey, productKey } from './identity.mjs';
 import { storedWeights } from './package-count.mjs';
 import { legacyNetGrams } from './net-weight.mjs';
+import { recordDailyObservation } from './daily-observations.mjs';
 
 export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date() } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
@@ -177,9 +178,10 @@ export function openStore(dataDir, { date = process.env.RUN_DATE_ISO || new Date
 
   /** Fiyat/stok bir öncekinden farklıysa true döner ve observation yazılmalıdır. */
   const observationLines = [];
-  function recordObservation(variant, record, runId, sourceMethod) {
+  function recordObservation(variant, record, runId, sourceMethod, { daily = false } = {}) {
     const priced = Number.isFinite(record.price) && record.price > 0;
     const stocked = typeof record.inStock === 'boolean';
+    if (daily) recordDailyObservation(variant, runDate, record);
     const newPackage = priced && reweighed.delete(variant);
     const changed = newPackage || (priced && (variant.lastPrice !== record.price || variant.lastListPrice !== (record.listPrice ?? null)))
       || (stocked && variant.lastInStock !== record.inStock);

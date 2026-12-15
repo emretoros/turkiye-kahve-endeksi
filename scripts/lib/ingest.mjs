@@ -49,7 +49,8 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
       continue;
     }
     const { record } = offers[0];
-    if (!(record.price > 0) && typeof record.inStock !== 'boolean') continue;
+    const priced = Number.isFinite(record.price) && record.price > 0;
+    if (!priced && typeof record.inStock !== 'boolean') continue;
     if (addon === 'confirmed') {
       // Yeni kahve gözlemi üretme, önceki doğrulama günlerini kaybetme.
       if (old) store.archiveAddon(old);
@@ -58,8 +59,8 @@ export function ingestOffers(store, roaster, records, runId, platform, diagnosti
     const product = store.upsertProduct(roaster, record);
     const variant = store.upsertVariant(product, record);
     seen.add(variant.id);
-    if (store.recordObservation(variant, record, runId, platform)) changed++;
-    if (record.price > 0) acceptedRows++;
+    if (store.recordObservation(variant, record, runId, platform, { daily: true })) changed++;
+    if (priced) acceptedRows++;
   }
   store.retireSupersededOffers(roaster, diagnostics, seen);
   return { changed, acceptedRows, quarantined, issues };
