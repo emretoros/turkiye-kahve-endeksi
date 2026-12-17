@@ -1,0 +1,59 @@
+---
+import FiyatRaporu from '../../layouts/FiyatRaporu.astro';
+import ReportBrand from '../../components/ReportBrand.astro';
+import app from '../../endeks/yontem.js?raw';
+---
+<FiyatRaporu title="Endeks nasıl hesaplanıyor?" display="methodpage" app={app}>
+<main id="ust"><header><ReportBrand /><a class="panel" href="../">← Fiyatlara dön</a></header>
+<div class="opening"><div class="kicker">17 Aralık 2026</div><h1>Kahve fiyatlarını nasıl karşılaştırıyoruz?</h1>
+<p>Her gün aynı satıcının aynı kahveyi, aynı paket boyunda kaça sunduğuna bakıyoruz. Paketi ancak iki gün üst üste stokta gördüğümüzde fiyatını karşılaştırıyoruz.</p></div>
+<section class="cut"><h2>Endeks 101,26 olunca ne anlıyoruz?</h2><div>
+<p>30 Kasım 2026’daki fiyat düzeyine 100 dedik. 17 Aralık’ta genel endeks 101,26’ya geldi. Yani bu tarihler arasında izlediğimiz kahveler ortalama %1,26 pahalandı.</p>
+<p>Paneldeki yüzde seçtiğiniz döneme göre değişir. Örneğin 2 Aralık’ta genel endeks 100,65’ti. 2–17 Aralık artışı bu yüzden %0,60. Endeksin son değeri bütün dönemlerde aynıdır.</p>
+<p class="note">Hesap, satıcıların internet sitelerindeki fiyatları kapsar. Kaç paket satıldığını ve alıcının kasada ne ödediğini bilmiyoruz.</p></div></section>
+<section class="cut"><h2>Kaç satıcıyı izliyoruz?</h2><div>
+<div class="total"><div><b>205</b>Kayıtlı</div><div><b>173</b>Takipte</div><div><b>32</b>Kapsam dışında</div></div>
+<p><b>2–17 Aralık’ta 167 satıcıyı</b> en az bir kez karşılaştırabildik. Bu dönemin her gününde 116 satıcıda eşleşme vardı. Sadece 16 ve 17 Aralık’ı karşılaştırdığımızda 157 satıcıda 12.887 seçenek eşleşti.</p>
+<p>Son gün 20 satıcı ilk kez, sekizi yeniden karşılaştırmaya girdi. Bu 28 satıcıdaki 1.102 eşleşmenin tamamında fiyat aynı kaldı. 15 günlük dönemde 28’ini de yalnızca son gün karşılaştırabildik. 30 günlük dönemde ise dördünün daha eski eşleşmeleri de var. Sekiz satıcının kataloğunu kısmen okuyabildik.</p>
+<details><summary>Hangi satıcılar hesaba katılamadı?</summary>
+<p>15 günlük dönemde Sezy, Coffeeizim, FUA ve İmesta’da iki günlük eşleşme yoktu. Son taramada ilk üç site erişimi reddetti. İmesta’nın 51 perakende seçeneği de stok dışıydı. Backfield ve Gönül’ün çevrimiçi mağazalarını henüz doğrulayamadık.</p>
+<p>7 günlük dönemde bunlara Tahmis de ekleniyor. Bu nedenle haftalık karşılaştırmada 166 satıcı var. Kapsam dışındaki 32 işletmenin eski fiyatlarını arşivde koruyoruz.</p>
+</details></div></section>
+<section class="cut"><h2>Bir kahveyi kaç kez sayıyoruz?</h2><div>
+<p>Ben Coffee Co.’da New Year Blend’in 250 gramlık paketi 17 Aralık’ta 400 TL’den 450 TL’ye çıktı. Fiyat dokuz seçenekte de %12,5 arttı. Aynı kahvenin bu dokuz seçeneğini birlikte değerlendirdik. Böylece farklı öğütme seçenekleri olan kahveler fazladan ağırlık kazanmadı.</p>
+<p>Karşılaştırmada satıcı, kahve, seçenek, toplam gramaj ve paket adedinin tamamı aynı olmalı. İki adet 250 g içeren paket, 500 g grubunda yer alır. Fiyat değişimini hesaplarken yine aynı ikili paketle karşılaştırılır.</p>
+<p>Ürün ya da seçenek kodu değişirse iki kaydı kendiliğinden birleştirmiyoruz. Eksik günlerde eski fiyatı taşımıyoruz. Fiyatı değişmeyen paketler de hesapta kalıyor.</p>
+<details><summary>Günlük hesap ve paketlerin katkısı</summary>
+<p>Her seçenek için bugünkü TL fiyatını dünkü TL fiyatına bölüyoruz. Önce aynı satıcı, ürün ve toplam gramajdaki fiyat oranlarının geometrik ortalamasını alıyoruz. Ardından her gruba eşit ağırlık vererek bu ortalamaların geometrik ortalamasını hesaplıyoruz.</p>
+<p>Günlük oranları çarparak dönem sonucunu buluyoruz. 30 Kasım’dan önceki değerler için aynı oranları kullanarak geriye gidiyoruz. Satıcıların değişimini kendi kahveleriyle hesaplıyoruz. Bir satıcıdaki artış ve düşüşler birbirini dengeleyebilir.</p>
+<p>En sık karşılaştırılan beş paket boyunu ayrı izliyoruz. Diğer 60 gramajı tek başlıkta topluyoruz. Her grubun günlük fiyat değişiminin doğal logaritmasını o günkü ürün ve gramaj sayısındaki payıyla çarpıyoruz. Bu değerleri dönem boyunca toplayıp genel değişime orantılı olarak yüzde puana çeviriyoruz. Yuvarlamadan önce katkıların toplamı genel değişime eşit.</p>
+<p>Bir satıcı farklı boylarda kahve satabildiği için satıcı sayıları toplanamaz. Paketlerin genel sonuca katkısı satış miktarına göre hesaplanmıyor.</p></details>
+</div></section>
+<section class="cut" id="kontrol"><h2>Olağandışı fiyatlar neyi değiştirdi?</h2><div>
+<p><b>Haftalık sonucun yönü dört kahveye bağlı.</b> Olwen’de 10 Aralık’ta bazı 250 g ve 1 kg paketlerin fiyatı aynıydı. Ertesi gün dört kahvenin 1 kg fiyatı dört katına çıktı. Örneğin Green Rush 1.200 TL’den 4.800 TL’ye yükseldi.</p>
+<table aria-label="2026 yılında genel fiyatların olağandışı kayıtlar dahil ve hariç değişimi"><thead><tr><th>Dönem</th><th>Genel</th><th>Olağandışı değişimler hariç</th></tr></thead><tbody>
+<tr><td>10–17 Aralık</td><td>+%0,03</td><td>−%0,14</td></tr>
+<tr><td>2–17 Aralık</td><td>+%0,60</td><td>+%0,40</td></tr>
+<tr><td>17 Kasım – 17 Aralık</td><td>+%1,87</td><td>+%1,44</td></tr>
+<tr><td>19 Ağustos – 17 Aralık</td><td>+%3,55</td><td>+%3,16</td></tr>
+</tbody></table>
+<p>Bir günde iki katını aşan veya yarının altına düşen fiyatları ayrıca hesapladık. 2–17 Aralık’ta Olwen, Spada, Pucl ve WO’da dokuz kahvenin 67 seçeneğinde 94 olağandışı fiyat değişimi gördük. Her birinde aynı öğütme için 250 g ve 1 kg fiyatları karşılaştırılan iki günden birinde eşitti.</p>
+<p>O günlerdeki satış koşullarını doğrulayamadığımız için bu fiyatları ana hesapta koruduk. Yalnız Olwen’deki dört artışı ayırınca 15 günlük genel artış %0,43 oluyor. Dört satıcıdaki 94 hareketi birlikte ayırınca 250 gramlık kahvelerde artış %0,31’den %0,27’ye iniyor.</p>
+<details><summary>Tekrarlar ve gramajı belirsiz paketler</summary>
+<p>16–17 Aralık eşleşmelerinde Fuga’nın ikinci dildeki 13 kaydı ile Trophy ve Greenwich’in aynı adres, gramaj, etiket ve fiyatı taşıyan 25 seçeneğini ayrıca inceledik. Bu 38 eşleşmeyi tekilleştirince 12.849 eşleşme kalıyor. Tüm tarihlerde tekrar adaylarını ayırmak, dört dönem ve yedi seride iki ondalıkla gösterilen değişim yüzdelerini etkilemedi.</p>
+<p>Milestones’ta 150 gramlık Nikaragua aynı adreste ve aynı fiyatta yeni bir seçenek koduyla göründü. Bu kaydı önceki koda bağlamadık. Artukbey’de adında “5’li” geçen dört set tek paket olarak kayıtlı. İki günlük stok şartını karşılamadıkları için son günün değişimine girmediler.</p>
+<p>V Coffee’de üç kahvenin 1 kg AeroPress seçeneği 450 TL, diğer 1 kg seçenekleri 1.650 TL görünüyor. Son iki günde bu fiyatlar değişmedi. Aradaki farkın nedenini doğrulayamadık.</p></details></div></section>
+<section class="cut"><h2>Hangi kayıtları kullandık?</h2><div>
+<p>19 Ağustos – 17 Aralık 2026 arasındaki 121 tarihte toplam 3.211.957 seçenek kaydını taradık. 1.363.217 kayıt hem fiyat hem stok koşullarını karşıladı. 120 günlük karşılaştırmada 1.323.545 fiyat çifti oluştu.</p>
+<p>30 Kasım’dan itibaren fiyat ve stok teyit tarihlerini ayrı ayrı kontrol ediyoruz. Öncesi için günlük arşivdeki gözlemleri kullandık. Kaydı bulunmayan günleri tahminle doldurmadık.</p>
+<p>Kahve dışı ürünler, başka ürünlerle birleştirilen paketler ve gramajı kutudaki bilgiyle çelişen seçenekler nedeniyle 164 ürüne bağlı 6.929 kaydı ayırdık. Örneğin 17 Aralık’ta Artukbey’in üç kahve kreması ayrı tutuldu. Kapsam raporundaki 12.940 stoklu seçenekten 12.937’si bu hesapta kaldı. Bu üç ürün bir gün önce stokta olmadığı için 12.887 fiyat çifti değişmedi.</p>
+<p class="note">Bu yüzden kapsam raporundaki bazı uzun dönem yüzdeleriyle buradaki sonuçlar farklı. 19 Ağustos’tan itibaren genel değişim, bu ayırmadan önce %3,53, sonrasında %3,55 oldu. 30 günlük dönemde ise bir makine temizleyicisinin indirimi ve iki saklama kabının fiyat artışı hesap dışında kaldı. Bu nedenle fiyatı yükselen satıcı sayısı 29’dan 28’e, düşenlerin sayısı 16’dan 15’e indi.</p></div></section>
+<section class="cut"><h2>Veriler ve doğrulama</h2><div>
+<p>Yedi serinin 847 günlük değerini ve her dönem için 173 satıcının tamamını bağımsız hesaplarla kontrol ettik. Son veri tarihi 17 Aralık 2026.</p>
+<h3 class="sub">İndirilebilir tablolar</h3>
+<div class="links"><a href="../veri/gunluk-seriler.csv" download>Günlük endeksler</a><a href="../veri/donemler.csv" download>Dönemler</a><a href="../veri/saticilar.csv" download>Satıcılar</a><a href="../veri/katki.csv" download>Paketlerin katkısı</a><a href="../veri/hareketler.csv" download>Değişen kahveler</a><a href="../veri/gunluk-kapsam.csv" download>Günlük kapsam</a><a href="../inceleme/etki.csv" download>Fiyat kontrolleri</a><a href="../inceleme/olagandisi.csv" download>İncelenen hareketler</a><a href="../veri/ayrilan-kayitlar.csv" download>Ayrılan kayıtlar</a></div>
+<h3 class="sub">Kaynaklar</h3>
+<div class="links"><a href="https://github.com/emretoros/turkiye-kahve-endeksi/tree/d24cca2f77ca9fb3fb3c1170b907f7be704c8ebe">17 Aralık veri sürümü</a><a href="https://github.com/emretoros/turkiye-kahve-endeksi/actions/runs/50000812657">Veri toplaması</a><a href="../denetim/sonuc.json">Bağımsız kontrol</a></div>
+</div></section>
+<footer class="row muted"><span>Çekirdek Bul · 17 Aralık 2026</span><a class="panel" href="../">Fiyatlara dön</a><a href="#ust">Başa dön ↑</a></footer></main>
+</FiyatRaporu>

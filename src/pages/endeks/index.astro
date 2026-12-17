@@ -1,0 +1,45 @@
+---
+import FiyatRaporu from '../../layouts/FiyatRaporu.astro';
+import ReportBrand from '../../components/ReportBrand.astro';
+import app from '../../endeks/panel.js?raw';
+import raw from '../../endeks/endeks.json?raw';
+import added from '../../endeks/ayrinti.json?raw';
+
+const { seriler, son } = JSON.parse(raw);
+if (son !== '2026-12-17' || raw.includes('<') || added.includes('<')) {
+  throw new Error('Endeks verisini ve tarihli rapor metnini birlikte doğrulayın.');
+}
+const packages = Object.entries(seriler as Record<string, {ad:string}>).filter(([key]) => key !== 'genel');
+---
+<FiyatRaporu title="Türkiye Kahve Endeksi" display="dashboard" app={app}>
+<main id="ust">
+<header><ReportBrand />
+<nav aria-label="Dönem" id="dates"><button data-period="7">7 gün</button><button data-period="15">15 gün</button><button data-period="30">30 gün</button><button data-period="120">Başlangıçtan beri</button></nav></header>
+<div class="intro" aria-live="polite"><div><div class="kicker" id="when"></div><h1 id="title" tabindex="-1"></h1><p id="lead"></p></div>
+<div class="kpis"><div><span>Tüm paketler</span><b id="p1"></b><small id="n1"></small></div><div><span>250 g paketler</span><b id="p2"></b><small id="n2"></small></div></div></div>
+<div class="context"><p class="note">Çevrimiçi mağazalarda iki gün üst üste stokta olan aynı kahveleri karşılaştırdık.</p><a class="method" href="yontem/">Nasıl hesaplandı? <span aria-hidden="true">↗</span></a></div>
+<p id="caution"></p>
+<section class="summary"><div class="row"><h2>Dönemin özeti</h2><a href="#saticilar" class="textlink">Satıcıları gör ↓</a></div><div id="story"></div></section>
+<section id="paket"><div class="row"><h2>Paket boylarına göre fiyatlar</h2><span class="muted" id="stamp"></span></div>
+<table class="tabular" id="matrix" aria-label="Paketlerin fiyat değişimi ve genel değişime katkısı"><thead><tr><th>Paket</th><th><span class="wide">Fiyat değişimi</span></th><th>Değişim</th><th>Endeks</th><th>Satıcı</th><th class="wide">Genele katkı</th></tr></thead><tbody id="market"></tbody></table>
+<p class="foot">Endeks 17 Aralık’taki fiyat düzeyini gösterir. 30 Kasım’da her serinin değeri 100’dü. Katkılar yuvarlandığı için toplamda küçük farklar olabilir. Günlük fiyatları karşılaştırmak için paket boyuna dokunun.</p>
+<p id="periodnote"></p></section>
+<section id="seyir"><div class="row"><h2>Günlük seyir</h2><div id="switch"><label class="hide" for="detail">Karşılaştırılan paket boyu</label><select id="detail">{packages.map(([key, value]) => <option value={key} selected={key === '250'}>{value.ad}</option>)}</select><label class="hide" for="level">Gösterim</label><select id="level"><option value="pct">Fiyat değişimi</option><option value="index">Endeks değeri</option></select></div></div>
+<div id="keys"></div><div id="trend"></div><div id="readout" aria-live="polite"></div><input type="range" id="cursor" min="0" value="0" aria-label="Gün seçin"><p class="note" id="axis"></p></section>
+<section id="saticilar"><div class="row"><h2>Satıcıların fiyatları nasıl değişti?</h2><span class="muted" id="caption"></span></div>
+<div class="tools"><nav id="filters" aria-label="Satıcıları süz"></nav><input type="search" placeholder="Satıcı ara" id="q" aria-label="Satıcı ara"></div>
+<div class="context"><p class="note" id="sellerNote">Filtreler genel fiyat değişimini gösterir. Kahveleri görmek için satıcı adına dokunun.</p><label class="muted" for="which">Paket <select id="which">{packages.map(([key, value]) => <option value={key} selected={key === '250'}>{value.ad}</option>)}</select></label></div>
+<table class="tabular" id="seller" aria-label="Satıcıya göre genel ve seçilen paketteki fiyat hareketleri"><thead><tr><th>Satıcı</th><th>Gün</th><th>Genel</th><th id="choose">250 g</th></tr></thead><tbody id="body"></tbody></table>
+<div class="pages"><span id="range" aria-live="polite"></span><button id="back">← Önceki</button><button id="next">Sonraki →</button></div>
+<p class="foot">Gün sütunu en az bir kahveyi kaç gün karşılaştırabildiğimizi gösterir. Çizgi, fiyat karşılaştırması yapılamadığını belirtir. Net değişim sıfırsa aynı satıcıdaki artışlar ve indirimler birbirini dengelemiş olabilir.</p></section>
+<details id="more"><summary>Olağandışı fiyatlar sonucu ne kadar etkiledi?</summary>
+<p id="risknote"></p><table id="compareTable"><thead><tr><th>Paket</th><th>Tüm fiyatlar</th><th>Olağandışı değişimler hariç</th></tr></thead><tbody id="scope"></tbody></table>
+<p id="dist"></p>
+<p>Bir günde iki katını geçen veya yarının altına düşen fiyatları ayrıca inceledik. Bu ölçü tek başına kayıt hatasını kanıtlamıyor. Ana hesapta bu fiyatları koruduk.</p>
+<a href="yontem/#kontrol" class="method">İncelemenin ayrıntıları ↗</a></details>
+<footer class="muted row"><span>Çekirdek Bul · 17 Aralık 2026</span><a href="yontem/" class="method">Kapsam ve hesaplama</a><a href="#ust">Başa dön ↑</a></footer>
+</main>
+<dialog id="shop" aria-labelledby="shopTitle"><div class="row"><span class="kicker" id="shopDate"></span><button id="close" aria-label="Kapat" autofocus>Kapat ×</button></div><h2 id="shopTitle"></h2><p id="shopText"></p><p id="shopExtra" class="note"></p><div id="shopPrices"></div></dialog>
+<script id="raw" type="application/json" is:inline set:html={raw}></script>
+<script id="added" type="application/json" is:inline set:html={added}></script>
+</FiyatRaporu>
