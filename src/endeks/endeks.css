@@ -1,0 +1,219 @@
+/* Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+ */
+@font-face{font-family:'Fira Sans';font-weight:400;font-style:normal;font-display:swap;src:url('./fonts/fira-sans-400.woff') format('woff')}
+@font-face{font-family:'Fira Sans';font-weight:500;font-style:normal;font-display:swap;src:url('./fonts/fira-sans-500.woff') format('woff')}
+@font-face{font-family:'Fira Sans';font-weight:600;font-style:normal;font-display:swap;src:url('./fonts/fira-sans-600.woff') format('woff')}
+:root{--ink:#182e29;--leaf:#006b56;--rust:#a94424;--line:#becdc6;--dim:#50655f;font:16px/1.5 "Fira Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}main{max-width:1120px;width:91%;margin:auto;padding:26px 0 40px}button,input,select{font:inherit;color:inherit;background:white;border:0;border-radius:0;padding:0}button,summary,select{cursor:pointer}a{color:var(--leaf);text-underline-offset:4px}button:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}*:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+header,nav,.row,.tools,.kpis,.legend{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.27rem;letter-spacing:-.04em;font-weight:600}
+.kicker{font-size:.8rem;letter-spacing:.105em;font-weight:500;text-transform:uppercase;color:var(--dim)}
+nav{gap:22px}nav button{font-weight:500;position:relative;padding:9px 0;font-size:.95rem}nav button[aria-pressed=true]{color:var(--leaf)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;left:0;right:0;background:var(--leaf)}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px}section,details{border-top:1px solid var(--line);padding:23px 0}
+.intro{padding:27px 0 16px;display:grid;grid-template-columns:1.22fr 1fr;gap:4%;align-items:center}
+h1{font-weight:600;letter-spacing:-.045em;font-size:clamp(2rem,3.45vw,2.75rem);line-height:1.1;margin:9px 0 12px;text-wrap:balance}h2{font-size:1.48rem;font-weight:600;line-height:1.19;letter-spacing:-.029em}b,strong{font-weight:600}
+#lead{font-size:1.13rem;line-height:1.48;max-width:52ch}.kpis{gap:0;flex-wrap:nowrap;align-items:stretch}.kpis div{display:flex;flex-direction:column;gap:2px;flex:1;text-align:center}.kpis div+div{border-left:1px solid var(--line)}
+.kpis b{font-size:clamp(2.25rem,4.1vw,3.38rem);line-height:1.17;letter-spacing:-.05em;font-weight:500}.kpis span{font-size:1rem;font-weight:500}.kpis small,.muted,.foot,small{color:var(--dim);font-size:.92rem}
+.positive{color:var(--rust)}.negative{color:var(--leaf)}
+#caution{padding:0 0 19px;line-height:1.4;color:#684327}
+#story{display:grid;gap:4%;grid-template-columns:1fr 1fr;margin-top:13px;font-size:1.035rem;line-height:1.55}
+.summary{padding:19px 0 21px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:.98rem}td,th{padding:9px 5px;vertical-align:middle}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}th{font-weight:500;color:var(--dim);font-size:.88rem}tbody tr{border-top:1px solid #dce4df}
+#compare p{margin-top:12px}.foot{padding-top:12px}.note{font-size:.93rem;margin-top:4px;color:var(--dim)}
+#trend{width:100%;display:block;margin-top:8px}#trend svg{width:100%;display:block}#trend text{font:13px 'Fira Sans',sans-serif;fill:var(--dim)}
+.tools{margin:16px 0 8px;gap:8px}.tools input,.tools select{padding:6px 2px;border-bottom:1px solid var(--dim);min-width:0}
+#q{min-width:11ch;width:230px}.tools nav{gap:18px}.tools nav button{font-size:.93rem}
+.pages{display:flex;align-items:center;gap:16px;justify-content:flex-end;margin-top:12px;font-size:.92rem}.pages button{font-weight:500}button:disabled{opacity:.38;cursor:default}
+summary{font-weight:500;font-size:1.12rem}details p{max-width:92ch;margin:10px 0}details table{max-width:800px;margin-top:14px}
+footer{border-top:2px solid var(--ink);padding-top:15px}.tabular td:not(:first-child){white-space:nowrap}
+@media(max-width:880px){.intro,.graph{grid-template-columns:1fr;gap:16px}.kpis{max-width:510px;width:100%}.kpis div{text-align:left}.kpis div+div{padding-left:8%}#lead{max-width:70ch}#compare{border:0;padding:0}.graph{gap:6px}.kpis b{font-size:2.6rem}.kpis div{flex-basis:50%}}
+@media(max-width:650px){main{width:90%;padding:14px 0 20px}header{gap:9px;padding-bottom:8px}header nav{width:100%;gap:5px;justify-content:space-between}nav button{font-size:.9rem;padding:6px 0}h1{font-size:clamp(1.72rem,7.4vw,2.13rem)}.intro{padding:18px 0 12px}.kicker{font-size:.73rem}.brand{font-size:1.16rem}#lead{font-size:1rem}#caution{font-size:.9rem;padding-bottom:14px}.kpis b{font-size:2.12rem}.kpis span{font-size:.92rem}.kpis small,small,.foot,.note{font-size:.84rem}.kpis div+div{padding-left:6%}#story{grid-template-columns:1fr;gap:10px;font-size:.98rem}h2{font-size:1.29rem}section,.summary,details{padding:17px 0}.row{gap:10px}.legend{font-size:.85rem}#chart .cat{font-size:.92rem}.pair{grid-template-columns:30% 1fr}.track{margin-right:66px}.val{right:-66px;font-size:.9rem}.tools{gap:12px}.tools nav{width:100%;gap:5px}.tools nav button{font-size:.83rem}td,th{padding:9px 3px;font-size:.85rem}th{font-size:.77rem}#q{width:100%}#seller td:first-child{max-width:40vw;overflow-wrap:anywhere}.pages{gap:12px}#compare p{margin-top:10px}}
+@media(max-width:375px){main{width:92%}.tools nav button{font-size:.775rem}nav button{font-size:.82rem}.kpis span{font-size:.83rem}.kpis b{font-size:1.85rem}td,th{font-size:.77rem}h1{font-size:1.65rem}}
+@media print{main{width:100%}nav button[aria-pressed=false],.tools,.pages{display:none}section,details{break-inside:avoid}*{print-color-adjust:exact}}
+
+#matrix th,#matrix td{padding:8px 9px}#matrix td:first-child,#matrix th:first-child{padding-left:0}#matrix tr:last-child{border-top:2px solid var(--ink);font-weight:600}
+#matrix .amt{font-weight:500}#matrix th:nth-child(2){width:34%;text-align:left}
+.rail{display:block;height:20px;position:relative}.rail i{position:absolute;top:4px;height:12px}.rail:after{content:'';position:absolute;left:var(--baseline);top:-9px;height:38px;width:1px;background:#98aba2}
+#matrix .wide{width:14%}
+#matrix{margin-top:14px}
+#detail,#level{padding-bottom:4px;border-bottom:1px solid #789289;font-weight:500;font-size:1rem;max-width:100%}
+.cut{font-weight:500;font-size:.95rem}#switch{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#cursor{width:100%;accent-color:#006b56;margin:8px 0 0}#readout{font-size:1rem;display:flex;gap:20px;flex-wrap:wrap}
+#periodnote{margin-top:12px;font-size:.95rem}#keys{display:flex;flex-wrap:wrap;gap:19px;font-size:.95rem;margin-top:13px}#keys span+span{color:var(--rust)}
+#preview a{display:inline-block;margin:2px 12px 3px 0}
+#compareTable td{white-space:nowrap}#seller td:nth-child(4),#seller td:nth-child(3){min-width:70px}
+#seller td:first-child{overflow-wrap:anywhere}.tools nav{gap:17px}#matrix td:first-child{font-weight:500}
+@media(max-width:720px){#matrix .wide{display:none}#matrix td,#matrix th{padding:7px 4px}#matrix td:first-child{max-width:70px}#matrix th:nth-child(2){width:22%}#matrix .rail i{top:5px;height:10px}#readout{gap:4px 13px;line-height:1.5;font-size:.9rem}.tools nav{gap:6px}.tools nav button{font-size:.78rem}
+#keys{font-size:.87rem}#detail,#level{font-size:.93rem}#seller td:nth-child(3),#seller td:nth-child(4){min-width:62px}#seller td:first-child{max-width:33vw}#seller th:nth-child(4){max-width:83px}#switch{gap:16px}#matrix th,#matrix td{font-size:.85rem}#matrix th{font-size:.78rem}}
+@media(max-width:379px){#matrix td,#matrix th{padding:7px 3px;font-size:.77rem}.tools nav button{font-size:.73rem}.tools nav{gap:4px}#matrix .rail{min-width:35px}#seller td{font-size:.79rem}}
+html{scroll-padding-top:12px}
+body{font-kerning:normal}
+main{padding-top:20px}.brand{gap:9px}.brand .kicker{font-size:.72rem;padding-left:12px;border-left:1px solid #9eb2ab}
+.kicker{color:#38574d}header{padding-bottom:10px}
+button,a,input,summary{touch-action:manipulation}button{background:transparent}
+h1{line-height:1.07}a{text-decoration-thickness:1px}h2{font-size:1.43rem}
+.context{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 14px}.context a,.textlink{font-size:.93rem;font-weight:500}
+.context .note{margin-top:0}.intro{grid-template-columns:1.25fr 1fr;padding-top:24px}
+.kpis b{letter-spacing:-.04em}.kpis span{font-size:1.08rem}.kpis small{font-size:.97rem}
+#caution{color:#704024;font-size:.98rem;padding:5px 0 18px}
+#story{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2.9%;font-size:1rem;line-height:1.46}
+#story strong{font-weight:600;display:block;margin-bottom:5px;font-size:1.04rem;line-height:1.26}
+#story p{color:#2e453e;text-wrap:pretty}#story strong{color:var(--ink)}
+#matrix, #seller, #compareTable{border-top:2px solid var(--ink)}
+#matrix tr:last-child td{padding-top:11px}#matrix .rail:after{height:40px}
+#matrix th,#matrix td{padding-block:7px}#matrix th:first-child{width:15%}
+#matrix .rail{display:block;margin-right:6px}
+#matrix button,.merchant{text-align:left;line-height:1.3;color:var(--leaf);text-decoration:underline;text-decoration-color:#a0beb5;text-underline-offset:4px;padding:4px 0}
+#matrix button[aria-pressed=true]{font-weight:600;text-decoration-color:currentColor}
+#matrix button:hover,.merchant:hover{color:var(--ink);text-decoration-color:currentColor;text-underline-offset:4px}
+#periodnote{font-size:.96rem;margin-top:9px}
+#keys span:before{display:inline-block;content:'';width:21px;border-top:3px solid var(--leaf);vertical-align:middle;margin-right:7px}
+#keys span+span:before{border-top:3px dashed var(--rust)}
+#keys span:first-child{color:var(--leaf)}#cursor{cursor:pointer;height:24px}
+#detail,#level,#which{border-bottom:1px solid #789289;min-height:38px}
+#trend svg{cursor:crosshair}#readout{font-variant-numeric:tabular-nums}
+#filters small{color:inherit;font-size:.9em;margin-left:1px}
+#seller{margin-top:13px}#seller td{padding-top:7px;padding-bottom:7px}
+#seller th:not(:first-child){width:16%}.merchant{color:var(--ink);overflow-wrap:anywhere;text-decoration:none}
+.merchant span{color:var(--leaf);font-weight:600}
+.pages button,#close{min-height:38px}#q{min-height:40px}
+.hide{width:1px;height:1px;position:absolute;clip-path:inset(100%);overflow:hidden;white-space:nowrap}
+dialog{color:var(--ink);width:min(720px,94%);border:0;border-top:3px solid var(--leaf);max-height:84dvh;padding:14px 26px 28px;overflow:auto}
+dialog::backdrop{background:#102d2766}dialog h2{margin:8px 0}#close{color:var(--leaf);font-weight:500}#shopPrices{margin-top:16px}html:has(dialog[open]){overflow:hidden}
+.event{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:15px;justify-content:space-between;align-items:center}
+.event div:first-child{max-width:390px;overflow-wrap:anywhere}.event b{display:block;white-space:nowrap}.event div:last-child{text-align:right}
+#compareTable th{width:33%}#compareTable tr:first-child{font-weight:600}
+#more p{max-width:94ch}.method{white-space:nowrap}
+.methodpage main{max-width:1050px}.methodpage article{max-width:850px}.methodpage h1{margin:12px 0;max-width:28ch}
+.methodpage .opening{padding:28px 0 22px}.opening p{font-size:1.13rem;max-width:76ch}
+.methodpage .cut{display:grid;grid-template-columns:1fr 2.15fr;gap:3.8%;align-items:start;font-size:1rem;font-weight:400}
+.methodpage h2{line-height:1.18;max-width:20ch}.methodpage p+p{margin-top:10px}
+.methodpage .links{display:flex;gap:10px 24px;flex-wrap:wrap}
+.methodpage table{margin:12px 0 16px;border-top:2px solid var(--ink)}
+.methodpage .sub{font-weight:600;letter-spacing:-.015em;margin:16px 0 4px;line-height:1.24;font-size:1.11rem}
+.methodpage details{margin-top:14px;padding:12px 0 3px}
+.methodpage summary{font-size:1rem;color:var(--leaf)}
+.methodpage .total{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 20px;line-height:1.24}
+.total b{font-size:1.75rem;display:block;letter-spacing:-.04em}.total div+div{border-left:1px solid var(--line);padding-left:14px}
+footer{margin-top:2px}#ust{scroll-margin-top:20px}
+@media(max-width:980px){#story{column-gap:2%}#story strong{display:inline}#matrix th:nth-child(2){width:27%}.methodpage .cut{grid-template-columns:1fr 2.5fr}}
+@media(max-width:880px){.intro{grid-template-columns:1fr}.kpis{max-width:none}.kpis div{text-align:center}.kpis div+div{padding:0}
+#story{grid-template-columns:1fr;gap:11px}#story p{max-width:86ch}.methodpage .cut{grid-template-columns:1fr;gap:12px}.methodpage h2{max-width:unset}.methodpage .opening{padding-top:20px}}
+@media(max-width:720px){#matrix .wide{display:none}.intro{padding-top:17px;gap:11px}.kpis b{font-size:2.22rem}.kpis span{font-size:1rem}.kpis small{font-size:.9rem}#caution{font-size:.93rem;padding:8px 0 14px}
+#story{font-size:.97rem;line-height:1.45}#story strong{font-size:inherit}.context a,.textlink{font-size:.91rem}.context .note{line-height:1.4}
+.context a.method{order:3}#periodnote{font-size:.9rem}
+#matrix th:nth-child(2){width:23%}#matrix .rail{margin-right:0}#matrix td,#matrix th{padding-inline:4px}#matrix td:first-child,#matrix th:first-child{padding-left:0}
+#matrix button{font-size:.87rem;white-space:normal}#matrix .rail:after{height:35px}
+#sellerNote{font-size:.9rem}#seller th:last-child{overflow-wrap:anywhere}#filters button{font-size:.87rem}
+#filters{gap:6px 12px;justify-content:flex-start}#detail,#level,#which{font-size:16px}#readout{gap:2px 12px}
+#q{font-size:16px}.methodpage .opening p{font-size:1rem}.methodpage .total{font-size:.89rem;gap:7px}.total div+div{padding-left:9px}.total b{font-size:1.52rem}
+dialog{padding:8px 16px 16px}.event{display:block}.event div:last-child{text-align:left;margin-top:4px}.event b{display:inline-block}
+footer.row{gap:9px 18px}footer.row span{width:100%}.methodpage .brand .kicker{display:none}
+}
+@media(max-width:440px){main{width:91%}.brand .kicker{font-size:.65rem}h2{font-size:1.25rem}#keys{gap:12px}
+#matrix th:nth-child(2){width:18%}#matrix td,#matrix th{font-size:.81rem;padding-inline:3px}#matrix button{font-size:.83rem}#matrix th:first-child{width:17%}#matrix .rail{min-width:25px}
+#compareTable th{font-size:.8rem}.kpis b{font-size:2.02rem}#seller th:nth-child(4){white-space:normal}#seller td{font-size:.85rem}.methodpage table th{font-size:.78rem}#switch{gap:10px}
+#filters{display:grid;grid-template-columns:repeat(3,auto);gap:2px 12px;justify-content:space-between}#filters button{text-align:left}
+#more summary{font-size:1rem}.pages{justify-content:space-between}
+}
+@media(max-width:360px){#matrix th:nth-child(2){width:14%}#matrix td,#matrix th{font-size:.76rem}#seller td{font-size:.78rem}.pages{font-size:.8rem}.kpis span{font-size:.9rem}#switch select{font-size:.92rem}#readout{font-size:.85rem}#dates button{font-size:.8rem}.brand{gap:6px}}
+@media print{#seller,.methodpage section,#saticilar{break-inside:auto}.method,.textlink,.tools,#cursor,#switch{display:none!important}button{text-decoration:none!important}#story strong{display:inline}}
+
+@media(max-width:980px){#story strong{display:block;margin-bottom:4px}}
+.brand-link {color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.brand-link:hover {text-decoration:underline}
+.access-brand .brand-mark {background:#d5653f;display:grid;place-items:center;width:38px;height:38px;color:white;border-radius:50%;font-size:12px}

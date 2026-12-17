@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/fancy.css';
 import '../styles/explorer.css';
 import '../styles/access.css';
+import AccessGate from '../components/AccessGate.astro';
 import metadata from '../../public/data/metadata.json';
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
@@ -20,23 +21,7 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
     <title>Çekirdek Bul</title>
   </head>
   <body class="is-locked" data-base={base}>
-    <div class="access-gate" id="access-gate">
-      <section class="access-card" role="dialog" aria-modal="true" aria-labelledby="access-title">
-        <div class="access-brand"><span class="brand-mark">ÇB</span><span>Çekirdek Bul</span></div>
-        <p class="access-eyebrow">Özel erişim</p>
-        <h2 id="access-title">İstediğiniz kahveyi<br/><em>bulmak zor değil</em></h2>
-        <p class="access-copy">Devam etmek için giriş şifresini yazın.</p>
-        <form class="access-form" id="access-form" novalidate>
-          <label for="access-password">Şifre</label>
-          <div class="access-field">
-            <input id="access-password" name="password" type="password" autocomplete="current-password" aria-describedby="access-error" required />
-            <button type="submit">Giriş yap</button>
-          </div>
-          <p class="access-error" id="access-error" role="alert" aria-live="polite"></p>
-        </form>
-        <noscript><p class="access-noscript">Giriş ekranı için tarayıcınızda JavaScript'i etkinleştirmeniz gerekir.</p></noscript>
-      </section>
-    </div>
+    <AccessGate />
     <header class="hero">
       <nav class="nav shell">
         <a class="brand" href={base} aria-label="Çekirdek Bul ana sayfa">
@@ -50,6 +35,7 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
         <p class="hero-copy" id="hero-copy">Türkiye'deki kavurucuların çekirdeklerini tek yerde keşfedin. Menşeyi seçin, fiyatı karşılaştırın, doğru çekirdeğe doğrudan ulaşın.</p>
         <div class="hero-actions">
           <a class="button primary" href="#urunler">Çekirdeğini bul <span>↓</span></a>
+          <a class="button report-link" href={`${base}endeks/`}>Kahve fiyat endeksi <span>→</span></a>
         </div>
         <div class="stats" aria-label="Veri tabanı özeti">
           <div><strong id="stat-businesses">{number.format(metadata.businesses)}</strong><span>işletme</span></div>
@@ -123,3 +109,17 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
     <script src={`${base}access.js?v=20261215-3`} defer></script>
   </body>
 </html>
+
+<style>
+  .hero-actions .report-link {
+    color: #fffdf8;
+    gap: 12px;
+    border: 1px solid rgb(255 253 248 / 55%);
+    border-radius: 999px;
+  }
+  .hero-actions .report-link:hover,
+  .hero-actions .report-link:focus-visible {
+    border-color: #fffdf8;
+    background: rgb(255 253 248 / 10%);
+  }
+</style>
