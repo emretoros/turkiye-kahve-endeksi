@@ -152,7 +152,7 @@ h1{line-height:1.07}a{text-decoration-thickness:1px}h2{font-size:1.43rem}
 #caution{color:#704024;font-size:.98rem;padding:5px 0 18px}
 #story{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2.9%;font-size:1rem;line-height:1.46}
 #story strong{font-weight:600;display:block;margin-bottom:5px;font-size:1.04rem;line-height:1.26}
-#story p{color:#2e453e;text-wrap:pretty}#story strong{color:var(--ink)}
+#story p{color:#2e453e;text-wrap:pretty;overflow-wrap:anywhere}#story strong{color:var(--ink)}
 #matrix, #seller, #compareTable{border-top:2px solid var(--ink)}
 #matrix tr:last-child td{padding-top:11px}#matrix .rail:after{height:40px}
 #matrix th,#matrix td{padding-block:7px}#matrix th:first-child{width:15%}

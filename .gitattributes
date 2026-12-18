@@ -1,0 +1,4 @@
+/data/*.json text eol=lf
+/data/*.ndjson text eol=lf
+/scripts/index/archive/**/*.csv -text
+/scripts/index/archive/links.ndjson text eol=lf

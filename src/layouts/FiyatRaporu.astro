@@ -1,9 +1,10 @@
 ---
 import AccessGate from '../components/AccessGate.astro';
 import '../endeks/endeks.css';
+import { dateText } from '../endeks/summary.mjs';
 import '../styles/access.css';
 
-const { title, display, app } = Astro.props;
+const { title, display, app, report } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <!doctype html>
@@ -12,7 +13,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Çekirdek Bul · {title} · 17 Aralık 2026</title>
+    <meta name="index-date" content={report.son} />
+    <meta name="index-run" content={report.kosu} />
+    <title>Çekirdek Bul · {title} · {dateText(report.son)}</title>
   </head>
   <body class:list={['is-locked', display]} data-base={base}>
     <AccessGate />
