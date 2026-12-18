@@ -2,3 +2,6 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+/public/endeks/
+/src/endeks/endeks.json
+/src/endeks/ayrinti.json

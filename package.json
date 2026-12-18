@@ -9,8 +9,11 @@
     "catalog:preview": "node scripts/prepare-data.mjs --preview",
     "data": "node scripts/prepare-data.mjs",
     "dev": "astro dev",
-    "build": "npm run data && astro build",
-    "preview": "astro preview"
+    "build": "npm run data && npm run index:generate && astro build && npm run index:check",
+    "preview": "astro preview",
+    "index:generate": "node scripts/index/publish.mjs generate",
+    "index:check": "node scripts/index/publish.mjs check",
+    "predev": "npm run data && npm run index:generate"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",

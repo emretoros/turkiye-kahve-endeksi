@@ -27,10 +27,12 @@ jobs:
     outputs:
       publish: ${{ steps.checkpoint.outputs.publish }}
       sha: ${{ steps.checkpoint.outputs.sha }}
+      hashes: ${{ steps.site.outputs.hashes }}
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.commit_sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -52,9 +54,23 @@ jobs:
           printf 'publish=true\nsha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
       - run: npm install --no-audit --no-fund
         if: steps.checkpoint.outputs.publish == 'true'
-      - run: npm run build
+      - name: Endeks hesaplama ve hata denetimlerini çalıştır
+        if: steps.checkpoint.outputs.publish == 'true'
+        run: node --test scripts/lib/index-*.test.mjs
+      - name: Aynı kurallarla doğrulanmış günlük ara sonuçları getir
+        if: steps.checkpoint.outputs.publish == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/endeks
+          key: endeks-v1-${{ hashFiles('scripts/**/*.mjs', 'scripts/index/**') }}-${{ steps.checkpoint.outputs.sha }}
+          restore-keys: |
+            endeks-v1-${{ hashFiles('scripts/**/*.mjs', 'scripts/index/**') }}-
+      - name: Kataloğu ve endeksi aynı kapanışla derle ve doğrula
+        id: site
+        run: npm run build
         if: steps.checkpoint.outputs.publish == 'true'
         env:
+          INDEX_CACHE: ${{ runner.temp }}/endeks
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       - name: Derlenen verinin tarih ve koşu kimliğini doğrula
         if: steps.checkpoint.outputs.publish == 'true'
@@ -86,3 +102,34 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Canlı katalog, endeks, yöntem ve indirme dosyalarını doğrula
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.build.outputs.hashes }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { setTimeout as sleep } from 'node:timers/promises';
+          const files = Object.entries(JSON.parse(process.env.EXPECTED));
+          if (files.length !== 13) throw new Error('Eksik yayın denetimi.');
+          const base = process.env.SITE_URL.replace(/\/?$/, '/');
+          for (let i = 0; i < 8; i++) {
+            const errors = [];
+            await Promise.all(files.map(async ([name, expected]) => {
+              try {
+                const path = name.replace(/index\.html$/, '');
+                const res = await fetch(base + path + '?verify=' + Date.now(), { signal: AbortSignal.timeout(12000) });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const digest = createHash('sha256').update(new Uint8Array(await res.arrayBuffer())).digest('hex');
+                if (digest !== expected) throw new Error('Yayımlanan içerik farklı.');
+              } catch (err) { errors.push(name + ' ' + err.message); }
+            }));
+            if (!errors.length) {
+              console.log('13 dosyanın canlı sürümü kabul edilen derlemeyle eşleşti.');
+              break;
+            }
+            if (i === 7) throw new Error(errors.join(', '));
+            console.log('Pages güncellemesi bekleniyor.', errors);
+            await sleep(10000);
+          }
+          NODE
