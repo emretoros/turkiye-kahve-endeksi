@@ -1,637 +1,8 @@
 {
   "version": 1,
-  "date": "2026-12-20",
-  "runId": "run-2026-12-20T07-34-06-165Z",
+  "date": "2026-12-21",
+  "runId": "run-2026-12-21T07-29-05-723Z",
   "history": [
-    {
-      "date": "2026-12-14",
-      "responding": 155,
-      "rows": 20245,
-      "partial": 21,
-      "severePartial": 1,
-      "sources": [
-        [
-          "A Roasting Lab",
-          "shopify"
-        ],
-        [
-          "Ben Coffee Co.",
-          "shopify"
-        ],
-        [
-          "Boxx Coffee Roasters",
-          "shopify"
-        ],
-        [
-          "1978 Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Baristocrat",
-          "woocommerce"
-        ],
-        [
-          "cafeMU",
-          "woocommerce"
-        ],
-        [
-          "Coach Coffee Company",
-          "shopify"
-        ],
-        [
-          "Coffee Code Roasters",
-          "jsonld"
-        ],
-        [
-          "Coffee Department",
-          "ticimax"
-        ],
-        [
-          "Artukbey Kahve",
-          "ticimax"
-        ],
-        [
-          "Coffee Sapiens",
-          "shopify"
-        ],
-        [
-          "Coffee Friendzone",
-          "woocommerce"
-        ],
-        [
-          "Coffee Manifesto",
-          "html-meta"
-        ],
-        [
-          "Coffeerem Roastery",
-          "kahhve"
-        ],
-        [
-          "Coffeemamma",
-          "woocommerce"
-        ],
-        [
-          "Deal Coffee Co.",
-          "shopify"
-        ],
-        [
-          "Collective Coffee Roasters",
-          "woocommerce"
-        ],
-        [
-          "Coffee Project",
-          "ticimax"
-        ],
-        [
-          "Good Coffee",
-          "shopify"
-        ],
-        [
-          "Gramaj Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Four Letter Word Coffee",
-          "jsonld"
-        ],
-        [
-          "Depo Coffee Roasting",
-          "jsonld"
-        ],
-        [
-          "Guten Morgen Roastery",
-          "woocommerce"
-        ],
-        [
-          "Coffee Tropic",
-          "woocommerce"
-        ],
-        [
-          "ICC Coffee Roastery / Istanbul Coffee Company",
-          "ikas"
-        ],
-        [
-          "Kaave Roastery",
-          "jsonld"
-        ],
-        [
-          "Kahve Diyarı",
-          "ikas"
-        ],
-        [
-          "Just Coffee & Roastery",
-          "woocommerce"
-        ],
-        [
-          "Kernel Coffee",
-          "ikas"
-        ],
-        [
-          "Khaldi Coffee",
-          "ikas"
-        ],
-        [
-          "Kimma Coffee Roasters",
-          "shopify"
-        ],
-        [
-          "Fuga Coffee",
-          "html-meta"
-        ],
-        [
-          "Kocatepe Kahve Evi",
-          "ticimax"
-        ],
-        [
-          "MeetLab Coffee",
-          "wix"
-        ],
-        [
-          "Lagetom Coffee",
-          "jsonld"
-        ],
-        [
-          "Montag Coffee Roasters",
-          "shopify"
-        ],
-        [
-          "Molecule Coffee",
-          "woocommerce"
-        ],
-        [
-          "Nok Coffee",
-          "shopify"
-        ],
-        [
-          "Greenwich Coffee",
-          "woocommerce"
-        ],
-        [
-          "Null Coffee Roasters",
-          "shopify"
-        ],
-        [
-          "Old Java Coffee Roasters",
-          "woocommerce"
-        ],
-        [
-          "Noite Coffee",
-          "jsonld"
-        ],
-        [
-          "Orkun Üstel",
-          "ikas"
-        ],
-        [
-          "Pangea Coffee",
-          "woocommerce"
-        ],
-        [
-          "Perkup Coffee",
-          "shopify"
-        ],
-        [
-          "Parsa Coffee Roasters",
-          "jsonld"
-        ],
-        [
-          "Petra Coffee",
-          "shopify"
-        ],
-        [
-          "Posa Coffee",
-          "shopify"
-        ],
-        [
-          "Probador Colectiva",
-          "enjekte"
-        ],
-        [
-          "Poka Coffee Roasters",
-          "woocommerce"
-        ],
-        [
-          "Paper Coffee & Chocolate",
-          "ikas"
-        ],
-        [
-          "Roast Room",
-          "shopify"
-        ],
-        [
-          "RoasterLab",
-          "jsonld"
-        ],
-        [
-          "Roasterlab",
-          "jsonld"
-        ],
-        [
-          "Story Coffee Roasters",
-          "ikas"
-        ],
-        [
-          "Ordinarius Coffee Roastery",
-          "html-meta"
-        ],
-        [
-          "Spada Coffee",
-          "ikas"
-        ],
-        [
-          "Oze Kahve",
-          "ticimax"
-        ],
-        [
-          "Walter’s Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Kronotrop",
-          "kahhve"
-        ],
-        [
-          "Williams Roastery",
-          "woocommerce"
-        ],
-        [
-          "Tropika Coffee Roastery",
-          "jsonld"
-        ],
-        [
-          "Cup of Joy",
-          "shopify"
-        ],
-        [
-          "Benesso Coffee",
-          "shopify"
-        ],
-        [
-          "Homestead Coffee",
-          "shopify"
-        ],
-        [
-          "Mocaco Coffee",
-          "shopify"
-        ],
-        [
-          "Rumo Coffee",
-          "shopify"
-        ],
-        [
-          "Shazel",
-          "shopify"
-        ],
-        [
-          "Selamlique İstanbul",
-          "shopify"
-        ],
-        [
-          "Taft Coffee",
-          "shopify"
-        ],
-        [
-          "Fam Coffee",
-          "woocommerce"
-        ],
-        [
-          "Grano Coffee",
-          "woocommerce"
-        ],
-        [
-          "Clean Cup Coffee",
-          "woocommerce"
-        ],
-        [
-          "Federal Coffee",
-          "shopify"
-        ],
-        [
-          "MOC Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Nitka Coffee",
-          "ikas"
-        ],
-        [
-          "Gourme Coffee",
-          "ikas"
-        ],
-        [
-          "A4 Kahve",
-          "ikas"
-        ],
-        [
-          "Calibre Coffee",
-          "ikas"
-        ],
-        [
-          "CoffeeNutz",
-          "shopify"
-        ],
-        [
-          "Hound Coffee",
-          "ikas"
-        ],
-        [
-          "Kafein Kültür",
-          "jsonld"
-        ],
-        [
-          "Tone Coffee Roastery Co.",
-          "shopify"
-        ],
-        [
-          "Rawtown Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Kruen Roastery",
-          "shopify"
-        ],
-        [
-          "Wayta Coffee",
-          "woocommerce"
-        ],
-        [
-          "Zümrüt Karaca Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Con Tu Coffee Roastery",
-          "woocommerce"
-        ],
-        [
-          "Fil Coffee Roaster",
-          "woocommerce"
-        ],
-        [
-          "Fabriek Coffee",
-          "jsonld"
-        ],
-        [
-          "Buegros Coffee Roastery",
-          "woocommerce"
-        ],
-        [
-          "Récolte Coffee Roastery",
-          "jsonld"
-        ],
-        [
-          "Niji Coffee Co.",
-          "wix"
-        ],
-        [
-          "Gordion Coffee Roastery",
-          "wix"
-        ],
-        [
-          "Vitus Coffee & Roastery",
-          "ikas"
-        ],
-        [
-          "3 Cores Coffee & Roastery",
-          "wix"
-        ],
-        [
-          "Lot Coffee Roastery",
-          "woocommerce"
-        ],
-        [
-          "Kungpow Coffee",
-          "wix"
-        ],
-        [
-          "Logra Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Troika Roasting Co.",
-          "ikas"
-        ],
-        [
-          "Caffé Di Toeé",
-          "ikas"
-        ],
-        [
-          "Olwen Coffee Company",
-          "ikas"
-        ],
-        [
-          "C.R.E.A.M. Coffee Roastery",
-          "jsonld"
-        ],
-        [
-          "Kahve.com / Moliendo",
-          "html-meta"
-        ],
-        [
-          "Strong Coffee Beans",
-          "jsonld"
-        ],
-        [
-          "Coffee Haus",
-          "shopify"
-        ],
-        [
-          "Pacamara Coffee",
-          "ideasoft-brand"
-        ],
-        [
-          "Atölye Kuban",
-          "ikas"
-        ],
-        [
-          "Anisah Coffee",
-          "shopify"
-        ],
-        [
-          "Bentz Coffee & Roastery",
-          "shopify"
-        ],
-        [
-          "Must Coffee & Roastery",
-          "wix"
-        ],
-        [
-          "Fluxus Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Tenebrew",
-          "ikas"
-        ],
-        [
-          "The Flavour Coffee",
-          "ikas"
-        ],
-        [
-          "Ahanda Coffee Roastery",
-          "shopify"
-        ],
-        [
-          "Tetra N Roastery",
-          "ikas"
-        ],
-        [
-          "Coffeebou",
-          "woocommerce"
-        ],
-        [
-          "İmesta Coffee",
-          "shopify"
-        ],
-        [
-          "Kahverengi Roastery",
-          "woocommerce"
-        ],
-        [
-          "CAFT Coffee Roastery",
-          "jsonld"
-        ],
-        [
-          "HAD Coffee Roaster",
-          "jsonld"
-        ],
-        [
-          "Pucl Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Noir Pit Coffee / Everbean Roastery",
-          "ikas"
-        ],
-        [
-          "Rio Coffee Roastery",
-          "woocommerce"
-        ],
-        [
-          "Unlimited Coffea",
-          "shopify"
-        ],
-        [
-          "V Coffee",
-          "woocommerce"
-        ],
-        [
-          "Veranda Coffee Company",
-          "woocommerce"
-        ],
-        [
-          "Wemond Coffee",
-          "shopify"
-        ],
-        [
-          "WO Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Silo Kahve",
-          "jsonld"
-        ],
-        [
-          "Sanal Baharat",
-          "html-meta"
-        ],
-        [
-          "Fahrenheit Coffee Roastery",
-          "wix"
-        ],
-        [
-          "Manguu Coffee Roastery",
-          "ikas"
-        ],
-        [
-          "Varona Coffee",
-          "woocommerce"
-        ],
-        [
-          "Beanofme Specialty Coffee Roasting",
-          "woocommerce"
-        ],
-        [
-          "Petrus Coffee Roastery",
-          "woocommerce"
-        ],
-        [
-          "Doz Roastery",
-          "shopify"
-        ],
-        [
-          "Hermod Coffee",
-          "ikas"
-        ],
-        [
-          "Addis Ababa",
-          "kahhve"
-        ],
-        [
-          "Savène Coffee Co.",
-          "jsonld"
-        ],
-        [
-          "Looffy's Coffee",
-          "ikas"
-        ],
-        [
-          "Caffe Fresco",
-          "kahhve"
-        ],
-        [
-          "Caffe Vergnano",
-          "kahhve"
-        ],
-        [
-          "Cool Beans",
-          "kahhve"
-        ],
-        [
-          "Illy",
-          "kahhve"
-        ],
-        [
-          "Julius Meinl",
-          "kahhve"
-        ],
-        [
-          "Mandabatmaz",
-          "kahhve"
-        ],
-        [
-          "Morn Coffee",
-          "kahhve"
-        ],
-        [
-          "Segafredo Zanetti",
-          "kahhve"
-        ],
-        [
-          "Toom",
-          "kahhve"
-        ],
-        [
-          "Urban Grind",
-          "kahhve"
-        ],
-        [
-          "Dunno Coffee",
-          "ikas"
-        ],
-        [
-          "Crow Coffee Roastery",
-          "wix"
-        ],
-        [
-          "Grizzly Coffee Roasters",
-          "html-meta"
-        ]
-      ],
-      "acceptedRows": 18173,
-      "priceSources": 153,
-      "visiblePriceRows": 6543,
-      "visiblePriceBusinesses": 138
-    },
     {
       "date": "2026-12-15",
       "responding": 164,
@@ -4873,23 +4244,720 @@
       "priceSources": 175,
       "visiblePriceRows": 7653,
       "visiblePriceBusinesses": 172
+    },
+    {
+      "date": "2026-12-21",
+      "responding": 171,
+      "rows": 21416,
+      "partial": 24,
+      "severePartial": 0,
+      "sources": [
+        [
+          "A Roasting Lab",
+          "shopify"
+        ],
+        [
+          "Arabica Coffee House",
+          "shopify"
+        ],
+        [
+          "Ben Coffee Co.",
+          "shopify"
+        ],
+        [
+          "Boxx Coffee Roasters",
+          "shopify"
+        ],
+        [
+          "1978 Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Baristocrat",
+          "woocommerce"
+        ],
+        [
+          "cafeMU",
+          "woocommerce"
+        ],
+        [
+          "Coach Coffee Company",
+          "shopify"
+        ],
+        [
+          "Coffee Code Roasters",
+          "jsonld"
+        ],
+        [
+          "Coffee Department",
+          "ticimax"
+        ],
+        [
+          "Coffee Friendzone",
+          "woocommerce"
+        ],
+        [
+          "Cho Coffee Roastery",
+          "storefront-products"
+        ],
+        [
+          "Coffee Sapiens",
+          "shopify"
+        ],
+        [
+          "Artukbey Kahve",
+          "ticimax"
+        ],
+        [
+          "Coffeerem Roastery",
+          "kahhve"
+        ],
+        [
+          "Coffeemamma",
+          "woocommerce"
+        ],
+        [
+          "Deal Coffee Co.",
+          "shopify"
+        ],
+        [
+          "Depo Coffee Roasting",
+          "jsonld"
+        ],
+        [
+          "Coffee Manifesto",
+          "html-meta"
+        ],
+        [
+          "Collective Coffee Roasters",
+          "woocommerce"
+        ],
+        [
+          "Good Coffee",
+          "shopify"
+        ],
+        [
+          "Four Letter Word Coffee",
+          "jsonld"
+        ],
+        [
+          "Coffee Project",
+          "ticimax"
+        ],
+        [
+          "Gramaj Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Coffee Tropic",
+          "woocommerce"
+        ],
+        [
+          "Guten Morgen Roastery",
+          "woocommerce"
+        ],
+        [
+          "ICC Coffee Roastery / Istanbul Coffee Company",
+          "ikas"
+        ],
+        [
+          "Kahve Diyarı",
+          "ikas"
+        ],
+        [
+          "Kaave Roastery",
+          "jsonld"
+        ],
+        [
+          "Just Coffee & Roastery",
+          "woocommerce"
+        ],
+        [
+          "Kernel Coffee",
+          "ikas"
+        ],
+        [
+          "Khaldi Coffee",
+          "ikas"
+        ],
+        [
+          "Kimma Coffee Roasters",
+          "shopify"
+        ],
+        [
+          "Kahve Dünyası",
+          "storefront-products"
+        ],
+        [
+          "Keobs Coffee Roastery",
+          "storefront-products"
+        ],
+        [
+          "Lagetom Coffee",
+          "storefront-products"
+        ],
+        [
+          "MeetLab Coffee",
+          "wix"
+        ],
+        [
+          "Fuga Coffee",
+          "html-meta"
+        ],
+        [
+          "Kocatepe Kahve Evi",
+          "ticimax"
+        ],
+        [
+          "Montag Coffee Roasters",
+          "shopify"
+        ],
+        [
+          "Greenwich Coffee",
+          "woocommerce"
+        ],
+        [
+          "Nok Coffee",
+          "shopify"
+        ],
+        [
+          "Null Coffee Roasters",
+          "shopify"
+        ],
+        [
+          "Noite Coffee",
+          "jsonld"
+        ],
+        [
+          "Octagon Coffee",
+          "octagon"
+        ],
+        [
+          "Old School Roastery",
+          "storefront-products"
+        ],
+        [
+          "Old Java Coffee Roasters",
+          "woocommerce"
+        ],
+        [
+          "Orkun Üstel",
+          "ikas"
+        ],
+        [
+          "Molecule Coffee",
+          "woocommerce"
+        ],
+        [
+          "Pangea Coffee",
+          "woocommerce"
+        ],
+        [
+          "Kurukahveci Mehmet Efendi",
+          "storefront-products"
+        ],
+        [
+          "Parsa Coffee Roasters",
+          "jsonld"
+        ],
+        [
+          "Paper Coffee & Chocolate",
+          "ikas"
+        ],
+        [
+          "Perkup Coffee",
+          "shopify"
+        ],
+        [
+          "Petra Coffee",
+          "shopify"
+        ],
+        [
+          "Poka Coffee Roasters",
+          "woocommerce"
+        ],
+        [
+          "Posa Coffee",
+          "shopify"
+        ],
+        [
+          "Probador Colectiva",
+          "enjekte"
+        ],
+        [
+          "Roast Room",
+          "shopify"
+        ],
+        [
+          "Ordinarius Coffee Roastery",
+          "html-meta"
+        ],
+        [
+          "Roasterlab",
+          "jsonld"
+        ],
+        [
+          "Punctum Coffee",
+          "woocommerce"
+        ],
+        [
+          "Oze Kahve",
+          "ticimax"
+        ],
+        [
+          "Spada Coffee",
+          "ikas"
+        ],
+        [
+          "Story Coffee Roasters",
+          "ikas"
+        ],
+        [
+          "Tropika Coffee Roastery",
+          "jsonld"
+        ],
+        [
+          "ROR Cafe & Roastery",
+          "jsonld"
+        ],
+        [
+          "Walter’s Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "Whole Bean Coffee",
+          "ikas"
+        ],
+        [
+          "Twentysix Coffee",
+          "ikas"
+        ],
+        [
+          "Williams Roastery",
+          "woocommerce"
+        ],
+        [
+          "Kronotrop",
+          "kahhve"
+        ],
+        [
+          "Baristas Roastery",
+          "jsonld"
+        ],
+        [
+          "Cup of Joy",
+          "shopify"
+        ],
+        [
+          "Benesso Coffee",
+          "shopify"
+        ],
+        [
+          "Homestead Coffee",
+          "shopify"
+        ],
+        [
+          "Mocaco Coffee",
+          "shopify"
+        ],
+        [
+          "Rumo Coffee",
+          "shopify"
+        ],
+        [
+          "Selamlique İstanbul",
+          "shopify"
+        ],
+        [
+          "Shazel",
+          "shopify"
+        ],
+        [
+          "Taft Coffee",
+          "shopify"
+        ],
+        [
+          "Kahve Fabrikası",
+          "storefront-products"
+        ],
+        [
+          "Fam Coffee",
+          "woocommerce"
+        ],
+        [
+          "Clean Cup Coffee",
+          "woocommerce"
+        ],
+        [
+          "Federal Coffee",
+          "shopify"
+        ],
+        [
+          "Grano Coffee",
+          "woocommerce"
+        ],
+        [
+          "MOC Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Gourme Coffee",
+          "ikas"
+        ],
+        [
+          "Nitka Coffee",
+          "ikas"
+        ],
+        [
+          "A4 Kahve",
+          "ikas"
+        ],
+        [
+          "Calibre Coffee",
+          "ikas"
+        ],
+        [
+          "Hound Coffee",
+          "ikas"
+        ],
+        [
+          "CoffeeNutz",
+          "shopify"
+        ],
+        [
+          "Kafein Kültür",
+          "jsonld"
+        ],
+        [
+          "Wayta Coffee",
+          "woocommerce"
+        ],
+        [
+          "Tone Coffee Roastery Co.",
+          "shopify"
+        ],
+        [
+          "Rawtown Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "Kruen Roastery",
+          "shopify"
+        ],
+        [
+          "Con Tu Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "Trophy Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "Zümrüt Karaca Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "Fil Coffee Roaster",
+          "woocommerce"
+        ],
+        [
+          "Niji Coffee Co.",
+          "wix"
+        ],
+        [
+          "Récolte Coffee Roastery",
+          "jsonld"
+        ],
+        [
+          "Gordion Coffee Roastery",
+          "wix"
+        ],
+        [
+          "Buegros Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "Fabriek Coffee",
+          "jsonld"
+        ],
+        [
+          "Lot Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "3 Cores Coffee & Roastery",
+          "wix"
+        ],
+        [
+          "Vitus Coffee & Roastery",
+          "ikas"
+        ],
+        [
+          "Kungpow Coffee",
+          "wix"
+        ],
+        [
+          "Strong Coffee Beans",
+          "jsonld"
+        ],
+        [
+          "Caffé Di Toeé",
+          "ikas"
+        ],
+        [
+          "Logra Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "Troika Roasting Co.",
+          "ikas"
+        ],
+        [
+          "Olwen Coffee Company",
+          "ikas"
+        ],
+        [
+          "C.R.E.A.M. Coffee Roastery",
+          "jsonld"
+        ],
+        [
+          "Must Coffee & Roastery",
+          "wix"
+        ],
+        [
+          "Pacamara Coffee",
+          "ideasoft-brand"
+        ],
+        [
+          "Flores Roastery",
+          "jsonld"
+        ],
+        [
+          "Kahve.com / Moliendo",
+          "html-meta"
+        ],
+        [
+          "Coffee Haus",
+          "shopify"
+        ],
+        [
+          "ARC CO",
+          "jsonld"
+        ],
+        [
+          "Atölye Kuban",
+          "ikas"
+        ],
+        [
+          "Anisah Coffee",
+          "shopify"
+        ],
+        [
+          "Bentz Coffee & Roastery",
+          "shopify"
+        ],
+        [
+          "The Flavour Coffee",
+          "ikas"
+        ],
+        [
+          "Fluxus Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "Tenebrew",
+          "ikas"
+        ],
+        [
+          "Ahanda Coffee Roastery",
+          "shopify"
+        ],
+        [
+          "The Whirl Roastery",
+          "html-meta"
+        ],
+        [
+          "CAFT Coffee Roastery",
+          "jsonld"
+        ],
+        [
+          "Tetra N Roastery",
+          "ikas"
+        ],
+        [
+          "Coffeebou",
+          "woocommerce"
+        ],
+        [
+          "İmesta Coffee",
+          "shopify"
+        ],
+        [
+          "HAD Coffee Roaster",
+          "jsonld"
+        ],
+        [
+          "Kahverengi Roastery",
+          "woocommerce"
+        ],
+        [
+          "Castor Coffee Roaster",
+          "storefront-products"
+        ],
+        [
+          "Rio Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "Noir Pit Coffee / Everbean Roastery",
+          "ikas"
+        ],
+        [
+          "Unlimited Coffea",
+          "shopify"
+        ],
+        [
+          "V Coffee",
+          "woocommerce"
+        ],
+        [
+          "Pucl Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Silo Kahve",
+          "jsonld"
+        ],
+        [
+          "Veranda Coffee Company",
+          "woocommerce"
+        ],
+        [
+          "Wemond Coffee",
+          "shopify"
+        ],
+        [
+          "WO Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Sanal Baharat",
+          "html-meta"
+        ],
+        [
+          "Fahrenheit Coffee Roastery",
+          "wix"
+        ],
+        [
+          "Beanofme Specialty Coffee Roasting",
+          "woocommerce"
+        ],
+        [
+          "Manguu Coffee Roastery",
+          "ikas"
+        ],
+        [
+          "Varona Coffee",
+          "woocommerce"
+        ],
+        [
+          "Petrus Coffee Roastery",
+          "woocommerce"
+        ],
+        [
+          "Doz Roastery",
+          "shopify"
+        ],
+        [
+          "Hermod Coffee",
+          "ikas"
+        ],
+        [
+          "Looffy's Coffee",
+          "ikas"
+        ],
+        [
+          "Addis Ababa",
+          "kahhve"
+        ],
+        [
+          "Dunno Coffee",
+          "ikas"
+        ],
+        [
+          "Caffe Fresco",
+          "kahhve"
+        ],
+        [
+          "Caffe Vergnano",
+          "kahhve"
+        ],
+        [
+          "Cool Beans",
+          "kahhve"
+        ],
+        [
+          "Julius Meinl",
+          "kahhve"
+        ],
+        [
+          "Illy",
+          "kahhve"
+        ],
+        [
+          "Mandabatmaz",
+          "kahhve"
+        ],
+        [
+          "Morn Coffee",
+          "kahhve"
+        ],
+        [
+          "Segafredo Zanetti",
+          "kahhve"
+        ],
+        [
+          "Toom",
+          "kahhve"
+        ],
+        [
+          "Urban Grind",
+          "kahhve"
+        ],
+        [
+          "Savène Coffee Co.",
+          "jsonld"
+        ],
+        [
+          "Crow Coffee Roastery",
+          "wix"
+        ],
+        [
+          "Grizzly Coffee Roasters",
+          "html-meta"
+        ]
+      ],
+      "acceptedRows": 19055,
+      "priceSources": 169,
+      "visiblePriceRows": 7406,
+      "visiblePriceBusinesses": 166
     }
   ],
-  "dailyDigest": "92d59bea8a8149124139c0a1215d657a9344c0be9d025a332e4999d9e3a43598",
+  "dailyDigest": "709e86086ff88cea93efdc2244ec9d2f33d5eabf2bb3ee2b42ba9418c38101cc",
   "catalogVersion": 2,
   "digests": {
-    "data/run_report_latest.json": "1b21aeada5bd6599263a31be2502b1d726256de698bb7672ff093a2f443760a4",
-    "data/scrape_runs.json": "c004a1c10c3483feb2321ea44c00e41056cccad7d525fd72c86d663ac5ca7818",
-    "data/roaster_health.json": "9c0c7be05b905b4f19c20fa11273971cef5755cd2205ad7a889f1c7e73a7fb21",
-    "data/roasters.json": "a7c7e37ea528d17513bd71e5449bf3b685e2b4947fb4211685ef79c72301f31a",
-    "data/products.json": "1cc76af3d406759774ec2d919c7ef4c0a304a95c498d26006ff4ee4038a8f3a0",
-    "data/variants.json": "0926413ee6ff0584c87fb725b258f0d36f97e425561d2bffb82c32c4ed6a24f9",
-    "data/price_observations.ndjson": "16bb91acee41deced770bf0a6ce5948085557ec68e1d6600055c57ab7ff154fd"
+    "data/run_report_latest.json": "46b1925fc55f8218ff02cc1d6614b5771d2589065b40d644c0c77208e9c7cdc9",
+    "data/scrape_runs.json": "d4616102ad768b4be1fc97370487f09baea694516be646bd73e51ca2859545e0",
+    "data/roaster_health.json": "749cc1632074a54cb77f62940e588d29875c1821bab32898f6dd2cc9a01561d2",
+    "data/roasters.json": "87d05b15f2eff8c31a9ea0fb68180dd8b4e36bd6a065ceea1f3ec4e3870dbdf1",
+    "data/products.json": "f71a838093a803bce15be432155ddd7acb52469bf35824881113b317dae67201",
+    "data/variants.json": "bc962c85cf43d8e65d819c0263d2600c14ca8f7d1b35d103f6217c02b8c98fd0",
+    "data/price_observations.ndjson": "3f2ee600c2b428b83e6a580096a93813567eaada852b791b4c84892a60a79d25"
   },
   "catalogDigests": {
-    "products.json": "aa94a6dd54bf1785e1a50491fb62ec9c52dbda363eecfd1ea3d5fc882690d61c",
-    "metadata.json": "875000861882b4107b3a23f057a5646df108e2b02c2e3fbb1d89890a1feaa451",
-    "price_history.json": "a91808891e4d4684f7bcced2f9226b743544a27ac05b5c43c475411e3f7186f8",
-    "mixed_sets.json": "033abd8f80f8ea24af063436a92f6e8656ae6122f82faca86420b76d0c121294"
+    "products.json": "ff6f29e6ecc12488c692fac95f053742deacbe76d73140b98959315984646114",
+    "metadata.json": "5cefe04087406247a85e6b4bc01850a7debc6ea90bb715eed79c367b6adb0d4e",
+    "price_history.json": "5fd3f02102fe25bff62a3435375a829d0c54e5e5d9c61cbc19c66cd5373e3ba7",
+    "mixed_sets.json": "cc6c57a435fff97d9f80dcce2e0030e50cf50b06147b1fd9cd642a1c42c71340"
   }
 }
