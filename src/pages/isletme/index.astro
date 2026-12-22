@@ -1,0 +1,77 @@
+---
+import { readFileSync } from 'node:fs';
+import Rapor from '../../layouts/Rapor.astro';
+import report from '../../endeks/endeks.json';
+import '../../isletme/panel.css';
+import app from '../../isletme/panel.js?raw';
+
+const data=JSON.parse(readFileSync('.reports/panel.json','utf8'));
+if(data.days.at(-1)!==report.son || data.run!==report.kosu) throw Error('İşletme raporu güncel değil.');
+const payload=JSON.stringify(data).replaceAll('<','\\u003c');
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Rapor title="İşletme raporu" report={report}>
+<main id="bas">
+<div id="app" hidden>
+<div class="picker"><label>İşletmeniz<select id="firm"></select></label><label>{report.kayitli} işletmede ara<input type="search" id="find" placeholder="İşletme adı" autocomplete="off"></label><label>Karşılaştırma<select id="scope"><option value="near">Benzer işletmeler</option><option value="all">Tüm işletmeler</option></select></label><label>Ürünler<select id="size"><option value="0">Tüm paketler</option><option value="1">250 g</option></select></label></div><div id="results" hidden></div>
+<div class="period"><div class="switch"><input type="radio" name="period" id="period7" value="7" checked ><label for="period7">7 gün</label><input type="radio" name="period" id="period15" value="15" ><label for="period15">15 gün</label><input type="radio" name="period" id="period30" value="30" ><label for="period30">30 gün</label><input type="radio" name="period" id="all-days" value={data.N} ><label for="all-days">Başlangıçtan</label></div><b id="dates"></b></div>
+<nav class="nav" aria-label="Rapor bölümleri"><button data-tab="home">Özet</button><button data-tab="rivals">Rakipler</button><button data-tab="price"><span class="wide">Ürün fiyatları</span><span class="narrow">Fiyatlar</span></button><button data-tab="moves"><span class="wide">Zam ve indirim</span><span class="narrow">Değişim</span></button><button data-tab="stocktab"><span class="wide">Çeşit ve stok</span><span class="narrow">Stok</span></button></nav>
+<div class="tools-report">
+ <button id="pdf-button" type="button">PDF indir</button>
+ <a id="pilot-link" data-base={base+'pilot/'} href={base+'pilot/'}>Özel rapor talebi</a>
+ <output id="pdf-message" aria-live="polite"></output>
+</div>
+<section id="home" class="viewpane"><div id="intro" aria-live="polite"></div><div id="focus"></div><div id="overview"></div></section>
+<section id="rivals" class="viewpane" hidden><h2>Hangi işletmelerle karşılaştırıldınız?</h2><p id="rwhy"></p><div class="duo"><label>İşletme adı<input type="search" id="rsearch" placeholder="Listede ara"></label><label>Sıralama<select id="rsort"><option value="match">En çok ortak ülke</option><option value="high">Fiyatınız en yüksek</option><option value="low">Fiyatınız en düşük</option><option value="abc">İşletme adı</option></select></label></div><div id="rtable"></div></section>
+<section id="price" class="viewpane" hidden><h2>Hangi kahveler daha ucuz?</h2><p class="fine" id="psub"></p>
+<div class="picker"><label>Karşılaştırılan satıcı<select id="pseller"></select></label><label>Menşe<select id="origin"></select></label><label>Kahve türü<select id="ptype"></select></label><label>Paket<select id="pack"></select></label></div><div id="prices"></div></section>
+<section id="moves" class="viewpane" hidden><h2>Fiyatı kim, ne zaman değiştirdi?</h2><p id="mnote"></p>
+<div class="tabletools"><label>İşletme ara<input type="search" id="msearch" placeholder="Listede ara"></label><label>Fiyat hareketi<select id="direction"><option value="all">Tümü</option><option value="rise">Artış</option><option value="fall">Düşüş</option><option value="both">İki yönde değişim</option><option value="ret">Eski fiyata dönüş</option><option value="extreme">Aşırı hareket</option><option value="na">Veri eksiği</option></select></label><label>Sıralama<select id="msort"><option value="date">Son değişiklik</option><option value="high">En yüksek artış</option><option value="low">En büyük düşüş</option><option value="abc">İşletme adı</option></select></label></div><div id="changes"></div></section>
+<div id="stocktab" class="viewpane" hidden><div id="stockheadline"></div>
+<div class="twos">
+<section id="compare"><h2>Hangi çeşitler öne çıkıyor?</h2><div id="comparanote"></div>
+<label>Karşılaştırılan işletmeler<select id="against"></select></label>
+<div class="switch"><input type="radio" id="k0" name="kind" value="0" checked><label for="k0">Menşe</label><input type="radio" id="k1" name="kind" value="1"><label for="k1">Tür</label><input type="radio" id="k2" name="kind" value="2"><label for="k2">Gramaj</label><input type="radio" id="k3" name="kind" value="3"><label for="k3">Ürün</label></div>
+<div id="features"></div></section>
+<section id="stock"><h2>Stokta ne değişti?</h2><div id="story"></div><div id="productarea">
+<label>Ürün geçmişi<select id="which"><option value="all">Dönemde görülen ürünler</option><option value="active">Satışta</option><option value="off">Şu an stok dışı</option><option value="anyout">Dönemde stok dışı kalanlar</option><option value="new">İlk kez görülenler</option><option value="back">Yeniden görülenler</option><option value="gone">Son gün görünmeyenler</option><option value="in">Satışa dönenler</option><option value="out">Stok dışına geçenler</option><option value="unk">Stoku belirsiz</option></select></label>
+<div id="products"></div></div></section>
+</div>
+<section id="group"><h2>Diğer işletmelerde durum</h2>
+<div class="tabletools"><label>Listede ara<input type="search" id="search" placeholder="İşletme adı"></label><label>Göster<select id="filter"><option value="all">Tüm sonuçlar</option><option value="inc">İlk kez görülen ürünler</option><option value="gone">Son gün görünmeyenler</option><option value="out">Stok dışına geçenler</option><option value="back">Satışa dönenler</option><option value="unsure">Stok bilgisi eksik</option><option value="none">Veri alınamayanlar</option></select></label><label>Sırala<select id="order"><option value="var">En çok çeşit</option><option value="av">En yüksek stok oranı</option><option value="rate">Dönemde satışta kalma oranı</option><option value="out">En çok stok dışı ürün</option><option value="new">En çok yeni kayıt</option><option value="abc">İşletme adına göre</option></select></label></div>
+<p id="guidance" class="fine"></p><div id="rows"></div></section>
+</div><details id="cover"><summary>Kapsam ve veri eksikleri</summary><section id="coverage"></section></details>
+</div>
+<details id="method"><summary>Nasıl hesapladık?</summary><p>İkinci dildeki eş ürünler tek sayıldı. Kahve dışı ürünler ve ekipmanla satılan setler stok sayımından çıkarıldı. Katalogda Punctum Coffee adıyla kayıtlı 104 numaralı işletme raporlarda Punta Coffee (Punctum) olarak geçer.</p><p><b>İki ayrı soruyu ayırdık.</b> Fiyat farkı kapanış tarihinde aynı menşe, toplam gramaj ve türde satışta olan tekli kahveleri karşılaştırır. Dönem değişimi seçilen tarihlerde her işletmenin kendi stoklu kahvelerinin hareketidir. Dönem düğmeleri bugünkü ürün eşleşmesini değiştirmez.</p>
+<p><b>Fiyat farkı.</b> Önce ürün içindeki seçeneklerin, ardından gruptaki ürünlerin ortanca fiyatını aldık. Her rakip için ortak gruplardaki fiyat oranlarını önce ülke içinde, sonra ülkeler arasında geometrik ortalamayla birleştirdik. Özet, ikili fiyat farklarının ortancasıdır. Ürün satırında diğer satıcıların ortanca fiyatını önce kuruşa yuvarladık. Farkı bu tutar üzerinden hesapladık. Yüzdede tam yarım basamağı sıfırdan uzağa yuvarladık. Benzerlerde son yedi günde en az iki ortak gün aranır. Tüm işletmeler seçildiğinde kapanıştaki bağımsız satıcılar esas alınır. Fiyatınız karşı tarafın fiyatından düşükse fark eksi, yüksekse artıdır. İki işletmenin ortak ürün grupları farklı olabilir. İki grubun ortalamasını alıp tüm pazara mal etmeyin. Gramajı 1 kg’ı aşan paketler, setler ve tek ülkeye atanamayan kahveler fiyat düzeyi kıyasının dışında kalır. Ürün kalitesi ve tedarik maliyeti ölçülmüyor.</p>
+<p><b>Değişim.</b> Aynı satıcı ve üründe aynı gramaj ve adetteki seçeneklerin art arda stokta olduğu günlerin fiyatlarını karşılaştırdık. İşletme hesabında fiyatlardan biri diğerinin iki katını aşıyorsa o hareketi ayrıca gösterdik. Genel ve 250 g endekslerinde yayımlanan rakamları koruduk. Günlük artış ve düşüş sayıları işletmenin günlük net değişimine dayanır. Bir günde birden fazla üründe fiyat hareketi görülebilir. Eş gün karşılaştırması yalnız iki işletmede de geçerli bir fiyat hareketi ölçülebilen tarihler içindir. Değişimin sıfır olması da geçerli bir gözlemdir.</p>
+<p><b>Ürün ve çeşit.</b> Aynı ürün kodundaki paketleri ve öğütme seçeneklerini bir kez saydık. Çeşit sayısında ayrıca aynı işletmede gramaj yazısı çıkarılınca adları eşleşen, satıştaki gramajları çakışmayan ürünleri bir saydık. Setleri bu adımla birleştirmedik. Farklı isimle satılan aynı kahveler ayrı kalabilir.</p>
+<p><b>Satışta olma oranı.</b> Fiyatı ve gramajı doğrulanan ürünlerden en az bir seçeneği stokta olanları satışta saydık. Her seçeneği stok dışı olanları ayrı tuttuk. Kalanların durumu belirsiz. Oran yalnız stoku bilinen ürünleri kapsar. Stok adedi ve satış hacmi bilinmiyor.</p>
+<p><b>Gün sayısı.</b> 7, 15 ve 30 günlük sonuçlarda ilk tarihi karşılaştırma için kullandık. Stok günleri ertesi günden başlar. Başlangıçtan itibaren {data.days.length} günlük kayıt var. Dönem oranı için ürünlerin satışta kaldığı günlerin toplamını, stok bilgisinin bulunduğu ürün ve günlerin toplamına böldük. Eksik günleri doldurmadık. Kesintisiz süre, ilk boşlukta biter.</p>
+<p><b>Ürün hareketleri.</b> İki tarihte de uygun ürün görülen işletmelerin aynı paket kapsamındaki ürün kodlarını karşılaştırdık. İlk kez izlenen bir ürün daha önce mağazada satılmış olabilir. Son gün görünmemesi kalıcı olarak kaldırıldığını göstermez. Arada yaşanan değişimler ürün geçmişinde yer alır. Geçmişte ad değişmişse son görülen ad gösterilir.</p>
+<p><b>Karşılaştırma.</b> Aynı sitenin markalarını birbirine rakip saymadık. Benzer satıcılar kendi sitesinde aynı ülke, paket ağırlığı ve türde en az iki ortak günde ürün sunmuş olmalı. Bu koşul en az üç ülkede ve iki satıcının toplam farklı ülkelerinin en az yarısında sağlandı. kapanış günü grubu sabit tutulur. Listeyi 250 g ile daraltınca karşılaştırma için bu pakette gözlemi olanlar kalır. Tüm işletmeler görünümünde başka bir mağazadan izlenen markalar da vardır.</p>
+<p><b>Sıralama.</b> Satıştaki çeşit sayısı çoktan aza sıralanır. Eşit sayılar aynı sıradadır. Mağaza kimliği teyitsiz olan Just Coffee ve sonuç alınamayanlar sıralamaya girmez. Ortanca diğer işletmelerin sıralı değerlerinin ortasındaki değerdir. Çift sayıda işletme varsa ortadaki iki değerin ortalamasıdır. Kısmi taramalar ve bilinmeyen stoklar sıralamayı etkileyebilir.</p>
+<p><b>Menşe ve tür.</b> Ürün başlığında ve tanınan ürün kayıtlarında açıkça belirlenebilen bilgiler kullanıldı. Harman, set ve belirsiz kökeni tek bir ülkeye atamadık. Her çeşidin türü yazılmadığından bu bölümde görünmeyen türler satılıyor olabilir. Ürün sekmesinde aynı menşe, gramaj ve türü taşıyan ürünleri birlikte gösterdik. Bu bilgiler çiftlik, hasat veya kalite eşitliğini göstermez. Bir çeşit birden fazla gramajda veya türde yer alabilir. Çoklu paketlerde toplam gramaj esastır.</p>
+<p><b>Fiyatlar.</b> Üstteki iki oran Türkiye Kahve Endeksi’nin yayımlanmış sonuçlarıdır. Yalnız ardışık günlerde satışta görülen aynı seçenekleri kapsar. İşletme ve paket seçimi ülke sonuçlarını değiştirmez. Açıklanan satıcı sayıları dönem boyunca karşılaştırma yapılabilen günlerden gelir. Fiyatı doğrulanamayan, karma içerikli veya kapsam dışı kayıtlar dahil edilmedi.</p></details>
+
+<script id="data" type="application/json" is:inline set:html={payload}></script>
+<script is:inline set:html={app}></script>
+<script>
+ const btn=document.querySelector<HTMLButtonElement>('#pdf-button')!;
+ const msg=document.querySelector<HTMLOutputElement>('#pdf-message')!;
+ btn.addEventListener('click',async()=>{
+   const val=(id:string)=>document.querySelector<HTMLSelectElement>('#'+id)!.value;
+   const period=Number(document.querySelector<HTMLInputElement>('[name=period]:checked')!.value);
+   const id=Number(val('firm')), size=Number(val('size')), scope=val('scope');
+   btn.disabled=true;msg.textContent='Rapor hazırlanıyor…';
+   try {
+     const {downloadReport}=await import('../../rapor-pdf/index.js');
+     await downloadReport(JSON.parse(document.getElementById('data')!.textContent!),id,size,period,scope);
+     msg.textContent='PDF hazır. İndirme başlatıldı.';
+   } catch {
+     msg.textContent='PDF hazırlanamadı. Sayfayı yenileyip tekrar deneyin.';
+   } finally { btn.disabled=false; }
+ });
+</script>
+</main>
+</Rapor>

@@ -1,0 +1,119 @@
+---
+import {readFileSync} from 'node:fs';
+import Rapor from '../../layouts/Rapor.astro';
+import D from '../../endeks/endeks.json';
+import {dateText, signed} from '../../endeks/summary.mjs';
+import {pilotData} from '../../pilot/scope.mjs';
+const data=pilotData(JSON.parse(readFileSync('.reports/panel.json','utf8')));
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const [u,v]=data.week;
+const text=(n:number)=>Math.abs(n)<1e-8?'değişmedi':Math.abs(n)<.005?(n>0?'%0,01’den az arttı':'%0,01’den az düştü'):'%'+Math.abs(n).toLocaleString('tr-TR',{maximumFractionDigits:2})+(n>0?' arttı':' düştü');
+const count=data.firms.filter(x=>x.row[3]).length;
+const similar=data.firms.filter(x=>x.scope==='peers').length;
+---
+<Rapor title="Özel rapor talebi" report={D}>
+  <main id="offers">
+    <section>
+      <p class="date">{dateText(u.lo)} – {dateText(D.son)}</p>
+      <h1>Genel fiyatlar {text(u.pct)}, 250 g fiyatları {text(v.pct)}</h1>
+      <p>Fiyatlar {u.up} satıcıda arttı, {u.down} satıcıda düştü. Kalan {u.comp-u.up-u.down} satıcıda net değişim olmadı.</p>
+      <div class="rates">
+        <div>Tüm paketler<strong>{signed(u.pct)}</strong><small>{u.comp} satıcı</small></div>
+        <div>250 g paketler<strong>{signed(v.pct)}</strong><small>{v.comp} satıcı</small></div>
+      </div>
+      <small>İki gün üst üste stokta görülen ve çevrimiçi fiyatı doğrulanan ürünler. Bazı mağazalarda kataloğun yalnız bir bölümünü görebiliyoruz.</small>
+    </section>
+    <section>
+      <h2>İşletmeniz için hangi karşılaştırmalar var?</h2>
+      <label for="company">İşletmeyi seçin</label>
+      <select id="company">
+        <option value="">İşletme adı</option>
+        {data.firms.map(x=><option value={x.id}>{x.name}</option>)}
+      </select>
+      <p id="coverage" aria-live="polite">{data.firms.length} işletmeden {count} tanesini piyasayla, bunların {similar} tanesini benzer satıcılarla da karşılaştırabiliyoruz.</p>
+      <p id="examples" class="muted"></p>
+      <a id="openReport" href={base+'isletme/'}>Ücretsiz işletme raporuna git →</a>
+    </section>
+    <section>
+      <h2>Ücretsiz içerik ve özel çalışma</h2>
+      <div class="offer"><h3>Ücretsiz</h3><p>Siteye erişimi olanlar sektör raporunu, fiyat endeksini ve işletme karşılaştırmalarını inceleyebilir. Standart PDF’yi işletme raporundan indirebilirsiniz.</p></div>
+      <div class="offer"><h3>Ücretli özel rapor</h3><p>Seçtiğiniz rakipler ve kahveler için ürün eşleşmelerinin tek tek kontrolü, son 30 gündeki fiyat ve stok değişimlerinin değerlendirmesi ve size özel yazılı rapor. Kapsam ve ücret çalışma başlamadan önce ayrıca kararlaştırılır.</p></div>
+    </section>
+    <section id="request" hidden>
+      <h2 id="request-title">Tek rapor için teklif isteyin</h2>
+      <div id="preferences">
+        <label for="focus">Önceliğiniz</label>
+        <select id="focus"><option>rakip fiyatları</option><option>ürün çeşitliliği ve stok</option><option>zam ve indirim geçmişi</option></select>
+        <label for="cadence">Tekrar almak ister misiniz?</label>
+        <select id="cadence"><option value="once">Yalnız tek rapor</option><option value="monthly">Aylık yenileme koşullarını da öğrenmek isterim</option></select>
+      </div>
+      <p>Bu pilotta sipariş, ödeme veya abonelik başlatılmaz. Talep metnini sizin için hazırladık. Siz paylaşana kadar tarayıcınızda kalır.</p>
+      <label for="message">Talep metni</label>
+      <textarea readonly id="message" rows="6"></textarea>
+      <div class="actions"><button id="share" hidden>Paylaş</button><a href="#" id="email">E-posta taslağı aç</a><button id="save">Metni indir</button></div>
+      <small id="status" role="status">E-posta veya paylaşım uygulamasında alıcıyı siz seçersiniz.</small>
+      <details id="public-interest"><summary>Proje ekibine GitHub üzerinden ilgi bildirimi</summary>
+        <p>GitHub hesabınızla herkese açık bir başlık açabilirsiniz. Bu seçenek işletme adı veya iletişim bilgisi eklemez. GitHub kullanıcı adınız ve seçtiğiniz rapor tercihi görünür. Kişisel veya ticari bilgilerinizi yazmayın.</p>
+        <a id="issue" target="_blank" rel="noopener noreferrer">Herkese açık taslağı GitHub’da incele ↗</a>
+      </details>
+    </section>
+    <script is:inline id="pilot-data" type="application/json" set:html={JSON.stringify(data).replaceAll('<','\\u003c')} />
+    <script>
+      import {interest} from '../../pilot/scope.mjs';
+      const data=JSON.parse(document.getElementById('pilot-data')!.textContent!);
+      const el=(s:string)=>document.getElementById(s)!;
+      const val=(s:string)=>(el(s) as HTMLSelectElement).value;
+      const link=(s:string)=>el(s) as HTMLAnchorElement;
+      const url=link('openReport').href;
+      const company=el('company') as HTMLSelectElement;
+      const content=el('message') as HTMLTextAreaElement;
+      function refresh(){
+        const f=data.firms.find((r:{id:number})=>r.id===Number(company.value));
+        link('openReport').href=url+(f?'?no='+f.id:'');
+        el('request').hidden=!f;
+        if(!f){el('coverage').textContent='İşletmenizi seçerek güncel kapsamı inceleyin.';el('examples').textContent='';return}
+        const [gap,groups,countries,n]=f.row;
+        const audience=f.scope==='peers'?'benzer satıcı':'piyasadaki satıcı';
+        const actual=gap==null?'':Math.abs(gap)<1e-8?'aynı düzeyde':(Math.abs(gap)<.005?'%0,01’den az':'%'+Math.abs(gap).toLocaleString('tr-TR',{maximumFractionDigits:2}))+(gap>0?' daha yüksek':' daha düşük');
+        el('coverage').textContent=(n?f.name+' için '+countries+' ülkeden '+groups+' ürün grubu karşılaştırıldı. Fiyatlar '+n+' '+audience+' ile kıyaslandığında '+actual+'.':f.scope==='outside'?'Bu işletme günlük izleme dışında. Şu anda ücretli fiyat karşılaştırması sunamıyoruz.':'Aynı menşe, gramaj ve türde yeterli eşleşme yok. Ücretli fiyat karşılaştırması sunamıyoruz.')+(f.partial?' Katalog kısmen izlenebiliyor.':'');
+        el('examples').textContent=n?'Son 30 günde '+f.days+' günlük fiyat değişimi hesaplanabildi. Eşleşen gruplardan örnekler \n'+f.examples.join(' / '):'';
+        el('preferences').hidden=!n;
+        el('request-title').textContent=n?'Tek rapor için teklif talebi':'Kapsam hakkında bilgi talebi';
+        const {subject,body}=interest(f,val('cadence'),val('focus'),data.last);
+        content.value=body;
+        link('email').href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        const tag=!n?'Kapsam':val('cadence')==='monthly'?'Aylık ilgi':'Tek rapor';
+        const generic=n?'İşletmeye özel raporun kapsamı ve ücretlendirme süreci hakkında bilgi almak istiyorum.':'İşletmemi rapora dahil etme koşullarını öğrenmek istiyorum.';
+        link('issue').href='https://github.com/emretoros/turkiye-kahve-endeksi/issues/new?'+new URLSearchParams({title:'[Rapor pilotu] '+tag,body:generic+'\n\nÖzel şirket veya iletişim bilgilerimi paylaşmıyorum.'});
+      }
+      for(const id of ['company','cadence','focus'])el(id).addEventListener('change',refresh);
+      el('save').onclick=()=>{
+        const u=URL.createObjectURL(new Blob([content.value],{type:'text/plain;charset=utf-8'}));
+        const a=document.createElement('a');a.href=u;a.download='cekirdek-bul-talep-'+company.value+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+      };
+      if(navigator.share){el('share').hidden=false;el('share').onclick=async()=>{
+        try{await navigator.share({text:content.value})}catch(e){if((e as Error).name!=='AbortError')el('status').textContent='Paylaşım açılamadı. Metni indirebilirsiniz.'}
+      }}
+      const id=new URLSearchParams(location.search).get('no');
+      if(id && [...company.options].some(o=>o.value===id)){company.value=id;refresh()}
+    </script>
+  </main>
+</Rapor>
+<style>
+ :global(body){margin:0;color:#1b3431;background:white;font:17px/1.45 'Fira Sans',sans-serif}
+ main{max-width:860px;margin:auto;padding:0 22px 20px}
+ section{padding:20px 0;border-bottom:1px solid #78928b}
+ section:last-of-type{border:0}
+ h1,h2,h3,p{margin:0}p{margin:8px 0}h1,h2{line-height:1.12;letter-spacing:-.025em;font-weight:600}
+ h1{font-size:clamp(28px,4vw,42px)}h2{font-size:1.42em;margin-bottom:14px}
+ .date,small,label,.muted{font-size:15px;color:#44615b;display:block}
+ .rates,.actions{display:flex;gap:10px 20px;margin:14px 0}.rates div{flex:1}.rates div+div{padding-left:18px;border-left:1px solid #becac7}
+ .rates strong{display:block;font-size:2rem;line-height:1.2;color:#006450}
+ .offer{display:grid;grid-template-columns:25% 1fr;gap:8px;padding:12px 0}
+ .offer+.offer{border-top:1px solid #ccd7d2}.offer p{margin:0}h3{font-size:1em}
+ select,textarea{border:none;border-bottom:1px solid #607a72;border-radius:0;background:white;box-sizing:border-box;color:inherit;font:inherit;display:block;width:100%;padding:9px 0;margin-bottom:14px}
+ textarea{line-height:1.3;resize:vertical}
+ button,a,summary{border:0;background:none;padding:0;font:inherit;color:#006450;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+ .actions{flex-wrap:wrap}details{margin-top:20px}
+ @media(max-width:600px){main{padding:0 16px 14px}.offer{display:block}h3{margin-bottom:6px}:global(body){font-size:16px}}
+</style>

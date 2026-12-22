@@ -1,0 +1,864 @@
+#sector {
+  --ink: #192b2c;
+  --sea: #006658;
+  --brown: #954423;
+  --muted: #4b5f5c;
+  --rule: 1px solid #c9d4d1;
+  --hard: 1px solid #1f3534;
+}
+#sector * {
+  box-sizing: border-box;
+}
+#sector {
+  width: calc(100% - 56px);
+  max-width: 1052px;
+  margin-inline: auto;
+  color: var(--ink);
+  font:
+    16px/1.44 'Fira Sans',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: white;
+}
+#sector h1,
+#sector h2,
+#sector h3,
+#sector p {
+  margin: 0;
+}
+#sector button,
+#sector input,
+#sector select,
+#sector summary {
+  font: inherit;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+#sector a,
+#sector button:hover,
+#sector summary:hover {
+  color: var(--sea);
+}
+#sector a {
+  text-underline-offset: 3px;
+}
+#sector input {
+  cursor: text;
+}
+#sector button:focus-visible,
+#sector summary:focus-visible,
+#sector select:focus-visible,
+#sector a:focus-visible,
+#sector input:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 3px;
+}
+#sector button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+#sector b,
+#sector strong,
+#sector h1,
+#sector h2,
+#sector h3 {
+  font-weight: 600;
+}
+#sector h1 {
+  font-size: clamp(31px, 3.3vw, 45px);
+  letter-spacing: -1.25px;
+  line-height: 1.14;
+  margin: 8px 0 12px;
+}
+#sector h2 {
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  line-height: 1.22;
+}
+#sector h3 {
+  font-size: 19px;
+  line-height: 1.25;
+  margin-bottom: 9px;
+}
+#sector .flex,
+#sector .bar,
+#sector .flex-base,
+#sector .sector-head,
+#sector nav,
+#sector .legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#sector .flex-base {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#sector .sector-head {
+  min-height: 72px;
+  border-bottom: 2px solid var(--ink);
+}
+#sector .sector-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+#sector nav {
+  gap: 17px;
+  flex-wrap: wrap;
+}
+#sector nav button {
+  font-size: 15px;
+  padding: 9px 0 6px;
+  border-bottom: 3px solid transparent;
+}
+#sector button[aria-pressed='true'] {
+  color: var(--sea);
+  font-weight: 600;
+  border-bottom-color: var(--sea);
+}
+#sector #period {
+  font-weight: 500;
+  color: var(--sea);
+  font-size: 15px;
+}
+#sector .hero {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding: 28px 0 17px;
+}
+#sector .lede {
+  font-size: 17px;
+  line-height: 1.42;
+  max-width: 59ch;
+}
+#sector .stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+#sector .stats section + section {
+  padding-left: 12%;
+  border-left: var(--rule);
+}
+#sector .stats b,
+#sector .stats strong,
+#sector .stats small,
+#sector .number b {
+  display: block;
+}
+#sector .stats b {
+  font-size: 16px;
+  font-weight: 500;
+}
+#sector .stats strong {
+  color: var(--sea);
+  line-height: 1.2;
+  font-size: clamp(34px, 3.75vw, 54px);
+  letter-spacing: -1.9px;
+}
+#sector .muted,
+#sector small,
+#sector .legend,
+#sector #caveat,
+#sector .mini,
+#sector .foot {
+  font-size: 14px;
+  color: var(--muted);
+}
+#sector #caveat {
+  padding: 0 0 19px;
+}
+#sector #caveat b {
+  color: var(--brown);
+  font-weight: 500;
+}
+#sector #caveat span {
+  display: inline-block;
+}
+#sector article {
+  border-top: var(--hard);
+  padding: 22px 0;
+}
+#sector .legend {
+  gap: 18px;
+}
+#sector .legend i:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 22px;
+  border-bottom: 3px solid var(--sea);
+  margin-right: 6px;
+}
+#sector .legend i {
+  font-style: normal;
+}
+#sector .legend i + i:before {
+  border-bottom: 3px dashed var(--brown);
+}
+#sector svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+#sector #graph {
+  margin: 8px 0;
+}
+#sector #reading {
+  font-size: 15px;
+}
+#sector .duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#sector .duo > section {
+  min-width: 0;
+}
+#sector .duo > section:first-child {
+  padding-right: 6%;
+}
+#sector .duo > section + section {
+  border-left: var(--rule);
+  padding-left: 6%;
+}
+#sector table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+#sector td,
+#sector th {
+  text-align: right;
+  padding: 8px 4px;
+  line-height: 1.32;
+  vertical-align: middle;
+  border-bottom: var(--rule);
+}
+#sector th {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+#sector th:first-child,
+#sector td:first-child {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#sector td:last-child,
+#sector th:last-child {
+  padding-right: 0;
+}
+#sector td:not(:first-child) {
+  white-space: nowrap;
+}
+#sector .examples td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 7px;
+}
+#sector .examples td:first-child {
+  width: 30%;
+}
+#sector td:last-child {
+  font-weight: 500;
+}
+#sector table + .mini,
+#sector h2 + .mini {
+  margin-top: 8px;
+}
+#sector .up {
+  color: var(--sea);
+}
+#sector .down {
+  color: var(--brown);
+}
+#sector .text {
+  margin: 8px 0 3px;
+  font-size: 15px;
+}
+#sector .numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 16px 0;
+  gap: 14px;
+}
+#sector .number {
+  font-size: 15px;
+}
+#sector .number + .number {
+  border-left: var(--rule);
+  padding-left: 12%;
+}
+#sector .number b {
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+#sector .number small {
+  display: block;
+}
+#sector .foot {
+  border-top: var(--hard);
+  padding: 14px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+#sector .foot a {
+  color: inherit;
+}
+#sector .intro {
+  padding: 0 0 10px;
+}
+#sector .minor {
+  font-size: 15px;
+}
+#sector .actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 13px 0;
+}
+#sector .actions select,
+#sector .actions input {
+  min-width: 0;
+  border-bottom: 1px solid var(--muted);
+  padding: 6px 0;
+  font-size: 15px;
+  max-width: 100%;
+}
+#sector .actions button,
+#sector .pager button,
+#sector .jump {
+  color: var(--sea);
+  font-weight: 500;
+  font-size: 15px;
+}
+#sector .jump {
+  margin-top: 10px;
+}
+#sector .actions button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#sector .rowlist summary {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 500;
+  list-style: none;
+  padding: 15px 0;
+}
+#sector .rowlist summary:before {
+  content: '+';
+  color: var(--sea);
+  display: inline-block;
+  width: 24px;
+}
+#sector .rowlist[open] summary:before {
+  content: '−';
+}
+#sector .rowlist {
+  border-top: var(--rule);
+}
+#sector .rowlist[open] {
+  padding-bottom: 20px;
+}
+#sector summary::-webkit-details-marker {
+  display: none;
+}
+#sector .pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0 2px;
+  font-size: 14px;
+}
+#sector .rowlist p + p {
+  margin-top: 10px;
+}
+#sector .rowlist p {
+  max-width: 95ch;
+}
+#sector .rowlist h3 {
+  margin-top: 16px;
+}
+#sector .sr {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+#sector .note {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+#sector .linkline {
+  color: var(--sea);
+  font-weight: 500;
+}
+#sector .printonly {
+  display: none;
+}
+#sector .sm {
+  display: none;
+}
+#sector .nowrap {
+  white-space: nowrap;
+}
+@media screen and (max-width: 920px) {
+  #sector .duo > section:first-child {
+    padding-right: 4%;
+  }
+  #sector .duo > section + section {
+    padding-left: 4%;
+  }
+  #sector table {
+    font-size: 14px;
+  }
+  #sector .number + .number {
+    padding-left: 9%;
+  }
+  #sector h2 {
+    font-size: 22px;
+  }
+  #sector nav {
+    gap: 14px;
+  }
+  #sector .stats section + section {
+    padding-left: 8%;
+  }
+}
+@media screen and (max-width: 790px) {
+  #sector {
+    width: calc(100% - 32px);
+  }
+  #sector {
+    font-size: 15px;
+  }
+  #sector .sector-head {
+    display: block;
+    padding: 12px 0 0;
+    border-bottom: var(--rule);
+  }
+  #sector .sector-head h2 {
+    font-size: 20px;
+  }
+  #sector nav {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  #sector nav button {
+    font-size: 14px;
+    padding: 10px 0 9px;
+  }
+  #sector h1 {
+    font-size: 30px;
+    letter-spacing: -0.8px;
+    line-height: 1.12;
+    margin: 7px 0 10px;
+  }
+  #sector h2 {
+    font-size: 22px;
+  }
+  #sector .hero {
+    display: block;
+    padding: 20px 0 12px;
+  }
+  #sector .lede {
+    font-size: 16px;
+  }
+  #sector .stats {
+    margin-top: 16px;
+    gap: 2%;
+  }
+  #sector .stats b {
+    font-size: 15px;
+  }
+  #sector .stats strong {
+    font-size: 36px;
+  }
+  #sector .stats small {
+    font-size: 13px;
+  }
+  #sector .mini,
+  #sector #caveat,
+  #sector .muted,
+  #sector .foot,
+  #sector small,
+  #sector #period {
+    font-size: 13px;
+  }
+  #sector article {
+    padding: 18px 0;
+  }
+  #sector #caveat {
+    padding-bottom: 15px;
+  }
+  #sector #reading,
+  #sector .text {
+    font-size: 14px;
+  }
+  #sector .duo {
+    display: block;
+  }
+  #sector .duo > section:first-child {
+    padding-right: 0;
+  }
+  #sector .duo > section + section {
+    border-left: 0;
+    padding-left: 0;
+    border-top: var(--rule);
+    padding-top: 18px;
+    margin-top: 18px;
+  }
+  #sector .legend {
+    font-size: 13px;
+  }
+  #sector .numbers {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 10px;
+  }
+  #sector .number:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  #sector .number b {
+    font-size: 28px;
+  }
+  #sector .number {
+    font-size: 14px;
+  }
+  #sector .rowlist summary {
+    font-size: 18px;
+  }
+  #sector .foot {
+    display: block;
+  }
+  #sector .foot span {
+    display: block;
+  }
+  #sector .actions {
+    gap: 9px 12px;
+  }
+  #sector .actions input,
+  #sector .actions select {
+    font-size: 15px;
+    max-width: 100%;
+  }
+  #sector td,
+  #sector th {
+    padding: 7px 3px;
+  }
+  #sector th {
+    font-size: 12px;
+  }
+  #sector td {
+    font-size: 14px;
+  }
+  #sector .wide {
+    display: none;
+  }
+  #sector .sm {
+    display: inline;
+  }
+  #sector .rowlist table.many td,
+  #sector .rowlist table.many th {
+    font-size: 12px;
+  }
+  #sector .rowlist table.many td:first-child {
+    width: 37%;
+  }
+  #sector #sell td:first-child {
+    max-width: 130px;
+  }
+  #sector .jump {
+    font-size: 14px;
+  }
+  #sector #country td:first-child {
+    max-width: 105px;
+  }
+}
+@media screen and (max-width: 390px) {
+  #sector nav button {
+    font-size: 13px;
+  }
+  #sector td,
+  #sector th {
+    padding: 7px 2px;
+  }
+  #sector td {
+    font-size: 13px;
+  }
+  #sector h1 {
+    font-size: 28px;
+  }
+  #sector .stats b {
+    font-size: 14px;
+  }
+  #sector .stats small {
+    font-size: 12px;
+  }
+  #sector .stats strong {
+    font-size: 33px;
+  }
+  #sector #sell td:first-child {
+    max-width: 94px;
+  }
+}
+@page {
+  size: A4;
+  margin: 13mm 14mm;
+}
+@media print {
+  #sector * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #sector {
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.32;
+    max-width: none;
+  }
+  #sector .sector-head {
+    min-height: 0;
+    padding: 0 0 10px;
+  }
+  #sector .sector-head h2 {
+    font-size: 19px;
+  }
+  #sector .printonly {
+    display: inline;
+    font-size: 13px;
+  }
+  #sector nav,
+  #sector .rowlist,
+  #sector .actions,
+  #sector .jump,
+  #sector .noprint {
+    display: none !important;
+  }
+  #sector h1 {
+    font-size: 28px;
+    line-height: 1.11;
+    margin: 5px 0 7px;
+    letter-spacing: -0.8px;
+  }
+  #sector h2 {
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+  #sector .hero {
+    padding: 15px 0 9px;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  #sector .lede {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #sector .stats b,
+  #sector #period {
+    font-size: 12px;
+  }
+  #sector .stats strong {
+    font-size: 33px;
+  }
+  #sector .stats small,
+  #sector .mini,
+  #sector .muted,
+  #sector .foot,
+  #sector #caveat,
+  #sector small,
+  #sector .legend {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  #sector #caveat {
+    padding-bottom: 12px;
+  }
+  #sector article {
+    padding: 16px 0;
+  }
+  #sector #graph {
+    margin: 5px 0;
+  }
+  #sector #reading,
+  #sector .text,
+  #sector .minor {
+    font-size: 12.5px;
+    line-height: 1.32;
+  }
+  #sector .duo > section:first-child {
+    padding-right: 5%;
+  }
+  #sector .duo > section + section {
+    padding-left: 5%;
+  }
+  #sector .duo table {
+    font-size: 12.5px;
+  }
+  #sector th {
+    font-size: 11px;
+  }
+  #sector td,
+  #sector th {
+    padding: 6px 3px;
+  }
+  #sector .text {
+    margin: 6px 0 0;
+  }
+  #sector #paper {
+    display: block;
+    border-top: var(--rule);
+    padding-top: 10px;
+    margin-top: 13px;
+  }
+  #sector table + .mini,
+  #sector .mini {
+    margin-top: 6px;
+  }
+  #sector .numbers {
+    margin: 9px 0 10px;
+    gap: 12px;
+  }
+  #sector .number {
+    font-size: 12px;
+  }
+  #sector .number b {
+    font-size: 24px;
+    letter-spacing: -0.4px;
+  }
+  #sector .number + .number {
+    padding-left: 9%;
+  }
+  #sector .foot {
+    padding-top: 10px;
+  }
+  #sector .foot a {
+    text-decoration: none;
+  }
+  #sector .foot span {
+    max-width: 70%;
+  }
+  #sector .legend i:before {
+    width: 18px;
+  }
+  #sector .smallprint {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 4px 0;
+  }
+}
+#sector #originNote,
+#sector #warning,
+#sector #inventoryNote {
+  margin-top: 8px;
+}
+#sector .examples td:last-child {
+  white-space: normal;
+}
+#sector .examples td:nth-child(2) {
+  text-align: left;
+}
+#sector .examples td:nth-child(3) {
+  width: 15%;
+}
+#sector .examples td:first-child {
+  width: 23%;
+}
+#sector .examples td:last-child {
+  max-width: 120px;
+}
+#sector .many td {
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 500px) {
+  #sector #productList table,
+  #sector #country table,
+  #sector #sell table {
+    table-layout: fixed;
+  }
+  #sector #sell th:first-child {
+    width: 30%;
+  }
+  #sector #sell th:nth-child(2) {
+    width: 13%;
+  }
+  #sector #sell td,
+  #sector #sell th {
+    white-space: normal;
+  }
+  #sector #sell td:not(:first-child) {
+    font-size: 11.5px;
+  }
+  #sector #productList td,
+  #sector #productList th {
+    white-space: normal;
+  }
+  #sector #productList th:nth-child(2) {
+    width: 34%;
+  }
+  #sector #country th:first-child {
+    width: 36%;
+  }
+  #sector #country th:last-child {
+    width: 28%;
+  }
+  #sector .examples td {
+    padding: 6px 2px;
+  }
+}
+
+#sector .sector-head {
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+#sector .sector-head h2 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+#sector nav {
+  justify-content: flex-start;
+  gap: 0 16px;
+}
+#sector #print {
+  font-size: 14px;
+  color: var(--sea);
+}
+#sector .foot {
+  padding-block: 1rem;
+}
+#sector #leaders table {
+  table-layout: fixed;
+}
+#sector #leaders th:first-child {
+  width: 37%;
+}
+#sector #leaders th:nth-child(2) {
+  width: 15%;
+}
+#sector #leaders td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#sector .rowlist td,
+#sector .rowlist th {
+  overflow-wrap: anywhere;
+}
