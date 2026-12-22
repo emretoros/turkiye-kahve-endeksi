@@ -37,6 +37,11 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
           <a class="button primary" href="#urunler">Çekirdeğini bul <span>↓</span></a>
           <a class="button report-link" href={`${base}endeks/`}>Kahve fiyat endeksi <span>→</span></a>
         </div>
+        <nav class="report-shortcuts" aria-label="Kahve raporları">
+          <a href={base+'sektor/'}>Sektör raporu</a>
+          <a href={base+'isletme/'}>İşletme raporu</a>
+          <a href={base+'pilot/'}>Özel rapor talebi</a>
+        </nav>
         <div class="stats" aria-label="Veri tabanı özeti">
           <div><strong id="stat-businesses">{number.format(metadata.businesses)}</strong><span>işletme</span></div>
           <div><strong id="stat-products">{number.format(metadata.namedProducts)}</strong><span>katalogda ürün</span></div>
@@ -122,4 +127,9 @@ const checkedLong = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'l
     border-color: #fffdf8;
     background: rgb(255 253 248 / 10%);
   }
+</style>
+
+<style>
+  .report-shortcuts {display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:18px;}
+  .report-shortcuts a {color:inherit;font-size:1rem;font-weight:600;text-underline-offset:4px;text-decoration:underline;}
 </style>

@@ -1,0 +1,16 @@
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url("../endeks/fonts/fira-sans-400.woff") format("woff")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url("../endeks/fonts/fira-sans-500.woff") format("woff")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:600 900;font-display:swap;src:url("../endeks/fonts/fira-sans-600.woff") format("woff")}
+body.is-locked > :not(.access-gate){visibility:hidden!important}
+body .report-site{box-sizing:border-box;display:flex;max-width:1052px;width:calc(100% - 56px);margin:auto;gap:12px 24px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;padding:18px 0 12px;color:#193331;font:400 15px/1.5 'Fira Sans',sans-serif;border:0}
+body header.report-site{border-bottom:1.5px solid #193331}
+body footer.report-site{border-top:1px solid #193331;margin-top:14px;padding-bottom:25px;font-size:14px}
+.report-site [role=navigation]{display:flex;flex-wrap:wrap;gap:8px 19px}
+body .report-site a{color:#006756;text-decoration:none}
+body .report-site a[aria-current],body .report-site a:hover{text-decoration:underline;text-underline-offset:4px}
+body .report-site a.report-logo{color:#183532;font-size:21px;font-weight:600;letter-spacing:-.04em}
+body .report-site time{font-size:14px;color:#4c6362}
+@media(max-width:790px){
+body .report-site{width:calc(100% - 32px);padding:10px 0;gap:6px 12px}
+.report-site [role=navigation]{font-size:14px;order:3;width:100%;gap:5px 13px}
+}

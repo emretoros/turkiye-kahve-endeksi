@@ -4,16 +4,18 @@
   "type": "module",
   "packageManager": "pnpm@11.16.0",
   "scripts": {
-    "test": "node --test \"scripts/lib/*.test.mjs\"",
+    "test": "node --test \"scripts/lib/*.test.mjs\" src/rapor-pdf/index.test.js src/pilot/scope.test.mjs",
     "audit:collection": "node scripts/collection-publication.mjs audit",
     "catalog:preview": "node scripts/prepare-data.mjs --preview",
     "data": "node scripts/prepare-data.mjs",
     "dev": "astro dev",
-    "build": "npm run data && npm run index:generate && astro build && npm run index:check",
+    "build": "npm run data && npm run index:generate && npm run reports:generate && astro build && npm run index:check && npm run reports:check",
     "preview": "astro preview",
     "index:generate": "node scripts/index/publish.mjs generate",
     "index:check": "node scripts/index/publish.mjs check",
-    "predev": "npm run data && npm run index:generate"
+    "predev": "npm run data && npm run index:generate && npm run reports:generate",
+    "reports:generate": "node scripts/reports/run.mjs",
+    "reports:check": "node scripts/reports/check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",

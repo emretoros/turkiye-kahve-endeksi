@@ -1,0 +1,127 @@
+---
+import { readFileSync } from 'node:fs';
+import Rapor from '../../layouts/Rapor.astro';
+import D from '../../endeks/endeks.json';
+import '../../sektor/sector.css';
+import app from '../../sektor/panel.js?raw';
+
+const report = JSON.parse(readFileSync('.reports/sector.json', 'utf8'));
+if (report.last !== D.son || report.run !== D.kosu || !report.months[D.son.slice(0, 7)]) {
+  throw new Error('Sektör raporu ile endeks aynı kapanışa ait değil.');
+}
+const payload = JSON.stringify(report).replaceAll('<', '\\u003c');
+---
+
+<Rapor title="Sektör raporu" report={D}>
+  <main id="sector">
+    <div class="sector-head">
+      <h2>Aylık sektör raporu</h2>
+      <nav aria-label="Rapor dönemi" id="months"></nav>
+    </div>
+    <div class="hero" aria-live="polite">
+      <div><p id="period"></p><h1 id="title"></h1><p class="lede" id="lead"></p></div><div
+        id="stats"
+        class="stats"
+      >
+      </div>
+    </div>
+    <div id="caveat"></div>
+    <article>
+      <div class="flex-base">
+        <h2>Fiyatların seyri</h2><div class="legend"><i>Genel</i><i>250 g paket</i></div>
+      </div><div id="graph"></div><p id="reading"></p>
+    </article>
+    <article class="duo">
+      <section>
+        <h2>En belirgin fiyat değişimleri</h2><p class="mini">
+          Karşılaştırılan gün sayısı ve net değişim
+        </p><div id="leaders"></div><p class="mini" id="warning"></p><button class="jump" data-to="shops"
+          >Tüm işletmeleri incele ↓</button>
+      </section>
+      <section>
+        <h2>Menşeye göre 250 g fiyatları</h2><p class="mini" id="originHead"></p><div id="origin"></div><p
+          class="mini"
+          id="originNote"
+        >
+        </p><button class="jump" data-to="origins">Tüm ülkeleri incele ↓</button>
+      </section>
+    </article>
+    <article>
+      <div class="flex-base">
+        <h2>Ürün çeşitliliği ve stok</h2><div id="stockDate" class="muted"></div>
+      </div><div class="numbers" id="stock"></div><p class="minor" id="inventory"></p><p
+        class="mini"
+        id="inventoryNote"
+      >
+      </p><button class="jump" data-to="products">Ürünleri incele ↓</button><p
+        class="mini printonly"
+        id="paper"
+      >
+      </p>
+    </article>
+    <details id="shops" class="rowlist">
+      <summary>İşletme bazında fiyat değişimi</summary>
+      <div class="actions">
+        <input
+          type="search"
+          id="search"
+          aria-label="Satıcı ara"
+          placeholder="İşletme veya marka ara"
+        /><select id="pick" aria-label="Fiyat yönü"
+          ><option value="all">Tüm kayıtlar</option><option value="plus">Fiyatı artan</option><option
+            value="minus">Fiyatı düşen</option
+          ><option value="same">Net değişmeyen</option><option value="unmatched">Eşleşmeyen</option><option
+            value="outside">İzleme dışında</option
+          ><option value="flags">Olağandışı hareket</option></select
+        >
+        <select id="duration" aria-label="Veri kapsamı"
+          ><option value="all">Tüm süreler</option><option value="full">Her gün eşleşenler</option><option
+            value="partial">Bazı günler eşleşenler</option
+          ></select
+        >
+        <button id="reset">Temizle</button><button id="download">Seçimi indir</button>
+      </div>
+      <p class="note" id="tally"></p><div id="sell"></div><div class="pager">
+        <button id="back">← Önceki</button><span id="position"></span><button id="next">Sonraki →</button>
+      </div>
+      <p class="mini">
+        Gün sütunu genel serideki eşleşme sayısıdır. Son sütunda, aynı paketin iki gün arasındaki fiyat
+        oranının ikiyi aştığı gözlemler ayrılır. Çizgi, karşılaştırma yapılamadığını gösterir. Boş günler
+        sıfır değişim sayılmaz.
+      </p>
+    </details>
+    <details id="origins" class="rowlist">
+      <summary>Ülkeler ve menşei belirsiz kahveler</summary><p class="note" id="market"></p><div id="country">
+      </div>
+    </details>
+    <details id="products" class="rowlist">
+      <summary>Yeni görülen ve artık görünmeyen ürünler</summary><p class="note" id="assort"></p><div
+        id="examples"
+      >
+      </div><div class="actions">
+        <input
+          id="productSearch"
+          type="search"
+          placeholder="Ürün veya satıcı ara"
+          aria-label="Ürün veya satıcı ara"
+        /><select id="productFilter" aria-label="Ürün durumu"
+          ><option value="new">İlk kez görülen adlar</option><option value="missing"
+            >Son yedi gündür görünmeyen adlar</option
+          ><option value="sold">Stoktan tükenen</option><option value="again">Yeniden stoka giren</option
+          ><option value="unread">Satıcısına ulaşılamayan</option><option value="open"
+            >Son gün stokta olan</option
+          ><option value="all">Dönemin tüm kayıtları</option></select>
+      </div>
+      <p id="productCount" class="note"></p><div id="productList"></div><div class="pager">
+        <button id="pBack">← Önceki</button><span id="productPos"></span><button id="pNext">Sonraki →</button>
+      </div>
+    </details>
+    <details class="rowlist" id="method"><summary>Kapsam ve hesaplama</summary><div id="info"></div></details>
+    <div class="foot">
+      <span id="source"></span>
+      <button type="button" id="print" class="noprint">Seçili ayı yazdır</button>
+    </div>
+    <script is:inline id="sector-data" type="application/json" set:html={payload} />
+    <script is:inline set:html={app} />
+  </main>
+</Rapor>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
 import {dirname} from 'node:path';
+import {writeInputs} from '../reports/inputs.mjs';
 import {calculate,sha} from './report.mjs';
 import {tables} from './tables.mjs';
 import {validate} from './check.mjs';
@@ -18,6 +19,7 @@ function generate() {
   checkCatalog('public');
   const state=calculate(checkpoint,{cacheDir:process.env.INDEX_CACHE});
   const {D,events}=state;
+  writeInputs(state);
   const files=tables(state);
   for (const [name,data] of Object.entries(files)) {
     const path='public/endeks/'+name;
