@@ -14,7 +14,8 @@ function stubStore(t, origin, routes) {
     assert.equal(parsed.origin, origin);
     const endpoint = parsed.pathname + parsed.search;
     calls.push(endpoint);
-    const value = routes[endpoint];
+    const route = routes[endpoint];
+    const value = typeof route === 'function' ? route() : route;
     if (typeof value === 'number') return new Response(null, { status: value, statusText: value === 403 ? 'Forbidden' : '' });
     if (value === undefined) return new Response(null, { status: 404 });
     if (typeof value === 'string') return new Response(value);
@@ -69,6 +70,41 @@ test('known WooCommerce requests the public Store API directly', async (t) => {
   assert.equal(result.platform, 'woocommerce');
   assert.equal(result.records[0].price, 450);
   assert.deepEqual(calls, [wooPath]);
+});
+
+test('a known Store API retries a first-page connection timeout and counts the catalog once', async (t) => {
+  const site = 'https://interrupted-woo.example';
+  let first = true;
+  const calls = stubStore(t, site, {
+    [wooPath]: () => {
+      if (!first) return [wooCoffee(site)];
+      first = false;
+      throw new TypeError('fetch failed', { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } });
+    }
+  });
+  const result = await collectSite(site, { preferredPlatform: 'woocommerce' });
+  assert.deepEqual(calls, [wooPath, wooPath]);
+  assert.deepEqual(result.records.map(r => [r.grams, r.price]), [[250, 450]]);
+  assert.equal(result.diagnostics.attemptedPages, 1);
+  assert.equal(result.partial, false);
+  assert.equal(result.error, null);
+});
+
+test('a known Shopify listing stops after one retry during a persistent outage', async (t) => {
+  const site = 'https://interrupted-shopify.example';
+  const calls = stubStore(t, site, { [shopifyPath]: 503 });
+  const result = await collectSite(site, { preferredPlatform: 'shopify' });
+  assert.deepEqual(calls, [shopifyPath, shopifyPath]);
+  assert.match(result.error, /503/);
+  assert.deepEqual(result.records, []);
+});
+
+test('unconfirmed platform probes do not retry a transient failure', async (t) => {
+  const site = 'https://probe-woo.example';
+  const calls = stubStore(t, site, { [shopifyPath]: 503, [wooPath]: [wooCoffee(site)] });
+  const result = await collectSite(site);
+  assert.deepEqual(calls, [shopifyPath, wooPath]);
+  assert.equal(result.platform, 'woocommerce');
 });
 
 test('403 from the known Store API ends the collection without other adapter probes', async (t) => {
