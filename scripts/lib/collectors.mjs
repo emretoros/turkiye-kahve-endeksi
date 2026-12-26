@@ -357,13 +357,15 @@ export async function collectTicimax(origin, {
 
 /* ------------------------------------------------------------------ Shopify */
 
-export async function collectShopify(origin, { maxPages = 20, diagnostics = collectDiagnostics() } = {}) {
+export async function collectShopify(origin, {
+  maxPages = 20, diagnostics = collectDiagnostics(), retryFirstPage = false
+} = {}) {
   const host = hostOf(origin);
   const records = [];
   for (let page = 1; page <= maxPages; page += 1) {
     const url = `${origin}/products.json?limit=250&page=${page}`;
     const load = async (url) => {
-      const payload = await request(url, { retry: page > 1 });
+      const payload = await request(url, { retry: page > 1 || retryFirstPage });
       if (!Array.isArray(payload?.products)) throw new Error('Shopify ürün listesi geçersiz');
       return payload.products;
     };
@@ -501,14 +503,16 @@ async function wooVariations(origin, tasks, diagnostics, concurrency) {
   return result;
 }
 
-export async function collectWoo(origin, { maxPages = 20, variationConcurrency = 2, diagnostics = collectDiagnostics() } = {}) {
+export async function collectWoo(origin, {
+  maxPages = 20, variationConcurrency = 2, diagnostics = collectDiagnostics(), retryFirstPage = false
+} = {}) {
   const host = hostOf(origin);
   const records = [];
 
   for (let page = 1; page <= maxPages; page += 1) {
     const listingUrl = `${origin}/wp-json/wc/store/v1/products?per_page=100&page=${page}`;
     const load = async (url) => {
-      const payload = await request(url, { retry: page > 1 });
+      const payload = await request(url, { retry: page > 1 || retryFirstPage });
       if (!Array.isArray(payload)) throw new Error('WooCommerce ürün listesi geçersiz');
       return payload;
     };
@@ -1435,7 +1439,10 @@ export async function collectSite(origin, {
         });
       }
       const run = storefrontCollectors.get(platform);
-      const records = await run(origin, { diagnostics, knownJsonLdProductIds, ...pages });
+      // Only a confirmed catalog gets a transient retry on its first listing request.
+      const records = await run(origin, {
+        diagnostics, knownJsonLdProductIds, ...pages, retryFirstPage: platform === known
+      });
       probe.rows = records.length;
       probe.attemptedPages = diagnostics.attemptedPages;
       probe.failedPages = diagnostics.failedPages;
