@@ -14,12 +14,25 @@ MAP = {
     9729: (5452, "uraga", "uraga"),
     9730: (5454, "karumandi", "karumandi"),
     9731: (5453, "turkish coffee", "türk kahvesi"),
-    9732: (9494, "chania", "hanya"),
+    # Aynı İngilizce ürünün başlığında 26 Aralık 2026'da Chania, Hanya oldu.
+    9732: (
+        9494,
+        ("Buy Indonesia Chania — Freshly Roasted Specialty Coffee",
+         "Buy Indonesia Hanya — Freshly Roasted Specialty Coffee"),
+        ("Endonezya Hanya Satın Al — Taze Kavrulmuş Çekirdek Kahve",),
+    ),
     9733: (9594, "el jardin", "el jardin"),
     9734: (9626, "la valentina", "la valentina"),
     9738: (5465, "busasa", "busasa"),
     9739: (5468, "muhondo", "muhondo"),
 }
+
+
+def matches_title(title, expected):
+    """Birden çok yazımı olan üründe yalnız doğrulanmış tam başlıkları kabul et."""
+    if isinstance(expected, tuple):
+        return title in expected
+    return expected in title.casefold()
 
 
 def dedup(rows, day):
@@ -42,8 +55,8 @@ def dedup(rows, day):
         if other not in by_id:
             continue
         source = by_id[other]
-        if not all(key1 in r[8].casefold() for r in group) or not all(
-            key2 in r[8].casefold() for r in source
+        if not all(matches_title(r[8], key1) for r in group) or not all(
+            matches_title(r[8], key2) for r in source
         ):
             raise ValueError(f"Dil eşinin adı değişti. {day}, {code}, {other}")
         if signature(group) != signature(source):
