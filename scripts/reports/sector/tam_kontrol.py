@@ -165,11 +165,11 @@ def run(d, w, db, state):
     for k, mo in months.items():
         start, end = mo["base"], mo["end"]
         a, z = dates.index(start), dates.index(end)
-        span = state["links"][a:z]
+        span = [] if mo.get('gap') else state["links"][a:z]
         assert len(mo["rows"]) == len(full) and {x["id"] for x in mo["rows"]} == set(full)
         for code, ss in mo["series"].items():
             levels = D["seriler"][code]["gunluk"]
-            assert close(ss["pct"], 100 * (levels[z]["endeks"] / levels[a]["endeks"] - 1))
+            assert close(ss["pct"], None if mo.get('gap') else 100 * (levels[z]["endeks"] / levels[a]["endeks"] - 1))
         for row in mo["rows"]:
             m = row["id"]
             rc = price[k, m]

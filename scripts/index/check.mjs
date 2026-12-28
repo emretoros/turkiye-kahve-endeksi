@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {missingBetween,discontinuity} from './calendar.mjs';
 import {close,codes,segment,sum,sizes,pct} from './daily.mjs';
 
 // İkinci hesap, ana döngünün gruplarını ve loglarını kullanmaz.
@@ -51,9 +52,17 @@ export function validate(D,events) {
   assert.equal(D.baz,'2026-11-30');
   assert.equal(D.bazDeger,100);
   assert.equal(Object.keys(D.seriler).length,7);
+  const missing=[], starts=[];
+  for(let i=1;i<dates.length;i++){
+    const gap=missingBetween(dates[i-1],dates[i]);
+    if(gap.length){missing.push(...gap);starts.push(dates[i]);}
+  }
+  assert.deepEqual(D.eksikGunler??[],missing);
+  assert.deepEqual(D.yeniSeriler??[],starts);
   const movements=new Map();
   for (const [i,m,,g,,,from,to,n,flag] of events) {
     assert(Number.isInteger(i) && i>0 && i<=last && D.saticilar[m] && g>0 && from>0 && to>0 && from!==to);
+    assert(!starts.includes(dates[i]),'Seri başlangıcında hareket olamaz.');
     assert(Number.isInteger(n) && n>0 && flag===(Math.max(from,to)>2*Math.min(from,to)));
     for (const k of ['genel',segment(g)]) {
       const key=[i,k].join();
@@ -69,7 +78,13 @@ export function validate(D,events) {
       assert.equal(row.tarih,dates[i]);
       assert(row.endeks>0 && Number.isFinite(row.endeks));
       if (i===0) continue;
-      assert.equal(Date.parse(dates[i])-Date.parse(dates[i-1]),86400000);
+      if(starts.includes(dates[i])){
+        assert.equal(row.endeks,100);assert.equal(row.degisim,null);
+        for(const field of ['cift','grup','satici','hareket','inceleme']) assert.equal(row[field],0);
+        assert(row.stok>=row.magaza&&row.magaza>=0);
+        if(k==='genel') assert.equal(row.stok,sum(sizes.map(size=>D.seriler[size].gunluk[i].stok)));
+        continue;
+      }
       const marks=movements.get([i,k].join())||[0,0];
       assert(row.stok>=row.cift && row.cift>=row.grup && row.grup>=row.satici && row.magaza>=row.satici && row.satici>0);
       assert(row.hareket<=row.cift && row.inceleme<=row.hareket);
@@ -83,6 +98,12 @@ export function validate(D,events) {
     }
     for (const n of windows) {
       const p=donemler[n], sellers=p.saticiVerisi;
+      if(discontinuity(dates,n)){
+        assert(p.eksik && p.ilk===null && p.son===gunluk[last].endeks);
+        for(const field of ['yuzde','puan','haric','onceki']) assert.equal(p[field],null);
+        for(const field of ['satici','artan','dusen','sabit','kesintisiz','cift','grup','inceleme']) assert.equal(p[field],0);
+        assert.deepEqual(sellers,[]);continue;
+      }
       assert.equal(p.ilk,gunluk[last-n].endeks);
       assert.equal(p.son,gunluk[last].endeks);
       close(p.yuzde,100*(p.son/p.ilk-1),'Dönem '+k+' '+n);

@@ -137,6 +137,16 @@ function average(grouped, skip) {
   return mean(rates);
 }
 
+// A new segment has stock data but no prior-day price comparison.
+export function startSegment(day) {
+  const series={};
+  for(const k of codes) {
+    const stock=[...day.rows.values()].filter(r=>k==='genel'||segment(r[3])===k);
+    series[k]={logs:null,shops:{},counts:{stok:stock.length,magaza:new Set(stock.map(r=>r[2])).size,
+      cift:0,grup:0,satici:0,hareket:0,inceleme:0}};
+  }
+  return {d:day.d,series,events:[],flags:[],catalog:day.catalog,omitted:day.omitted,segmentStart:true};
+}
 export function compare(old, day, index) {
   assert.equal(Date.parse(day.d)-Date.parse(old.d),86400000, 'Eksik veya yinelenen gün: '+day.d);
   const match=pairs(old.rows,day.rows,day.reset,day.d);

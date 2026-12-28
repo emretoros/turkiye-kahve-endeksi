@@ -136,7 +136,7 @@ def month(key, days, first, last, labels, initial_label, name_history, sellers, 
     if len(days) > WINDOW:
         # Kapanıştan geriye son 7 takvim gününün her birinde satıcıdan başka kahve görülmeli.
         window = days[-WINDOW:]
-        visible = set.intersection(*({i[0] for i in obs} for _, obs in window))
+        visible = set.intersection(*({i[0] for i in obs} for _, obs in window)) if (date.fromisoformat(window[-1][0])-date.fromisoformat(window[0][0])).days == WINDOW-1 else set()
         missing = {i for i in gone if i[0] in visible and last[i] < window[0][0]}
     unconfirmed = gone - missing - lost_seller
     check(not (missing & lost_seller), "Bir kayıt iki kayıp grubuna girdi")
@@ -400,7 +400,8 @@ def run(gun, out, sellers, excluded, expected=None):
             dup_in_stock = sum(row[-1] for row in aliases)
             current = date.fromisoformat(day)
             if previous is not None:
-                check(current - previous == timedelta(days=1), f"Eksik gün var {previous} → {current}")
+                check(current > previous, f"Yinelenen gün {previous} → {current}")
+                # Approved calendar gaps have already been verified by the index.
             if previous and current.month != previous.month:
                 key = previous.isoformat()[:7]
                 rollup[key] = month(

@@ -21,7 +21,7 @@
         : mf(Math.abs(x)),
     pc = (x) => (x == null ? '—' : (x < 0 ? '−' : x > 0 ? '+' : '') + '%' + magnitude(x)),
     rate = (x) => '<span class="' + (x > 0 ? 'up' : x < 0 ? 'down' : '') + '">' + pc(x) + '</span>',
-    change = (x) => (x === 0 ? 'değişmedi' : '%' + magnitude(x) + (x > 0 ? ' arttı' : ' düştü'));
+    change = (x) => (x == null ? 'ölçülemedi' : x === 0 ? 'değişmedi' : '%' + magnitude(x) + (x > 0 ? ' arttı' : ' düştü'));
   const datestr = (d, year = false) =>
       new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', {
         day: 'numeric',
@@ -57,6 +57,7 @@
     limit = 18;
   const keys = Object.keys(db.months);
   function plot() {
+    if(selected.gap){put('graph','<p>Eksik takvim günü nedeniyle aylık fiyat seyri karşılaştırılamıyor.</p>');return;}
     const p = selected,
       w = Math.max(277, $('graph').clientWidth),
       tiny = w < 560,
@@ -160,7 +161,7 @@
     txt('title', 'Kahve fiyatları ' + change(g.pct));
     const spread = s.pct - g.pct;
     const note =
-      Math.abs(spread) < 0.005
+      p.gap?'':Math.abs(spread) < 0.005
         ? '250 g paketlerin seyri genel fiyatlarla aynıydı.'
         : '250 g paketlerde değişim genel oranın ' +
           magnitude(spread) +
@@ -169,7 +170,7 @@
           ' kaldı.';
     txt(
       'lead',
-      'Fiyatlar ' +
+      p.gap?'Eksik gün nedeniyle bu ayın fiyat değişimi hesaplanmadı. Kapanış stoku ve menşe bilgileri geçerlidir.':'Fiyatlar ' +
         g.up +
         ' satıcıda arttı, ' +
         g.down +
@@ -216,7 +217,7 @@
       lowest = p.trend.reduce((a, t) => (a[1] <= t[1] ? a : t));
     txt(
       'reading',
-      highest[1] === lowest[1]
+      p.gap ? 'Eksik veri: dönem karşılaştırması yok.' : highest[1] === lowest[1]
         ? 'Dönem boyunca genel endeks değişmedi.'
         : highest[0] === p.end
           ? 'Genel fiyat artışı dönem sonunda en yüksek düzeyine ulaştı.'
@@ -241,7 +242,7 @@
     put(
       'leaders',
       !first.length
-        ? '<p>Karşılaştırılabilen satıcılarda net fiyat değişimi yok.</p>'
+        ? (p.gap?'<p>Eksik gün nedeniyle aylık karşılaştırma yok.</p>':'<p>Karşılaştırılabilen satıcılarda net fiyat değişimi yok.</p>')
         : table(
             ['İşletme / marka', 'Gün', 'Genel', 'Aşırı değişimler hariç'],
             first.map((r) => [esc(r.name), r.d + '/' + p.days, rate(r.v), rate(r.s)]),

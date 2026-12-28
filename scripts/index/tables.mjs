@@ -35,15 +35,16 @@ export function tables({D,events,updates,links}) {
       const p=D.seriler[k].donemler[n], common=[...prefix,k,labels[k]];
       periods.push([...common,p.ilk,p.son,p.yuzde,p.satici,p.artan,p.dusen,p.sabit,p.kesintisiz,p.cift,
         p.grup,p.puan,p.inceleme,p.haric,p.onceki]);
-      if (k!=='genel') contributions.push([...common,p.grup,100*p.grup/D.seriler.genel.donemler[n].grup,p.yuzde,p.puan]);
+      if (k!=='genel') contributions.push([...common,p.grup,p.eksik?null:100*p.grup/D.seriler.genel.donemler[n].grup,p.yuzde,p.puan]);
       const prices=new Map(p.saticiVerisi.map(([m,days,rate])=>[m,[days,rate]]));
       for (const [id,name] of Object.entries(D.saticilar)) {
         const [count,rate]=prices.get(+id)||[0,null];
-        const status=rate==null?(D.teyitsiz.includes(+id)?'Satıcı teyidi':'Eşleşmedi')
+        const status=p.eksik?'Eksik gün - karşılaştırma yok':rate==null?(D.teyitsiz.includes(+id)?'Satıcı teyidi':'Eşleşmedi')
           : rate>0?'Arttı':rate<0?'Düştü':'Net sabit';
         sellers.push([...common,+id,name,count,rate,status]);
       }
       if ([7,15,30,end].includes(n)) for (const [key,name] of Object.entries(scenarios)) {
+        if(p.eksik){effects.push([...prefix,k,key,name,null,null,null]);continue;}
         const rate=pct(sum(span.map(day=>day[k].logs[key])));
         if (key==='ana'||key==='risk') close(rate,key==='ana'?p.yuzde:p.haric,'Kontrol senaryosu');
         effects.push([...prefix,k,key,name,p.yuzde,rate,rate-p.yuzde]);
@@ -54,7 +55,10 @@ export function tables({D,events,updates,links}) {
     [D.tarihler[i],m,D.saticilar[m],p,name,g,c,a,b,100*(b/a-1),count,flag?'Evet':'Hayır']);
   const files={};
   function put(path,rows,append) { files[path]=csv(path,rows,append); }
-  put('veri/gunluk-seriler.csv',D.tarihler.map((d,i)=>[d,...codes.map(k=>D.seriler[k].gunluk[i].endeks)]));
+  const daily=D.tarihler.map((d,i)=>[d,...codes.map(k=>D.seriler[k].gunluk[i].endeks)]);
+  for(const d of D.eksikGunler??[]) daily.push([d,...codes.map(()=>null)]);
+  daily.sort((a,b)=>a[0].localeCompare(b[0]));
+  put('veri/gunluk-seriler.csv',daily);
   put('veri/gunluk-kapsam.csv',updates.map(r=>r.catalog),true);
   put('veri/ayrilan-kayitlar.csv',updates.flatMap(r=>r.omitted),true);
   put('veri/donemler.csv',periods);
@@ -66,9 +70,9 @@ export function tables({D,events,updates,links}) {
   const audit={
     sonuç:'Geçti',tarih:D.son,sürüm:D.surum,koşu:D.kosu,
     yöntem:'Onaylı geçmiş ve ardışık iki günlük stoklu fiyatlar. Yeni günleri fiyat oranlarının geometrik çarpımıyla, tüm serileri zincir ve katkı toplamlarıyla doğruladık.',
-    gün:D.tarihler.length,günlük_değişim:end,seri:codes.length,endeks_değeri:codes.length*D.tarihler.length,
+    eksik_günler:D.eksikGunler??[],yeni_seriler:D.yeniSeriler??[],gün:D.tarihler.length,günlük_değişim:end-(D.yeniSeriler?.length??0),seri:codes.length,endeks_değeri:codes.length*D.tarihler.length,
     satıcı_sayısı:Object.keys(D.saticilar).length,satıcı_dönem_satırları:sellers.length,dönem_seri:periods.length,
-    katkı_satırı:contributions.length,incelenen:D.incelenen,ayrılan:D.ayrilan,fiyat_çifti:D.seriler.genel.donemler[end].cift,
+    katkı_satırı:contributions.length,incelenen:D.incelenen,ayrılan:D.ayrilan,fiyat_çifti:sum(D.seriler.genel.gunluk.slice(1).map(r=>r.cift)),
     dosyalar:Object.fromEntries(Object.entries(files).map(([name,content])=>[name,sha(content)]))
   };
   files['denetim/sonuc.json']=JSON.stringify(audit,null,2)+'\n';

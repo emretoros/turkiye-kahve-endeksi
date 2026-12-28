@@ -116,7 +116,7 @@ def history(store, repo, d):
     tracked = set(map(int,d['saticilar'])) - set(d['teyitsiz'])
     days = d['tarihler']
     timeseries = defaultdict(dict)
-    week = []
+    week = {}
     for n,day in enumerate(days):
         block = json.loads(gzip.decompress((store/'gun'/(day+'.json.gz')).read_bytes()))
         rows = block['data']
@@ -153,13 +153,14 @@ def history(store, repo, d):
                     states[n] = ord('?')
                 elif states[n]==ord('-'):
                     states[n] = ord('0')
-        if n>=len(days)-7:
-            week.append(stock)
+        if (date.fromisoformat(days[-1])-date.fromisoformat(day)).days<7:
+            week[day]=stock
     # Tüm paketlerde ve 250 g görünümünde aynı ürün kodunun güncel adını kullan.
     for (m,j), values in timeseries.items():
         if j:
             for p, record in values.items():
                 record[0] = timeseries[m,0][p][0]
+    week = [week.get((date.fromisoformat(days[-1])-timedelta(days=i)).isoformat(),[]) for i in range(6,-1,-1)]
     return timeseries, week, Counter(m for m,p in twins)
 
 
@@ -241,7 +242,7 @@ def sector(d, firms, j, t):
     k = ('genel','250')[j]
     period = d['seriler'][k]['donemler'][str(t)]
     summary = dict(lo=d['tarihler'][-t-1],pct=period['yuzde'],other=period['haric'],
-                   extreme=period['inceleme'],up=period['artan'],down=period['dusen'],comp=period['satici'])
+                   extreme=period['inceleme'],up=period['artan'],down=period['dusen'],comp=period['satici'],gap=bool(period.get('eksik')))
     observed = [f['s'][j] for f in firms.values() if f['s'][j]['n']]
     panel = [(x,x['w'][str(t)]) for x in observed if x['w'][str(t)][1]]
     summary.update(covered=len(panel),old=sum(u[0] for x,u in panel),now=sum(x['a'] for x,u in panel),
@@ -264,7 +265,7 @@ def build(store, repo):
     days = d['tarihler']
     n = len(days)-1
     assert n>30 and days[-1]==d['son']
-    assert all(date.fromisoformat(b)-date.fromisoformat(a)==timedelta(days=1) for a,b in zip(days,days[1:]))
+    assert days == sorted(set(days))
     periods = [7,15,30,n]
     firms = merchants(repo, d)
     acts = read(HERE/'activities.json')
@@ -284,7 +285,7 @@ def build(store, repo):
     assert len(merged)==result['7'][0]['s']
     assert len(set((m,g) for (m,p),g in merged.items()))==result['7'][0]['v']
     assert len(records)==2*len(firms)
-    return dict(f={str(i):firms[i] for i in ids},ids=ids,days=days,sector=result,N=n,periods=periods,P=prices)
+    return dict(f={str(i):firms[i] for i in ids},ids=ids,days=days,sector=result,N=n,periods=periods,P=prices,missing=d.get('eksikGunler',[]))
 
 
 if __name__=='__main__':

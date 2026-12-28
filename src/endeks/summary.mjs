@@ -4,13 +4,13 @@ const formatter = new Intl.DateTimeFormat('tr-TR', {
 });
 export const dateText = iso => formatter.format(new Date(iso + 'T00:00:00Z'));
 export const count = n => n.toLocaleString('tr-TR');
-export const decimal = n => n.toLocaleString('tr-TR', {
+export const decimal = n => n==null?'—':n.toLocaleString('tr-TR', {
   minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
 const magnitude = n => Math.abs(n) > 0 && Math.abs(n) < 0.005
   ? Math.abs(n).toLocaleString('tr-TR', { maximumSignificantDigits: 2 })
   : decimal(Math.abs(n));
-export const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '%' + magnitude(n);
+export const signed = n => n==null?'—':(n > 0 ? '+' : n < 0 ? '−' : '') + '%' + magnitude(n);
 const change = n => n === 0 ? 'değişmedi' : `%${magnitude(n)} ${n > 0 ? 'arttı' : 'düştü'}`;
 
 export function range(report, days) {
@@ -77,6 +77,7 @@ function latestChanges(report, events) {
   const last = report.tarihler.length - 1;
   const today = events.filter(e => e[0] === last);
   const daily = report.seriler.genel.gunluk[last];
+  if(daily.degisim===null) return [dateText(report.son),'Yeni seri başlangıcı; önceki takvim günü eksik olduğundan günlük fiyat değişimi hesaplanmadı.'];
   const coverage = `${daily.satici} satıcıda ${count(daily.cift)} seçeneği karşılaştırdık.`;
   if (!today.length) return [range(report, 1), `${coverage} Hiçbirinde fiyat değişmedi.`];
   if (today.length === 1) {
@@ -103,6 +104,11 @@ export function summarize(report, events, days) {
   const series = report.seriler;
   const general = series.genel.donemler[days];
   const small = series['250'].donemler[days];
+  if(general.eksik) return {range:range(report,days),headline:'Bu dönemde fiyat değişimi hesaplanamıyor',
+    lead:'Eksik veri: '+report.eksikGunler.filter(d=>d>=report.tarihler.at(-days-1)).map(dateText).join(', ')+
+      '. Yeni seri '+dateText(report.yeniSeriler.at(-1))+' tarihinde 100 ile başladı. Katalog güncel.',
+    details:[latestChanges(report,events)],caution:'Eksik günler doldurulmadı; iki seri arasında fiyat değişimi hesaplanmadı.',
+    risk:'Bu süre için karşılaştırma yok.',distribution:''};
   const packages = Object.keys(series).filter(key => key !== 'genel')
     .map(key => ({ key, name: series[key].ad, ...series[key].donemler[days] }));
   const driver = packages.toSorted((a, b) => Math.abs(b.puan) - Math.abs(a.puan))[0];

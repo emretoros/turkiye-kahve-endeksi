@@ -32,6 +32,8 @@ def build(base):
     for i, d in enumerate(days):
         day = read_gzip(base / 'gun' / (d + '.json.gz'))
         assert day['d'] == d and len(day['data']) == day['counts']['ok']
+        segment_start = d in D.get('yeniSeriler',[])
+        if segment_start: old, previous = {}, {}
         current, last = {}, {}
         groups, moved = defaultdict(list), Counter()
         for row in day['data']:
@@ -57,7 +59,7 @@ def build(base):
                 moved[m,p,name,before[8],g,pack,b,x,int(risk),renamed,int(undo)] += 1
         assert len(current) == D['seriler']['genel']['gunluk'][i]['stok']
         previous, old = last, current
-        if not i:
+        if not i or segment_start:
             continue
         for (m,p,name,oldname,g,pack,b,x,risk,renamed,undo), count in moved.items():
             events[m].append([d,name,g,pack,b,x,count,risk,int(bool(undo))])
@@ -89,6 +91,10 @@ def build(base):
         for j in (0,1):
             daily[m][j] = {i:pct([x]) for i,x in clean[m][j].items()}
             for t in (7,15,30,N):
+                missing = D['seriler']['genel']['donemler'][str(t)].get('eksik',False)
+                if missing:
+                    stats[m][j][str(t)] = [0,None,0,0,None,0,None]
+                    continue
                 seq = [i for i in clean[m][j] if i>N-t]
                 ds = [daily[m][j][i] for i in seq]
                 net = pct([clean[m][j][i] for i in seq])
