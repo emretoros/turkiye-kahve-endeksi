@@ -7,7 +7,7 @@ import {pilotData} from '../../pilot/scope.mjs';
 const data=pilotData(JSON.parse(readFileSync('.reports/panel.json','utf8')));
 const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const [u,v]=data.week;
-const text=(n:number)=>Math.abs(n)<1e-8?'değişmedi':Math.abs(n)<.005?(n>0?'%0,01’den az arttı':'%0,01’den az düştü'):'%'+Math.abs(n).toLocaleString('tr-TR',{maximumFractionDigits:2})+(n>0?' arttı':' düştü');
+const text=(n:number)=>n==null?'ölçülemedi':Math.abs(n)<1e-8?'değişmedi':Math.abs(n)<.005?(n>0?'%0,01’den az arttı':'%0,01’den az düştü'):'%'+Math.abs(n).toLocaleString('tr-TR',{maximumFractionDigits:2})+(n>0?' arttı':' düştü');
 const count=data.firms.filter(x=>x.row[3]).length;
 const similar=data.firms.filter(x=>x.scope==='peers').length;
 ---
@@ -16,7 +16,7 @@ const similar=data.firms.filter(x=>x.scope==='peers').length;
     <section>
       <p class="date">{dateText(u.lo)} – {dateText(D.son)}</p>
       <h1>Genel fiyatlar {text(u.pct)}, 250 g fiyatları {text(v.pct)}</h1>
-      <p>Fiyatlar {u.up} satıcıda arttı, {u.down} satıcıda düştü. Kalan {u.comp-u.up-u.down} satıcıda net değişim olmadı.</p>
+      {u.gap ? <p>Bu dönem eksik takvim günü içerdiğinden değişim hesaplanmadı.</p> : <p>Fiyatlar {u.up} satıcıda arttı, {u.down} satıcıda düştü. Kalan {u.comp-u.up-u.down} satıcıda net değişim olmadı.</p>}
       <div class="rates">
         <div>Tüm paketler<strong>{signed(u.pct)}</strong><small>{u.comp} satıcı</small></div>
         <div>250 g paketler<strong>{signed(v.pct)}</strong><small>{v.comp} satıcı</small></div>

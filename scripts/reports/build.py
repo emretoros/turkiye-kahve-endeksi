@@ -61,7 +61,7 @@ def verify(d, p, s):
         for j,k in enumerate(('genel','250')):
             data = p['sector'][str(t)][j]
             src = d['seriler'][k]['donemler'][str(t)]
-            assert math.isclose(data['pct'],src['yuzde'],abs_tol=1e-8)
+            assert (data['pct'] is None and src['yuzde'] is None) or math.isclose(data['pct'],src['yuzde'],abs_tol=1e-8)
             assert [data[key]for key in ('comp','up','down')] == [src[key]for key in ('satici','artan','dusen')]
             assert data['lo']==days[-t-1]
             if not j:

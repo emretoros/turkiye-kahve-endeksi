@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {codes,sellers,pending,sum,close,select,compare,pct} from './daily.mjs';
+import {missingBetween,discontinuity} from './calendar.mjs';
+import {codes,sellers,pending,sum,close,select,compare,pct,startSegment} from './daily.mjs';
 import {checkDay,validate} from './check.mjs';
 import {buildSnapshot} from '../lib/index-snapshot.mjs';
 
@@ -15,6 +16,8 @@ export const windows = D => {
 
 function period(D,links,k,n) {
   const series=D.seriler[k];
+  if(discontinuity(D.tarihler,n)) return {ilk:null,son:series.gunluk.at(-1).endeks,yuzde:null,
+    satici:0,artan:0,dusen:0,sabit:0,kesintisiz:0,cift:0,grup:0,puan:null,inceleme:0,haric:null,onceki:null,saticiVerisi:[],eksik:true};
   const span=links.slice(-n);
   const values=span.map(day=>day[k]);
   const log = s => sum(values.map(v=>v.logs[s]));
@@ -107,6 +110,12 @@ export function snapshot(rev) {
 }
 export function appendDay(state,result) {
   const {D,links,events,updates}=state;
+  const missing=missingBetween(D.son,result.d);
+  assert.equal(Boolean(result.segmentStart),missing.length>0);
+  if(missing.length){
+    (D.eksikGunler??=[]).push(...missing);
+    (D.yeniSeriler??=[]).push(result.d);
+  }
   links.push(result.series);
   events.push(...result.events);
   updates.push(result);
@@ -116,8 +125,8 @@ export function appendDay(state,result) {
   D.son=result.d;
   for (const k of codes) {
     const {logs,counts}=result.series[k], daily=D.seriler[k].gunluk;
-    const level=daily.at(-1).endeks*Math.exp(logs.ana);
-    daily.push({tarih:result.d,endeks:level,degisim:pct(logs.ana),...counts});
+    const level=result.segmentStart?100:daily.at(-1).endeks*Math.exp(logs.ana);
+    daily.push({tarih:result.d,endeks:level,degisim:result.segmentStart?null:pct(logs.ana),...counts});
   }
 }
 // Sadece başarılı bir Pages derlemesinden kalan ara sonuçlar kullanılabilir.
@@ -140,7 +149,7 @@ export function calculate(checkpoint,{ref='HEAD',cacheDir}={}) {
         if (input.digest===sha(key+JSON.stringify(input.value))) cached=input.value;
       } catch { /* Eksik veya okunamayan ara sonucun yerine iki kaynak günü yeniden oku. */ }
       if (cached) {
-        assert.equal(Date.parse(cached.result.d)-Date.parse(D.son),86400000);
+        assert.equal(Boolean(cached.result.segmentStart),missingBetween(D.son,cached.result.d).length>0);
         appendDay(state,cached.result);
         D.surum=rev;
         D.kosu=cached.run;
@@ -158,8 +167,9 @@ export function calculate(checkpoint,{ref='HEAD',cacheDir}={}) {
     }
     source=snapshot(rev);
     const current=select(source);
-    const result=compare(previous,current,D.tarihler.length);
-    checkDay(previous,current,result);
+    const missing=missingBetween(previous.d,current.d);
+    const result=missing.length?startSegment(current):compare(previous,current,D.tarihler.length);
+    if(!missing.length) checkDay(previous,current,result);
     appendDay(state,result);
     D.surum=rev;
     D.kosu=source.run;

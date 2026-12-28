@@ -12,7 +12,7 @@ const fd=(i,abbr=false)=>new Date(D.tarihler[i]+'T12:00:00Z').toLocaleDateString
 const opts=new URLSearchParams(location.search);
 let selected=keys.slice(0,6).includes(opts.get('paket'))?opts.get('paket'):'250', idxMode=false, n, A, page, filter, all, pos, yp, vectors;
 const period=k=>series[k].donemler[n],label=k=>series[k].ad;
-const num=x=>idxMode?F.format(x):percent(x);
+const num=x=>idxMode||A?.eksik?F.format(x):percent(x);
 function place(){
  const i=+$('cursor').value,x=pos(i);
  $('rule').setAttribute('x1',x);$('rule').setAttribute('x2',x);
@@ -21,20 +21,21 @@ function place(){
 }
 function draw(){
  const w=$('trend').clientWidth,h=w<510?192:214,L=66,R=w-15,T=12,H=h-35;
- vectors=['genel',selected].map(k=>series[k].gunluk.slice(-n-1).map(r=>idxMode?r.endeks:100*(r.endeks/period(k).ilk-1)));
+ vectors=['genel',selected].map(k=>series[k].gunluk.slice(-n-1).map(r=>idxMode||period(k).eksik?r.endeks:100*(r.endeks/period(k).ilk-1)));
  const v=vectors.flat(),hi0=Math.max(...v),lo0=Math.min(...v),pad=(hi0-lo0)*.10||.1,hi=hi0+pad,lo=lo0-pad;
- pos=i=>L+i*(R-L)/n;yp=x=>T+(hi-x)*(H-T)/(hi-lo);
+ const chartDates=D.tarihler.slice(-n-1).map(Date.parse), duration=chartDates.at(-1)-chartDates[0];
+ pos=i=>L+(chartDates[i]-chartDates[0])*(R-L)/duration;yp=x=>T+(hi-x)*(H-T)/(hi-lo);
  let str='<svg role="img" aria-label="Genel ve '+label(selected)+' için günlük hareket" viewBox="0 0 '+w+' '+h+'">';
- const pivot=idxMode?D.bazDeger:0;
+ const shownIndex=idxMode||A.eksik; const pivot=shownIndex?D.bazDeger:0;
  const ticks=hi0===lo0?[hi0]:[hi0,lo0,yp(pivot)<H-32&&yp(pivot)>T+32?pivot:(hi+lo)/2];
- ticks.forEach(t=>{str+='<path d="M'+L+' '+yp(t)+' H'+R+'" stroke="'+(t===pivot?'#94a69f':'#dae3de')+'"/><text text-anchor="end" x="'+(L-6)+'" y="'+(yp(t)+4)+'">'+(idxMode?F.format(t):sign(t)+'%'+F.format(Math.abs(t)))+'</text>'});
+ ticks.forEach(t=>{str+='<path d="M'+L+' '+yp(t)+' H'+R+'" stroke="'+(t===pivot?'#94a69f':'#dae3de')+'"/><text text-anchor="end" x="'+(L-6)+'" y="'+(yp(t)+4)+'">'+(shownIndex?F.format(t):sign(t)+'%'+F.format(Math.abs(t)))+'</text>'});
  const ct=w<500?2:5;for(let j=0;j<=ct;j++){let k=Math.round(j*n/ct);str+='<text x="'+pos(k)+'" text-anchor="'+(j===0?'start':j===ct?'end':'middle')+'" y="'+(h-7)+'">'+fd(latest-n+k,true)+'</text>'}
  str+='<line id="rule" stroke="#889e94" stroke-dasharray="2 4" y1="'+T+'" y2="'+H+'"/>';
- vectors.forEach((y,j)=>{let color=j?'#a94424':'#006b56';str+='<polyline points="'+y.map((z,k)=>pos(k)+','+yp(z)).join(' ')+'" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" '+(j?'stroke-dasharray="6 5"':'')+'/><circle id="dot'+j+'" r="4.3" stroke="white" fill="'+color+'"/>'});
+ vectors.forEach((y,j)=>{let color=j?'#a94424':'#006b56';str+='<path d="'+y.map((z,k)=>((k===0||D.yeniSeriler?.includes(D.tarihler[latest-n+k]))?'M':'L')+pos(k)+','+yp(z)).join(' ')+'" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" '+(j?'stroke-dasharray="6 5"':'')+'/><circle id="dot'+j+'" r="4.3" stroke="white" fill="'+color+'"/>'});
  $('trend').innerHTML=str+'</svg>';
  $('keys').innerHTML='<span>Genel &nbsp;<b>'+num(vectors[0][n])+'</b></span><span>'+label(selected)+' &nbsp;<b>'+num(vectors[1][n])+'</b></span>';
- set('axis',(idxMode?fd(D.tarihler.indexOf(D.baz))+' = '+D.bazDeger+'.':'Değişim seçilen dönemin ilk gününe göre hesaplandı.')+' Bir günü görmek için grafiğe dokunun veya kaydırıcıyı kullanın.');
- $('trend').onclick=e=>{const l=$('trend').getBoundingClientRect().left;$('cursor').value=Math.round(n*(e.clientX-l-L)/(R-L));place()};
+ set('axis',(A.eksik?'Eksik gün nedeniyle bağımsız endeks serileri gösteriliyor. Yeni seri 100 tabanlı.':idxMode?'Endeks kendi seri tabanına göre gösteriliyor.':'Değişim seçilen dönemin ilk gününe göre hesaplandı.')+' Bir günü görmek için grafiğe dokunun veya kaydırıcıyı kullanın.');
+ $('trend').onclick=e=>{const l=$('trend').getBoundingClientRect().left;const target=e.clientX-l; $('cursor').value=chartDates.reduce((j,_,i)=>Math.abs(pos(i)-target)<Math.abs(pos(j)-target)?i:j,0);place()};
  place();
 }
 function listing(){
@@ -54,9 +55,9 @@ function rows(){
  listing();
 }
 function shop(id){
- const r=all.find(x=>x[0]===id),records=info.events.filter(x=>x[0]>latest-n&&x[1]===id).reverse();
+ const r=all.find(x=>x[0]===id),records=A.eksik?[]:info.events.filter(x=>x[0]>latest-n&&x[1]===id).reverse();
  set('shopDate',summaries[n].range);set('shopTitle',r[1]);
- const missing=D.teyitsiz.includes(id)?'Satıcıya ait çevrimiçi mağaza henüz doğrulanmadı.':'Bu dönemde art arda iki gün aynı paketi stokta ve fiyatı doğrulanmış olarak göremedik.';
+ const missing=A.eksik?'Dönem eksik gün içeriyor; fiyat karşılaştırması yapılamadı.':D.teyitsiz.includes(id)?'Satıcıya ait çevrimiçi mağaza henüz doğrulanmadı.':'Bu dönemde art arda iki gün aynı paketi stokta ve fiyatı doğrulanmış olarak göremedik.';
  set('shopText',r[3]===null?missing:r[2]+' gün karşılaştırıldı. Genel değişim '+percent(r[3])+'. '+(r[4]===null?label(selected)+' için eşleşme yok.':label(selected)+' için değişim '+percent(r[4])+'.'));
  const message=records.length?'Aynı kahvenin aynı fiyattan değişen seçeneklerini tek satırda gösterdik.':r[3]===null?'Bu satıcı dönem hesabına girmedi.':'Eşleşen paketlerin fiyatı değişmedi.';
  set('shopExtra',message);
@@ -83,10 +84,10 @@ function render(t){
  $('matrix').style.setProperty('--baseline',zero+'%');
  $('market').innerHTML=keys.map(k=>{
   const a=period(k),x=a.yuzde,p=scale(x),key=k==='genel'?label(k):'<button data-gram="'+k+'" aria-label="'+label(k)+' için günlük seyri göster">'+label(k)+'</button>';
-  return '<tr><td>'+key+'</td><td><span class="rail" aria-hidden="true"><i style="left:'+Math.min(p,zero)+'%;width:'+Math.abs(p-zero)+'%;background:var('+(x>0?'--rust':'--leaf')+')"></i></span></td><td class="amt '+tone(x)+'">'+percent(x)+'</td><td>'+F.format(a.son)+'</td><td>'+a.satici+'</td><td class="wide">'+(k==='genel'?'—':sign(a.puan)+F.format(Math.abs(a.puan))+' puan')+'</td></tr>'}).join('');
+  return '<tr><td>'+key+'</td><td><span class="rail" aria-hidden="true"><i style="left:'+Math.min(p,zero)+'%;width:'+Math.abs(p-zero)+'%;background:var('+(x>0?'--rust':'--leaf')+')"></i></span></td><td class="amt '+tone(x)+'">'+percent(x)+'</td><td>'+F.format(a.son)+'</td><td>'+a.satici+'</td><td class="wide">'+(k==='genel'||a.puan==null?'—':sign(a.puan)+F.format(Math.abs(a.puan))+' puan')+'</td></tr>'}).join('');
 
  const missing=tracked-D.teyitsiz.length-A.satici;
- set('periodnote','Takipteki '+tracked+' satıcıdan '+A.satici+' satıcının fiyatlarını karşılaştırdık.'
+ set('periodnote',A.eksik?'Eksik takvim günü nedeniyle bu dönem için fiyat karşılaştırması yok.':'Takipteki '+tracked+' satıcıdan '+A.satici+' satıcının fiyatlarını karşılaştırdık.'
   +(missing?' '+missing+' satıcıda aynı paketi iki gün üst üste doğrulayamadık.':'')
   +(D.teyitsiz.length?' '+D.teyitsiz.length+' satıcının mağaza bilgisi teyit bekliyor.':''));
  set('risknote',txt.risk);

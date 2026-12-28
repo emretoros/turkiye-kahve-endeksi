@@ -16,7 +16,7 @@ const amount = n => Math.abs(n) < .005 ? '%0,01’den az' : '%' + fixed(n);
 const compact = n => !sign(n) || Math.abs(n) >= .005 ? rate(n) :
   (n > 0 ? '+' : '−') + '%0,01 altı';
 const rate = n => n == null ? '—' : !sign(n) ? '%0' : (n < 0 ? '−' : '+') + amount(n);
-const direction = n => !sign(n) ? 'değişmedi' : amount(n) + (n < 0 ? ' düştü' : ' arttı');
+const direction = n => n==null?'ölçülemedi':!sign(n) ? 'değişmedi' : amount(n) + (n < 0 ? ' düştü' : ' arttı');
 const day = iso => Number(iso.slice(-2)) + ' ' + months[Number(iso.slice(5,7))-1];
 const date = iso => day(iso) + ' ' + iso.slice(0, 4);
 function interval(a, b) {
@@ -129,7 +129,7 @@ export function buildReport(data, id, size, period, scope) {
     'Son gün doğrulanmış ürün kaydınız yok. Bu durum satış yapmadığınız anlamına gelmez.';
   else context = 'Seçilen grupta fiyatınızı karşılaştırabileceğimiz eşdeğer ürün bulunamadı.';
   text(36,148,context,12);
-  const warning = firm.note && firm.follow ? firm.note :
+  const warning = market.gap ? 'Eksik takvim günü nedeniyle dönem fiyat değişimi hesaplanmadı.' : firm.note && firm.follow ? firm.note :
     risk ? 'Fiyatı iki kattan fazla değişen ' + risk + ' hareket işletme hesabının dışında kaldı.' :
     observed && observed < period ? 'Kalan ' + (period - observed) + ' gün için yeterli fiyat bilgisi yok.' :
     change == null && firm.follow ? 'Aynı ürünün art arda iki stoklu fiyatı olmadığından dönemin değişimi ölçülemedi.' :

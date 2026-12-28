@@ -38,18 +38,19 @@ const downloads = [
 <div class="opening"><div class="kicker">{end}</div><h1>Kahve fiyatlarını nasıl karşılaştırıyoruz?</h1>
 <p>Her gün aynı satıcının aynı kahveyi, aynı paket boyunda kaça sunduğuna bakıyoruz. Bir paketi ancak iki gün üst üste stokta gördüğümüzde ve iki fiyatını da doğruladığımızda karşılaştırıyoruz.</p></div>
 <section class="cut"><h2>Endeks değeri ne anlatıyor?</h2><div>
-<p>{base} fiyat düzeyini {report.bazDeger} kabul ettik. {end} için genel endeks <b>{decimal(daily.endeks)}</b> oldu. Bu iki tarih arasındaki fiyat değişimi {signed(100 * (daily.endeks / report.bazDeger - 1))}.</p>
-<p>Paneldeki yüzde, seçtiğiniz dönemin ilk gününe göre değişir. Örneğin {detail.range} döneminde genel endeksin ilk değeri {decimal(halfMonth.ilk)}, son değeri {decimal(halfMonth.son)} oldu. Böylece 15 günlük değişim {signed(halfMonth.yuzde)} olarak hesaplandı.</p>
+<p>{report.eksikGunler?.length ? `Eksik veri: ${report.eksikGunler.map(dateText).join(', ')}. Yeni seri ${dateText(report.yeniSeriler.at(-1))} = 100. Seriler arasında değişim hesaplanmaz.` : ''}</p>
+{!report.eksikGunler?.length && <p>{base} fiyat düzeyini {report.bazDeger} kabul ettik. {end} için genel endeks <b>{decimal(daily.endeks)}</b> oldu. Bu iki tarih arasındaki fiyat değişimi {signed(100 * (daily.endeks / report.bazDeger - 1))}.</p>}
+{!halfMonth.eksik ? <p>Paneldeki yüzde, seçtiğiniz dönemin ilk gününe göre değişir. Örneğin {detail.range} döneminde genel endeksin ilk değeri {decimal(halfMonth.ilk)}, son değeri {decimal(halfMonth.son)} oldu. Böylece 15 günlük değişim {signed(halfMonth.yuzde)} olarak hesaplandı.</p> : <p>15 günlük dönem eksik gün içerdiğinden fiyat değişimi hesaplanamadı.</p>}
 <p class="note">Satıcıların internet sitelerindeki fiyatları izliyoruz. Kaç paket satıldığını ve alıcının kasada ne ödediğini bilmiyoruz.</p></div></section>
 
 <section class="cut"><h2>Kaç satıcıyı izliyoruz?</h2><div>
 <div class="total"><div><b>{report.kayitli}</b>Kayıtlı</div><div><b>{tracked}</b>Takipte</div><div><b>{report.kayitli - tracked}</b>Kapsam dışında</div></div>
-<p><b>{detail.range}</b> döneminde {halfMonth.satici} satıcının fiyatını en az bir kez karşılaştırdık. {halfMonth.kesintisiz} satıcıda her gün karşılaştırma yapabildik.</p>
-<p>Son iki günde ({range(report, 1)}) {daily.satici} satıcıda {count(daily.cift)} seçenek eşleşti. {report.kismi > 0 && `Son taramada ${report.kismi} satıcının kataloğunu kısmen okuyabildik.`}</p>
+{halfMonth.eksik ? <p>Bu dönem eksik veri içeriyor; fiyat karşılaştırması yok.</p> : <p><b>{detail.range}</b> döneminde {halfMonth.satici} satıcının fiyatını en az bir kez karşılaştırdık. {halfMonth.kesintisiz} satıcıda her gün karşılaştırma yapabildik.</p>}
+<p>{daily.degisim===null ? 'Yeni serinin ilk günü, günlük fiyat karşılaştırması yok. ' : `Son iki günde (${range(report,1)}) ${daily.satici} satıcıda ${count(daily.cift)} seçenek eşleşti. `} {report.kismi > 0 && `Son taramada ${report.kismi} satıcının kataloğunu kısmen okuyabildik.`}</p>
 <details><summary>Hangi satıcılar hesaba katılamadı?</summary>
-{missing.length > 0 && <p>Son 15 günde {sellerNames(missing)} için aynı paketi iki gün üst üste doğrulayamadık.</p>}
+{!halfMonth.eksik && missing.length > 0 && <p>Son 15 günde {sellerNames(missing)} için aynı paketi iki gün üst üste doğrulayamadık.</p>}
 {teyitsiz.length > 0 && <p>Çevrimiçi mağazalarını henüz doğrulayamadığımız için {sellerNames(teyitsiz)} bu hesapta yer almıyor.</p>}
-{tracked === halfMonth.satici && <p>Son 15 günde takipteki tüm satıcılar için en az bir karşılaştırma yaptık.</p>}
+{!halfMonth.eksik && tracked === halfMonth.satici && <p>Son 15 günde takipteki tüm satıcılar için en az bir karşılaştırma yaptık.</p>}
 <p>Seçtiğiniz döneme ait tam listeyi paneldeki “Eşleşmedi” düğmesinden görebilirsiniz. Kapsam dışındaki işletmelerin eski fiyatlarını arşivde koruyoruz.</p>
 </details></div></section>
 
@@ -80,7 +81,7 @@ const downloads = [
 </div></section>
 
 <section class="cut"><h2>Hangi kayıtları kullandık?</h2><div>
-<p>{range(report, latest)} döneminde {count(tarihler.length)} gün için {count(report.incelenen)} seçenek kaydını taradık. {count(stock)} kayıt hem fiyat hem stok koşullarını karşıladı. Günlük karşılaştırmalarda toplam {count(general.donemler[latest].cift)} fiyat çifti oluştu.</p>
+<p>{range(report, latest)} döneminde {count(tarihler.length)} gün için {count(report.incelenen)} seçenek kaydını taradık. {count(stock)} kayıt hem fiyat hem stok koşullarını karşıladı. Günlük karşılaştırmalarda toplam {count(general.gunluk.slice(1).reduce((n,row)=>n+row.cift,0))} fiyat çifti oluştu.</p>
 <p>{base} itibarıyla fiyat ve stok teyit tarihlerini ayrı ayrı kontrol ediyoruz. Öncesi için günlük arşivdeki gözlemleri kullandık. Kaydı bulunmayan günleri tahminle doldurmadık.</p>
 <p>Kahve dışı ürünler, başka ürünlerle birleştirilen paketler ve gramajı kutudaki bilgiyle çelişen seçenekler nedeniyle {count(report.ayrilan)} kaydı ayırdık. Bu nedenle katalog ve endeksin kapsamı farklı olabilir. Ayrılan kayıtların gerekçelerini aşağıdaki tablodan indirebilirsiniz.</p></div></section>
 

@@ -113,3 +113,34 @@ test('18 Aralık gerçek kapanışı bağımsız ondalık hesapla eşleşir, dok
     assert.match(summary.details.at(-1)[1],/540 TL → 500 TL/);
   }
 });
+
+test('onaylı eksik gün boş kalır, geçmiş korunur, yeni segmentten sonra günlük hesap sürer', async ()=>{
+  const {snapshot}=await import('../index/report.mjs');
+  const {missingBetween}=await import('../index/calendar.mjs');
+  const a='7661310b07aa9fd1ee5d8990eaee79f0955602f4', b='e368bf2a8b67168cae98df9a4161b7f663ab4474';
+  const old=calculate(JSON.parse(execFileSync('git',['show',a+':data/collection_checkpoint.json'])),{ref:a});
+  const state=calculate(JSON.parse(execFileSync('git',['show',b+':data/collection_checkpoint.json'])),{ref:b});
+  const {D,events}=state;
+  assert.deepEqual(D.eksikGunler,['2026-12-27']);
+  assert.deepEqual(D.yeniSeriler,['2026-12-28']);
+  assert(!D.tarihler.includes('2026-12-27'));
+  assert.deepEqual(events,old.events);
+  for(const k of codes){
+    const rows=D.seriler[k].gunluk;
+    assert.deepEqual(rows.slice(0,-1),old.D.seriler[k].gunluk);
+    assert.equal(rows.at(-1).degisim,null);assert.equal(rows.at(-1).endeks,100);
+    assert.equal(rows.at(-1).cift,0);
+    for(const n of windows(D)) assert.equal(D.seriler[k].donemler[n].yuzde,null);
+  }
+  const csv=tables(state)['veri/gunluk-seriler.csv'];
+  assert.match(csv,/2026-12-27;;;;;;;\r\n2026-12-28;100;100;100;100;100;100;100/);
+  assert.throws(()=>missingBetween('2026-12-28','2026-12-30'),/Onaysız eksik/);
+  assert.throws(()=>missingBetween('2026-12-28','2026-12-28'),/Yinelenen/);
+  const prev=select(snapshot(b)), next=structuredClone(prev);next.d='2026-12-29';
+  next.catalog[0]=next.d;
+  const result=compare(prev,next,D.tarihler.length);
+  checkDay(prev,next,result);appendDay(state,result);rollup(state);
+  assert.equal(D.seriler.genel.donemler[1].yuzde,0);
+  assert.equal(D.seriler.genel.donemler[7].yuzde,null);
+  assert(D.seriler.genel.gunluk.at(-1).cift>0);
+});

@@ -36,15 +36,15 @@ def write(p, header, rows):
 
 
 def periods(dates):
-    assert dates == [
-        (dt.date.fromisoformat(dates[0]) + dt.timedelta(days=t)).isoformat() for t in range(len(dates))
-    ]
+    assert dates == sorted(set(dates))
     for month in sorted(set(d[:7] for d in dates)):
         ids = [i for i, d in enumerate(dates) if d[:7] == month]
         first, last = ids[0], ids[-1]
         a, b = dates[first], dates[last]
         length = calendar.monthrange(int(b[:4]), int(b[5:7]))[1]
-        yield month, max(0, first - 1), last, first > 0 and a[-2:] == "01" and int(b[-2:]) == length
+        base = max(0, first - 1)
+        continuous = (dt.date.fromisoformat(dates[last])-dt.date.fromisoformat(dates[base])).days == last-base
+        yield month, base, last, continuous and first > 0 and a[-2:] == "01" and int(b[-2:]) == length
 
 
 def risk_shops(w, src, excluded):
@@ -125,10 +125,11 @@ def build(w, src, out):
     segments = []
     movement = []
     for k, a, b, complete in periods(dates):
-        span = links[a:b]
-        days = b - a
-        assert len(span) == days
-        ev = [r for r in src["events"] if a < r[0] <= b]
+        days = (dt.date.fromisoformat(dates[b])-dt.date.fromisoformat(dates[a])).days
+        gap = days != b-a
+        span = [] if gap else links[a:b]
+        assert gap or len(span) == days
+        ev = [] if gap else [r for r in src["events"] if a < r[0] <= b]
         flags = [r for r in ev if r[9]]
         counts = collections.Counter()
         for r in flags:
@@ -163,8 +164,8 @@ def build(w, src, out):
         def aggregate(code):
             daily = D["seriler"][code]["gunluk"]
             v = [l[code] for l in span]
-            q = pct(sum(t["logs"]["ana"] for t in v))
-            close(q, 100 * (daily[b]["endeks"] / daily[a]["endeks"] - 1))
+            q = None if gap else pct(sum(t["logs"]["ana"] for t in v))
+            if not gap: close(q, 100 * (daily[b]["endeks"] / daily[a]["endeks"] - 1))
             shops = collect(code)
             n = len(shops)
             up = sum(x > 0 for _, x in shops.values())
@@ -172,7 +173,7 @@ def build(w, src, out):
             total = sum(d == days for d, x in shops.values())
             res = dict(
                 pct=q,
-                clean=pct(sum(t["logs"]["risk"] for t in v)),
+                clean=None if gap else pct(sum(t["logs"]["risk"] for t in v)),
                 total=n,
                 up=up,
                 down=down,
@@ -199,6 +200,8 @@ def build(w, src, out):
                 if m not in idx
                 else "Satıcı teyidi bekliyor"
                 if int(m) in D["teyitsiz"]
+                else "Eksik gün - karşılaştırma yok"
+                if gap
                 else "Eşleşmedi"
                 if d == 0
                 else "Arttı"
@@ -227,14 +230,14 @@ def build(w, src, out):
         assert len([r for r in rows if r["v"] is not None]) == general["total"]
         seriesDays = []
         for i in range(a, b + 1):
-            gp, sm = [
+            gp, sm = (None, None) if gap else [
                 (D["seriler"][z]["gunluk"][i]["endeks"] / D["seriler"][z]["gunluk"][a]["endeks"] - 1)
                 * 100
                 for z in ("genel", "250")
             ]
             seriesDays.append([dates[i], gp, sm])
             moves.append([k, dates[i], gp, sm])
-        if b == len(dates) - 1 and str(days) in D["seriler"]["genel"]["donemler"]:
+        if not gap and b == len(dates) - 1 and str(days) in D["seriler"]["genel"]["donemler"]:
             for code in D["seriler"]:
                 ref = D["seriler"][code]["donemler"][str(days)]
                 close(series[code]["pct"], ref["yuzde"])
@@ -252,6 +255,7 @@ def build(w, src, out):
             end=dates[b],
             days=days,
             complete=complete,
+            gap=gap,
             general=general,
             small=small,
             series=series,

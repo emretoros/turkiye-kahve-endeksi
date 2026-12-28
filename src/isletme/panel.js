@@ -9,7 +9,7 @@ const opt=(v,t)=>`<option value="${v}">${enc(t)}</option>`;
 const today=days[N], month=i=>days[i]?.slice(0,7);
 const dates=i=>days[i]?new Date(days[i]+'T00:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:days[i].slice(0,4)===today.slice(0,4)?undefined:'numeric',timeZone:'UTC'}):'—';
 const range=i=>i===N?dates(N):(month(i)===month(N)?Number(days[i].slice(-2)):dates(i))+'–'+dates(N);
-const span=t=>range(N-t)+' '+today.slice(0,4);
+const span=t=>range(N-t)+' '+today.slice(0,4)+(sector[t][0].gap?' · eksik gün, gözlem aralığı':'');
 const nm=m=>enc(f[m].n), period=()=>+document.querySelector('[name=period]:checked').value;
 let m=22,k=0,t=7,pool=[],comp=[],a=0,cur=null,stat=null;
 const s=i=>f[i].s[k],w=i=>s(i).w[t],begin=()=>t==N?0:N-t+1, total=()=>N-begin()+1;
@@ -32,7 +32,7 @@ const nice=date=>date?dates(days.indexOf(date)):'—';
 const pack=()=>k?'250 g':'Tüm paketler',nears=()=>Number($('scope').value=='near');
 const aggregate=(i,scope=nears())=>curStats[[i,k,scope]];
 const history=i=>M.stats[i][k][t];
-const moveList=i=>(M.events[i]||[]).filter(q=>q[0]>days[a]&&(!k||q[2]==250));
+const moveList=i=>sector[t][0].gap?[]:(M.events[i]||[]).filter(q=>q[0]>days[a]&&(!k||q[2]==250));
 const actives=i=>M.daily[i][k];
 const cmpName=(i,j)=>f[i].n.localeCompare(f[j].n,'tr');
 for(const [i,j,r,...values]of P.stats)curStats[[i,j,r]]=values;
@@ -58,6 +58,7 @@ function links(target=0){
  });
 }
 function together(j){
+ if(sector[t][0].gap)return [0,null,null];
  const d1=actives(m),d2=actives(j),same=[];
  for(let day=a+1;day<=N;day++)if(d1[day]!=null&&d2[day]!=null)same.push(day);
  const pctOf=d=>same.length?Math.expm1(same.reduce((a,i)=>a+Math.log1p(d[i]/100),0))*100:null;
@@ -76,7 +77,7 @@ function summary(){
  const caption=sim?'benzer işletme':'satıcı';
  let top=net!=null&&Math.abs(net)>=.1?nm(m)+' fiyatları '+ch(net):'Genel fiyatlar '+ch(u.pct)+', 250 g fiyatları '+ch(v.pct);
  let ex=obs?(ds&&Math.abs(net)>=.1?nice(ds[0])+' · '+enc(ds[1])+'<br><b>'+tl(ds[4])+' → '+tl(ds[5])+'</b>':nm(m)+' için '+obs+' günlük karşılaştırmada '+(up+down?'fiyatlar '+trend(up,down)+'.':'net fiyat değişimi görülmedi.')):enc(error(m)||'Dönemde karşılaştırılabilir fiyat bulunmuyor.');
- let market=`<div class="rates"><div>${foot('Türkiye · Tüm paketler')}<strong>${percent(u.pct)}</strong></div><div>${foot('Türkiye · 250 g')}<strong>${percent(v.pct)}</strong></div></div><p>Fiyatlar ${u.up} satıcıda arttı, ${u.down} satıcıda düştü. ${u.comp-u.up-u.down} satıcıda değişmedi.</p>${text('Çevrimiçi satışta ve stokta görülen kahveler · Genel '+u.comp+' satıcı, 250 g '+v.comp+' satıcı.') }`;
+ let market=`<div class="rates"><div>${foot('Türkiye · Tüm paketler')}<strong>${percent(u.pct)}</strong></div><div>${foot('Türkiye · 250 g')}<strong>${percent(v.pct)}</strong></div></div><p>${u.gap?'Eksik takvim günü nedeniyle dönem fiyat karşılaştırması yok. Stok bilgileri mevcut gözlemlere aittir.':`Fiyatlar ${u.up} satıcıda arttı, ${u.down} satıcıda düştü. ${u.comp-u.up-u.down} satıcıda değişmedi.`}</p>${text('Çevrimiçi satışta ve stokta görülen kahveler · Genel '+u.comp+' satıcı, 250 g '+v.comp+' satıcı.') }`;
  let key=gap!=null?'Ortak kahvelerde fiyatlar '+diff(gap).toLocaleLowerCase('tr'):cur.n?cur.a+' ürün satışta'+(cur.o?', '+cur.o+' ürün stok dışı':''):dates(N)+' için karşılaştırma yok';
  let eye=gap==null?'Fiyat farkı ölçülemedi.':n+' '+caption+' ile '+countries+' ülkeden '+groups+' ürün grubu karşılaştırıldı.';
  if(net!=null&&Math.abs(net)>=.1&&ds)eye=ex+'<br>'+eye;
