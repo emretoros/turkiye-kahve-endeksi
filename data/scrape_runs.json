@@ -1406,5 +1406,15 @@
     "totalRows": 21376,
     "totalChanged": 120,
     "errors": 30
+  },
+  {
+    "runId": "run-2026-12-30T08-13-45-761Z",
+    "runDate": "2026-12-30",
+    "startedAt": "2026-12-30T08:13:45.761Z",
+    "finishedAt": "2026-12-30T08:20:35.357Z",
+    "businesses": 203,
+    "totalRows": 21418,
+    "totalChanged": 122,
+    "errors": 29
   }
 ]
